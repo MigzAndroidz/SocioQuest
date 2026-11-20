@@ -81,7 +81,7 @@ export function TitleScreen({
         >
           <Sparkles size={14} color={C.gold} />
           <Mono size={12} color={C.goldLight}>
-            CHRONO-HISTORICAL ARCHIVE • CHAPTER 1
+            CHRONO-HISTORICAL ARCHIVE • 1872–1898 CAMPAIGN
           </Mono>
           <Sparkles size={14} color={C.gold} />
         </div>

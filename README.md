@@ -1,7 +1,7 @@
 # SocioQuest
 
 > **Cinematic 2D Side-Scrolling Historical Puzzle-Adventure Game**  
-> Covering the Philippine Revolution (1872–1898) • **Chapter 1: GOMBURZA (1872)**
+> Covering the Full Philippine Revolution Campaign (1872–1898) across 4 Eras
 
 ---
 
@@ -17,7 +17,7 @@ npm install
 npm run dev
 ```
 
-Open your browser at **`http://localhost:3000`** (or the URL shown in your terminal).
+Open your browser at **`http://localhost:3000`** (or the port shown in your terminal).
 
 To test a production build:
 ```bash
@@ -27,46 +27,56 @@ npm run preview
 
 ---
 
-## 📖 Writer & Content Contributor Guide
+## 🇵🇭 The 4-Chapter Campaign
 
-You can easily modify dialogue, historical facts, puzzle cards, and narrative without touching the core game engine. All story and puzzle content is centralized in human-readable TypeScript data structures.
-
-### 1. Story, Puzzle Clues & Codex Entries
-Edit: **`src/app/game/story.ts`**
-* **`CH1_LORE`**: Chapter title, era description, and synopsis.
-* **`CH1_EVIDENCE_CARDS`**: Documentary Anomaly puzzle (Puzzle A) cards. Each card defines:
-  * `slot`: `'location' | 'date' | 'figures'`
-  * `text`: The claim displayed on the card
-  * `correct`: `true` for historical evidence, `false` for Spanish colonial fabrications
-  * `citation`: Historical document reference
-* **`CH1_TEMPORAL_CARDS`**: Chronological Anomaly puzzle (Puzzle B) cards (dates, event titles, and stage descriptions).
-* **`CH1_CODEX_ENTRIES`**: All Historical Codex dossiers shown in the binder:
-  * `category`: `'verified'` (Forest Green) or `'anomaly'` (Wax Seal Red)
-  * `title`, `subtitle`, `date`, `body` paragraphs, and `citation`
-
-### 2. NPC Dialogue & Witness Testimonies
-Edit: **`src/app/screens/DialogueOverlay.tsx`**
-* Locate the `choices` array to change:
-  * Witness text spoken by Sacristan Mateo
-  * Dialogue option text chosen by the player
-  * `response`: The dialogue spoken upon selection
-  * `threat`: Threat points incurred (e.g. `0` for safe inquiry, `15` for reckless confrontation)
-
-### 3. Quest Objectives & HUD Labels
-Edit: **`src/app/App.tsx`**
-* Look for the `<Hud>` component inside the `"exploration"` screen to update the active objective or subtask copy.
+1. **Chapter 1: The Cavite Mutiny & GOMBURZA (1872)**
+   * *Setting*: Archival Vault, Manila & Cavite Puerto
+   * *Witness*: Sacristan Mateo
+   * *Core Tasks*: Disprove falsified Izquierdo conspiracy docket; sequence 1872 mutiny and Bagumbayan martyrdom.
+2. **Chapter 2: The Propaganda Movement (1880s–1892)**
+   * *Setting*: Reformist Printing House, Barcelona & Madrid
+   * *Witness*: Mariano Ponce (Typesetter & Reformist)
+   * *Core Tasks*: Expose fake armed sedition claim against *La Solidaridad*; sequence publication of *Noli Me Tangere* (1887), *La Solidaridad* (1889), *El Filibusterismo* (1891), and *La Liga Filipina* (1892).
+3. **Chapter 3: The Katipunan & Revolution (1892–1896)**
+   * *Setting*: Underground Assembly Hall, Tondo
+   * *Witness*: Hermano Julian (Katipunan Courier)
+   * *Core Tasks*: Disprove colonial banditry smear against the KKK; sequence the July 7 1892 founding, *Kalayaan* printing, August 19 discovery, and the Cry of Pugad Lawin.
+4. **Chapter 4: Independence at Kawit (1898)**
+   * *Setting*: Ancestral Balcony of Kawit, Cavite
+   * *Witness*: Maestro Julian Felipe (Composer)
+   * *Core Tasks*: Authenticate the June 12 declaration author (Ambrosio Rianzares Bautista) and flag symbols; sequence May 19 return, Battle of Alapan, June 12 Kawit proclamation, and September 15 Malolos Congress.
 
 ---
 
-## 🎮 Game Controls
+## 📖 Writer & Content Contributor Guide
+
+All story, witness dialogue, puzzle evidence, and codex entries are completely data-driven and centralized in a single file:
+
+### Central Content File: `src/app/game/story.ts`
+* **`CHAPTER_CONFIGS[chapterId]`**:
+  * `era`, `title`, `location`, `synopsis`
+  * `objectiveDoc`, `objectiveTemporal`: HUD quest objectives
+  * `documentTitle`, `documentType`, `documentSubtitle`: Investigation dossier header
+  * `witness`: Name, title, prompt, and dialogue branching choices (`verified`, `caution`, `neutral`), including suspicion threat points and codex unlock triggers.
+  * `evidenceCards`: 6 cards (3 true historical facts, 3 colonial fabrications) with slot tags and scholarly citations.
+  * `temporalAnchor` & `temporalCards`: Timeline continuum cards (dates, event titles, descriptions, and sequence stages 1 to 4).
+  * `summary`: Chapter completion plaque texts and historical epilogues.
+* **`ALL_CODEX_ENTRIES`**: 20 comprehensive primary dossiers classified into:
+  * `category: 'verified'` (Forest Green `#315B43`) — primary historical facts and documents
+  * `category: 'anomaly'` (Wax Seal Red `#C92E35`) — purged colonial disinformation records
+
+---
+
+## 🎮 Game Controls & Touch Support
 
 | Control | Action |
 | :--- | :--- |
 | `A` / `D` or `←` / `→` | Walk Left / Right |
 | `E` / `Space` / `Enter` | Interact (Inspect Anomaly / Speak with Witness) |
-| `C` | Toggle Historical Codex |
+| `C` | Toggle Historical Codex (with Chapter Filter) |
 | `Esc` | Open Timeline Map / Pause / Return |
-| **Mobile / Touch** | On-screen movement arrows & tap-to-interact badges |
+| **Mobile / Touch** | On-screen movement arrows (pointer capture) & Tap-to-Walk floor plane |
+| **Puzzles** | Tap-to-Select ➔ Tap-to-Slot / Tap-to-Swap with Pointer Drag support |
 
 ---
 
@@ -75,18 +85,19 @@ Edit: **`src/app/App.tsx`**
 ```
 src/
 ├── app/
-│   ├── components/       # Viewport scaling (DeviceFrame), RPG UI (Pixel), HUD & ThreatMeter
-│   ├── game/             # Story data (story.ts), palette tokens (palette.ts), save system
-│   ├── chapters/ch1-1872/# Chapter 1 Puzzles (DocumentaryAnomaly, TemporalAnomaly)
-│   ├── screens/          # Main Menu, Timeline Map, Exploration, Dialogue, Codex, Summary
-│   └── App.tsx           # Game router & state coordinator
-├── assets/               # Sprites, character PNGs, backgrounds
-└── styles/               # Tailwind v4, retro pixel font imports, and animations
+│   ├── components/       # DeviceFrame, Pixel UI, Hud, ThreatMeter, StreetScene
+│   ├── game/             # story.ts (all 4 chapters), palette.ts, persistence.ts, progress.ts
+│   ├── chapters/ch1-1872/# Modular DocumentaryAnomaly & TemporalAnomaly puzzle engines
+│   ├── screens/          # TitleScreen, TimelineMap, DialogueOverlay, HistoricalCodex,
+│   │                     # CompletionSummary, CampaignSummary, PauseModal
+│   └── App.tsx           # Chapter router, progression coordinator, URL sync
+├── assets/               # Sprites, character PNGs, archival backgrounds
+└── styles/               # Retro pixel font imports, candle flicker & pulse animations
 ```
 
 ---
 
-## 🌿 Branch Workflow
+## 🌿 Git Collaboration
 
-* **`main`**: Stable vertical slice.
-* **`story-updates`**: Branch for writing, dialogue adjustments, and new codex entries.
+* **`main`**: Production campaign build (Chapters 1–4).
+* **`story-updates`**: Content iteration branch for story, dialogue, and historical citations.

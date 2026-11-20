@@ -1,32 +1,58 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { C, rpgBorder } from "../../game/palette";
 import { Header, Text, Mono, PixelButton } from "../../components/Pixel";
-import { CH1_TEMPORAL_CARDS, type TemporalCard } from "../../game/story";
+import { getChapterStory, type TemporalCard, type ChapterId } from "../../game/story";
 import { Clock, ShieldAlert, ArrowLeftRight, CheckCircle2 } from "lucide-react";
 
+const CHAPTER_TEMPORAL_INSTRUCTIONS: Record<ChapterId, string> = {
+  1: "Reorder the historical events leading up to the 1872 Bagumbayan martyrdom.",
+  2: "Reorder the pivotal literary and reformist milestones from Noli Me Tangere to La Liga Filipina.",
+  3: "Sequence the timeline from the founding of the Katipunan to the Cry of Pugad Lawin.",
+  4: "Reconstruct the revolutionary timeline from Aguinaldo's return to the Malolos Congress.",
+};
+
 export function TemporalAnomaly({
+  chapterId = 1,
   threatLevel,
   onAddThreat,
   onSuccess,
   onCancel,
 }: {
+  chapterId?: ChapterId;
   threatLevel: number;
   onAddThreat: (amount: number) => void;
   onSuccess: () => void;
   onCancel: () => void;
 }) {
-  // Slot 1 is permanently anchored (Jan 1, 1872)
-  const anchorCard = CH1_TEMPORAL_CARDS.find((c) => c.stage === 1)!;
+  const story = getChapterStory(chapterId);
+  const anchorCard = story.temporalAnchor;
+  const instruction = CHAPTER_TEMPORAL_INSTRUCTIONS[chapterId] || CHAPTER_TEMPORAL_INSTRUCTIONS[1];
 
-  // The other 3 cards start in a shuffled or non-chronological order
-  const [activeCards, setActiveCards] = useState<TemporalCard[]>([
-    CH1_TEMPORAL_CARDS.find((c) => c.stage === 4)!,
-    CH1_TEMPORAL_CARDS.find((c) => c.stage === 2)!,
-    CH1_TEMPORAL_CARDS.find((c) => c.stage === 3)!,
-  ]);
+  // The other 3 cards start in a non-chronological order (e.g., [stage 4, stage 2, stage 3])
+  const [activeCards, setActiveCards] = useState<TemporalCard[]>(() => {
+    const cards = [...story.temporalCards];
+    // Sort intentionally non-chronological: stage 4 first, then 2, then 3
+    return [
+      cards.find((c) => c.stage === 4) || cards[2],
+      cards.find((c) => c.stage === 2) || cards[0],
+      cards.find((c) => c.stage === 3) || cards[1],
+    ];
+  });
 
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  // Reset when chapter changes
+  useEffect(() => {
+    const cards = [...story.temporalCards];
+    setActiveCards([
+      cards.find((c) => c.stage === 4) || cards[2],
+      cards.find((c) => c.stage === 2) || cards[0],
+      cards.find((c) => c.stage === 3) || cards[1],
+    ]);
+    setSelectedIdx(null);
+    setErrorMsg(null);
+  }, [chapterId, story]);
 
   const handleCardClick = (idx: number) => {
     if (selectedIdx === null) {
@@ -66,10 +92,10 @@ export function TemporalAnomaly({
         width: 1280,
         height: 720,
         backgroundColor: C.woodDark,
-        padding: "28px 36px",
+        padding: "24px 32px",
         display: "flex",
         flexDirection: "column",
-        gap: 20,
+        gap: 16,
         position: "relative",
         overflow: "hidden",
       }}
@@ -88,7 +114,7 @@ export function TemporalAnomaly({
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <Clock size={18} color={C.gold} />
           <Header size={18} color={C.gold}>
-            TEMPORAL ANOMALY: RECONSTRUCT 1872 CHRONOLOGY
+            TEMPORAL ANOMALY • CHAPTER {chapterId}: {story.objectiveTemporal}
           </Header>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -117,14 +143,24 @@ export function TemporalAnomaly({
       >
         <div>
           <Text size={13} weight={600} color={C.ivoryText}>
-            Reorder the historical events leading up to the 1872 Bagumbayan martyrdom.
+            {instruction}
           </Text>
           <Text size={11} color={C.goldLight} style={{ display: "block", marginTop: 2 }}>
             Tap any card to select, then tap another card to swap positions (or drag directly).
           </Text>
         </div>
         {selectedIdx !== null ? (
-          <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 10px", backgroundColor: C.woodDark, borderRadius: 3, border: `1px solid ${C.gold}` }}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 6,
+              padding: "4px 10px",
+              backgroundColor: C.woodDark,
+              borderRadius: 3,
+              border: `1px solid ${C.gold}`,
+            }}
+          >
             <ArrowLeftRight size={14} color={C.gold} />
             <Mono size={12} color={C.gold}>
               STAGE {selectedIdx + 2} SELECTED — TAP TARGET TO SWAP
@@ -168,10 +204,10 @@ export function TemporalAnomaly({
             </span>
             <CheckCircle2 size={16} color={C.greenArchival} />
           </div>
-          <Mono size={14} color={C.woodBrown}>
+          <Mono size={13} color={C.woodBrown}>
             {anchorCard.date}
           </Mono>
-          <Text size={14} weight={700} color={C.sepiaInk}>
+          <Text size={13} weight={700} color={C.sepiaInk}>
             {anchorCard.title}
           </Text>
           <Text size={12} color={C.sepiaInk} style={{ lineHeight: 1.5 }}>
@@ -255,10 +291,10 @@ export function TemporalAnomaly({
                   {isSelected ? "✦ SELECTED" : isSwapTarget ? "TAP TO SWAP ➔" : "TAP TO SELECT"}
                 </Mono>
               </div>
-              <Mono size={14} color={isSelected ? C.goldLight : C.woodBrown}>
+              <Mono size={13} color={isSelected ? C.goldLight : C.woodBrown}>
                 {card.date}
               </Mono>
-              <Text size={14} weight={700} color={isSelected ? C.ivoryText : C.sepiaInk}>
+              <Text size={13} weight={700} color={isSelected ? C.ivoryText : C.sepiaInk}>
                 {card.title}
               </Text>
               <Text size={12} color={isSelected ? C.parchmentLight : C.sepiaInk} style={{ lineHeight: 1.5 }}>
@@ -275,7 +311,14 @@ export function TemporalAnomaly({
       </div>
 
       {errorMsg && (
-        <div style={{ padding: "8px 14px", backgroundColor: C.redWaxBg, border: `1px solid ${C.redWax}`, borderRadius: 3 }}>
+        <div
+          style={{
+            padding: "8px 14px",
+            backgroundColor: C.redWaxBg,
+            border: `1px solid ${C.redWax}`,
+            borderRadius: 3,
+          }}
+        >
           <Text size={12} color={C.redWax}>
             {errorMsg}
           </Text>

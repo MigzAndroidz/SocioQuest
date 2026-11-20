@@ -1,49 +1,75 @@
-import React from "react";
-import { C, rpgBorder, speckle } from "../game/palette";
+import React, { useState } from "react";
+import { C, rpgBorder } from "../game/palette";
 import { Header, Text, Mono, PixelButton, IconButton } from "../components/Pixel";
-import { Lock, CheckCircle2, BookOpen, Compass, ArrowLeft } from "lucide-react";
+import { Lock, CheckCircle2, BookOpen, Compass, ArrowLeft, Sparkles, Award } from "lucide-react";
+import { CHAPTER_CONFIGS, type ChapterId } from "../game/story";
 
 export function TimelineMap({
-  anomaliesRestored = 0,
+  currentChapter = 1,
+  unlockedChapters = [1],
+  completedChapters = { 1: false, 2: false, 3: false, 4: false },
   onBackToMenu,
-  onEnterChapter1,
+  onEnterChapter,
   onOpenCodex,
+  onViewCampaignSummary,
 }: {
-  anomaliesRestored: number;
+  currentChapter?: ChapterId;
+  unlockedChapters?: ChapterId[];
+  completedChapters?: Record<ChapterId, boolean>;
   onBackToMenu: () => void;
-  onEnterChapter1: () => void;
+  onEnterChapter: (ch: ChapterId) => void;
   onOpenCodex: () => void;
+  onViewCampaignSummary?: () => void;
 }) {
-  const chapters = [
+  const [selectedChapterId, setSelectedChapterId] = useState<ChapterId>(currentChapter);
+
+  const chapters: Array<{
+    id: ChapterId;
+    era: string;
+    title: string;
+    location: string;
+    unlocked: boolean;
+    completed: boolean;
+  }> = [
     {
       id: 1,
-      era: "1872",
-      title: "The Cavite Mutiny & GOMBURZA",
-      unlocked: true,
-      active: true,
+      era: CHAPTER_CONFIGS[1].era,
+      title: CHAPTER_CONFIGS[1].title,
+      location: CHAPTER_CONFIGS[1].location,
+      unlocked: unlockedChapters.includes(1),
+      completed: !!completedChapters[1],
     },
     {
       id: 2,
-      era: "1880s",
-      title: "The Propaganda Movement",
-      unlocked: false,
-      active: false,
+      era: CHAPTER_CONFIGS[2].era,
+      title: CHAPTER_CONFIGS[2].title,
+      location: CHAPTER_CONFIGS[2].location,
+      unlocked: unlockedChapters.includes(2),
+      completed: !!completedChapters[2],
     },
     {
       id: 3,
-      era: "1892–1896",
-      title: "The Katipunan & Revolution",
-      unlocked: false,
-      active: false,
+      era: CHAPTER_CONFIGS[3].era,
+      title: CHAPTER_CONFIGS[3].title,
+      location: CHAPTER_CONFIGS[3].location,
+      unlocked: unlockedChapters.includes(3),
+      completed: !!completedChapters[3],
     },
     {
       id: 4,
-      era: "1898",
-      title: "Independence at Kawit",
-      unlocked: false,
-      active: false,
+      era: CHAPTER_CONFIGS[4].era,
+      title: CHAPTER_CONFIGS[4].title,
+      location: CHAPTER_CONFIGS[4].location,
+      unlocked: unlockedChapters.includes(4),
+      completed: !!completedChapters[4],
     },
   ];
+
+  const selectedDossier = CHAPTER_CONFIGS[selectedChapterId] || CHAPTER_CONFIGS[1];
+  const isSelectedUnlocked = unlockedChapters.includes(selectedChapterId);
+  const isSelectedCompleted = !!completedChapters[selectedChapterId];
+  const allCompleted = chapters.every((c) => c.completed);
+  const totalCompletedCount = chapters.filter((c) => c.completed).length;
 
   return (
     <div
@@ -80,11 +106,22 @@ export function TimelineMap({
             PHILIPPINE REVOLUTION TIMELINE (1872–1898)
           </Header>
           <Mono size={11} color={C.sepiaMuted}>
-            TEMPORAL CARTOGRAPHY • ERA RESTORATION MATRIX
+            TEMPORAL CARTOGRAPHY • 4-ERA RESTORATION CAMPAIGN
           </Mono>
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          {allCompleted && onViewCampaignSummary && (
+            <PixelButton
+              variant="gold"
+              onClick={onViewCampaignSummary}
+              icon={<Award size={14} />}
+              style={{ fontSize: 11, padding: "6px 12px" }}
+            >
+              GRAND TRIUMPH
+            </PixelButton>
+          )}
+
           <div
             style={{
               padding: "4px 12px",
@@ -97,7 +134,7 @@ export function TimelineMap({
           >
             <Compass size={14} color={C.gold} />
             <Mono size={12} color={C.goldLight}>
-              Anomalies Restored: {anomaliesRestored}/2
+              Eras Mastered: {totalCompletedCount}/4
             </Mono>
           </div>
           <IconButton icon={<BookOpen size={16} />} label="Codex" onClick={onOpenCodex} />
@@ -138,59 +175,98 @@ export function TimelineMap({
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(4, 1fr)",
-            gap: 20,
-            marginTop: 40,
+            gap: 16,
+            marginTop: 24,
             zIndex: 10,
           }}
         >
           {chapters.map((ch) => {
+            const isSelected = selectedChapterId === ch.id;
             return (
               <div
                 key={ch.id}
-                onClick={ch.unlocked ? onEnterChapter1 : undefined}
+                onClick={() => {
+                  if (ch.unlocked) {
+                    setSelectedChapterId(ch.id);
+                  }
+                }}
                 style={{
-                  padding: 18,
-                  backgroundColor: ch.active ? C.mahogany : C.woodDark,
-                  ...rpgBorder(ch.active, 4),
+                  padding: 16,
+                  backgroundColor: isSelected
+                    ? C.mahogany
+                    : ch.unlocked
+                    ? C.woodDark
+                    : "rgba(28, 17, 10, 0.65)",
+                  ...rpgBorder(isSelected, 4),
                   cursor: ch.unlocked ? "pointer" : "not-allowed",
-                  opacity: ch.unlocked ? 1 : 0.65,
+                  opacity: ch.unlocked ? 1 : 0.6,
                   display: "flex",
                   flexDirection: "column",
                   gap: 8,
                   position: "relative",
-                  transition: "transform 0.2s ease",
+                  transition: "all 0.15s ease",
+                  transform: isSelected ? "translateY(-3px)" : "none",
+                  boxShadow: isSelected ? `0 0 14px rgba(232, 168, 56, 0.4)` : "none",
+                  touchAction: "manipulation",
                 }}
               >
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <span
                     style={{
                       padding: "2px 8px",
-                      backgroundColor: ch.active ? C.gold : C.woodBrown,
+                      backgroundColor: isSelected ? C.gold : ch.unlocked ? C.woodBrown : C.nearBlack,
                       borderRadius: 2,
                     }}
                   >
-                    <Mono size={12} color={ch.active ? C.mahogany : C.ivoryText}>
+                    <Mono size={11} color={isSelected ? C.mahogany : C.ivoryText}>
                       CHAPTER {ch.id}
                     </Mono>
                   </span>
-                  {ch.unlocked ? (
-                    <CheckCircle2 size={16} color={C.gold} />
+                  {ch.completed ? (
+                    <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                      <CheckCircle2 size={16} color={C.greenArchival} />
+                      <Mono size={10} color={C.greenArchival}>
+                        PURGED
+                      </Mono>
+                    </div>
+                  ) : ch.unlocked ? (
+                    <Sparkles size={15} color={C.gold} />
                   ) : (
-                    <Lock size={16} color={C.sepiaMuted} />
+                    <Lock size={15} color={C.sepiaMuted} />
                   )}
                 </div>
 
-                <Header size={20} color={ch.active ? C.gold : C.sepiaMuted}>
+                <Header size={18} color={isSelected ? C.gold : ch.unlocked ? C.goldLight : C.sepiaMuted}>
                   {ch.era}
                 </Header>
 
-                <Text size={13} weight={600} color={ch.active ? C.ivoryText : C.sepiaMuted}>
+                <Text
+                  size={12}
+                  weight={600}
+                  color={isSelected ? C.ivoryText : ch.unlocked ? C.parchmentLight : C.sepiaMuted}
+                  style={{ lineHeight: 1.4 }}
+                >
                   {ch.title}
                 </Text>
 
                 <div style={{ marginTop: "auto", paddingTop: 8 }}>
-                  <Mono size={11} color={ch.active ? C.goldLight : C.sepiaMuted}>
-                    {ch.unlocked ? "ERA UNLOCKED • ACTIVE" : "LOCKED PREVIEW"}
+                  <Mono
+                    size={10}
+                    color={
+                      ch.completed
+                        ? C.greenArchival
+                        : isSelected
+                        ? C.goldLight
+                        : ch.unlocked
+                        ? C.goldShadow
+                        : C.sepiaMuted
+                    }
+                  >
+                    {ch.completed
+                      ? "ERA RESTORED • REPLAYABLE"
+                      : ch.unlocked
+                      ? "ERA UNLOCKED • READY"
+                      : "LOCKED • COMPLETE PREV ERA"}
                   </Mono>
                 </div>
               </div>
@@ -198,7 +274,7 @@ export function TimelineMap({
           })}
         </div>
 
-        {/* Floating Chapter 1 Briefing Drawer */}
+        {/* Selected Chapter Dossier Drawer */}
         <div
           style={{
             marginTop: "auto",
@@ -211,33 +287,58 @@ export function TimelineMap({
             zIndex: 10,
           }}
         >
-          <div style={{ display: "flex", flexDirection: "column", gap: 4, maxWidth: 800 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 5, maxWidth: 820 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <span style={{ padding: "2px 6px", backgroundColor: C.gold, borderRadius: 2 }}>
                 <Mono size={11} color={C.mahogany}>
-                  ACTIVE DOSSIER
+                  {isSelectedCompleted ? "RESTORED DOSSIER" : "ACTIVE DOSSIER"}
                 </Mono>
               </span>
               <Text size={14} weight={700} color={C.gold}>
-                Chapter 1: The Cavite Mutiny &amp; GOMBURZA (1872)
+                Chapter {selectedDossier.id}: {selectedDossier.title} ({selectedDossier.era})
               </Text>
             </div>
             <Text size={12} color={C.ivoryText} style={{ lineHeight: 1.5 }}>
-              Infiltrate colonial Manila archival records. Identify falsified reports engineered to frame Fathers Gomez, Burgos, and Zamora for the Fort San Felipe shipyard revolt.
+              {selectedDossier.synopsis}
             </Text>
-            <div style={{ display: "flex", gap: 12, marginTop: 4 }}>
+            <div style={{ display: "flex", gap: 14, marginTop: 2 }}>
               <Mono size={11} color={C.parchmentLight}>
-                • Objectives: 2 Historical Anomalies
+                • Target: {selectedDossier.location}
               </Mono>
               <Mono size={11} color={C.parchmentLight}>
-                • Codex Records: 5 Historical Dossiers
+                • Anomalies: 2 Verification Tasks
               </Mono>
             </div>
           </div>
 
-          <PixelButton variant="gold" onClick={onEnterChapter1} style={{ padding: "12px 28px", fontSize: 14 }}>
-            ENTER 1872 ➔
-          </PixelButton>
+          <div>
+            {isSelectedUnlocked ? (
+              <PixelButton
+                variant="gold"
+                onClick={() => onEnterChapter(selectedChapterId)}
+                style={{ padding: "12px 28px", fontSize: 14 }}
+              >
+                ENTER {selectedDossier.era.split("–")[0].trim()} ➔
+              </PixelButton>
+            ) : (
+              <div
+                style={{
+                  padding: "10px 18px",
+                  backgroundColor: C.woodDark,
+                  border: `2px solid ${C.sepiaMuted}`,
+                  borderRadius: 3,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 8,
+                }}
+              >
+                <Lock size={16} color={C.sepiaMuted} />
+                <Mono size={12} color={C.sepiaMuted}>
+                  LOCKED ERA
+                </Mono>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

@@ -1,18 +1,34 @@
 import React, { useEffect, useState, useRef } from "react";
 import { C, rpgBorder } from "../game/palette";
 import { Text } from "./Pixel";
-import { MessageSquare, Sparkles, Footprints } from "lucide-react";
+import { MessageSquare, Sparkles, Footprints, Flag } from "lucide-react";
 import defaultArchivalBg from "../../assets/backgrounds/archival_room.jpg";
+import type { ChapterId } from "../game/story";
 
-// Eager check for character-free background if dropped in, fallback to defaultArchivalBg
+// Eager checks for per-chapter backgrounds if dropped into src/assets/backgrounds/
 const emptyBgModules = import.meta.glob<{ default: string }>(
   "../../assets/backgrounds/archival_room_empty.{png,jpg,webp}",
   { eager: true }
 );
-const emptyBgUrl = Object.values(emptyBgModules)[0]?.default;
-const activeSceneBg = emptyBgUrl || defaultArchivalBg;
+const ch2BgModules = import.meta.glob<{ default: string }>(
+  "../../assets/backgrounds/ch2_printshop.{png,jpg,webp}",
+  { eager: true }
+);
+const ch3BgModules = import.meta.glob<{ default: string }>(
+  "../../assets/backgrounds/ch3_katipunan_hall.{png,jpg,webp}",
+  { eager: true }
+);
+const ch4BgModules = import.meta.glob<{ default: string }>(
+  "../../assets/backgrounds/ch4_kawit_hall.{png,jpg,webp}",
+  { eager: true }
+);
 
-// Eager check for protagonist sprite
+const ch1BgUrl = Object.values(emptyBgModules)[0]?.default || defaultArchivalBg;
+const ch2BgUrl = Object.values(ch2BgModules)[0]?.default;
+const ch3BgUrl = Object.values(ch3BgModules)[0]?.default;
+const ch4BgUrl = Object.values(ch4BgModules)[0]?.default;
+
+// Protagonist sprite
 const protagonistModules = import.meta.glob<{ default: string }>(
   "../../assets/characters/protagonist.{png,jpg,webp}",
   { eager: true }
@@ -20,9 +36,11 @@ const protagonistModules = import.meta.glob<{ default: string }>(
 const protagonistSpriteUrl = Object.values(protagonistModules)[0]?.default;
 
 export function StreetScene({
+  chapterId = 1,
   onTalkToWitness,
   onInspectAnomaly,
 }: {
+  chapterId?: ChapterId;
   onTalkToWitness: () => void;
   onInspectAnomaly: () => void;
 }) {
@@ -35,9 +53,7 @@ export function StreetScene({
   const [idleTick, setIdleTick] = useState(0);
 
   // Targets (proportions from 1280px width)
-  // Center wooden table with colonial documents: ~52% (665px)
   const TABLE_DOC_X = 665;
-  // Whispering local witnesses on the right: ~70% (896px)
   const WITNESS_NPC_X = 896;
 
   // Proximities
@@ -136,11 +152,53 @@ export function StreetScene({
   // Height: ~32% of 720 = 230px
   const charHeight = 230;
   const charWidth = 115;
-  // Floor line is anchored at bottom: 95px
   const floorBottom = 95;
 
   // Walk bob animation
   const bobY = isWalking ? Math.sin(walkTick * 0.3) * 4 : Math.sin(idleTick * 0.1) * 1.5;
+
+  // Chapter-specific labels & ambient styling
+  const chapterConfig = {
+    1: {
+      inspectLabel: "INSPECT 1872 DECREE",
+      talkLabel: "TALK WITH WITNESS",
+      locationTag: "Colonial Manila Archival Vault (1872)",
+      bgUrl: ch1BgUrl,
+      glowColor: "rgba(201, 46, 53, 0.55)",
+      ambientWarmth: "rgba(232, 168, 56, 0.24)",
+    },
+    2: {
+      inspectLabel: "INSPECT PRINTING PROOF",
+      talkLabel: "TALK WITH REFORMIST",
+      locationTag: "La Solidaridad Printshop, Madrid & Barcelona (1889)",
+      bgUrl: ch2BgUrl || ch1BgUrl,
+      glowColor: "rgba(232, 168, 56, 0.65)",
+      ambientWarmth: "rgba(244, 179, 35, 0.28)",
+    },
+    3: {
+      inspectLabel: "INSPECT SECRET PACT",
+      talkLabel: "TALK WITH KATIPUNERO",
+      locationTag: "Underground Katipunan Assembly, Tondo (1896)",
+      bgUrl: ch3BgUrl || ch1BgUrl,
+      glowColor: "rgba(201, 46, 53, 0.75)",
+      ambientWarmth: "rgba(180, 40, 40, 0.22)",
+    },
+    4: {
+      inspectLabel: "INSPECT 1898 DECLARATION",
+      talkLabel: "TALK WITH COMPOSER",
+      locationTag: "Ancestral Balcony of Kawit, Cavite (June 12, 1898)",
+      bgUrl: ch4BgUrl || ch1BgUrl,
+      glowColor: "rgba(232, 168, 56, 0.65)",
+      ambientWarmth: "rgba(244, 214, 138, 0.30)",
+    },
+  }[chapterId] || {
+    inspectLabel: "INSPECT 1872 DECREE",
+    talkLabel: "TALK WITH WITNESS",
+    locationTag: "Colonial Manila Archival Vault (1872)",
+    bgUrl: ch1BgUrl,
+    glowColor: "rgba(201, 46, 53, 0.55)",
+    ambientWarmth: "rgba(232, 168, 56, 0.24)",
+  };
 
   return (
     <div
@@ -152,10 +210,10 @@ export function StreetScene({
         backgroundColor: C.nearBlack,
       }}
     >
-      {/* 1. Background Backplate (archival_room_empty.png with fallback to archival_room.jpg) */}
+      {/* 1. Background Backplate */}
       <img
-        src={activeSceneBg}
-        alt="1872 Spanish-Colonial Archival Room"
+        src={chapterConfig.bgUrl}
+        alt={chapterConfig.locationTag}
         style={{
           position: "absolute",
           top: 0,
@@ -164,11 +222,106 @@ export function StreetScene({
           height: 720,
           objectFit: "cover",
           imageRendering: "pixelated",
-          filter: "brightness(0.94) contrast(1.04)",
+          filter:
+            chapterId === 3
+              ? "brightness(0.85) contrast(1.12) sepia(0.2)"
+              : chapterId === 4
+              ? "brightness(1.02) contrast(1.02)"
+              : "brightness(0.94) contrast(1.04)",
         }}
       />
 
-      {/* 2. Atmospheric Candlelight Ambient Warmth */}
+      {/* 1B. CHAPTER-SPECIFIC HISTORICAL SETTING ENHANCEMENTS */}
+      {/* Chapter 3: Red Katipunan Flag (KKK) on wall - STRICTLY NO 1898 FLAG */}
+      {chapterId === 3 && (
+        <div
+          style={{
+            position: "absolute",
+            top: 140,
+            left: 360,
+            width: 140,
+            height: 90,
+            backgroundColor: "#B82329",
+            border: `2px solid #580E12`,
+            boxShadow: `0 8px 24px rgba(0,0,0,0.85)`,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 10,
+            transform: "rotate(-2deg)",
+            opacity: 0.92,
+          }}
+        >
+          <span
+            style={{
+              fontFamily: "serif",
+              fontWeight: "bold",
+              fontSize: 28,
+              color: "#F8F1E0",
+              letterSpacing: "0.22em",
+              textShadow: "1px 1px 0 #580E12",
+              paddingLeft: 6,
+            }}
+          >
+            K.K.K.
+          </span>
+        </div>
+      )}
+
+      {/* Chapter 4: Historic 1898 Philippine Flag on Kawit Balcony */}
+      {chapterId === 4 && (
+        <div
+          style={{
+            position: "absolute",
+            top: 135,
+            left: 350,
+            width: 160,
+            height: 90,
+            backgroundColor: "#0038A8",
+            border: `2px solid #0E0805`,
+            boxShadow: `0 8px 24px rgba(0,0,0,0.85)`,
+            display: "flex",
+            overflow: "hidden",
+            zIndex: 10,
+            opacity: 0.95,
+          }}
+        >
+          {/* Top Blue Band, Bottom Red Band */}
+          <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 45, backgroundColor: "#162B46" }} />
+          <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 45, backgroundColor: "#C92E35" }} />
+          {/* White Triangle with Golden Sun */}
+          <div
+            style={{
+              position: "absolute",
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: 0,
+              height: 0,
+              borderTop: "45px solid transparent",
+              borderBottom: "45px solid transparent",
+              borderLeft: "78px solid #F8F1E0",
+              zIndex: 2,
+            }}
+          />
+          {/* Golden Sun on White Triangle */}
+          <div
+            style={{
+              position: "absolute",
+              left: 20,
+              top: 35,
+              width: 20,
+              height: 20,
+              borderRadius: "50%",
+              backgroundColor: "#E8A838",
+              boxShadow: "0 0 8px #E8A838",
+              zIndex: 3,
+            }}
+          />
+        </div>
+      )}
+
+      {/* 2. Atmospheric Candlelight / Gaslight Ambient Warmth */}
       <div
         className="sq-candle-flicker"
         style={{
@@ -179,7 +332,7 @@ export function StreetScene({
           height: 380,
           transform: "translateX(-50%)",
           borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(232, 168, 56, 0.24) 0%, rgba(18, 35, 62, 0) 70%)",
+          background: `radial-gradient(circle, ${chapterConfig.ambientWarmth} 0%, rgba(18, 35, 62, 0) 70%)`,
           pointerEvents: "none",
         }}
       />
@@ -203,8 +356,7 @@ export function StreetScene({
         }}
       />
 
-      {/* 3. CENTER WOODEN TABLE: Anomalous 1872 Document (~x: 52%, bottom: 32%) */}
-      {/* Subtle warm-red pulsing glow resting directly on the wooden papers */}
+      {/* 3. CENTER WOODEN TABLE: Anomalous Document Interactable (~x: 52%, bottom: 32%) */}
       <div
         className="sq-pulse"
         style={{
@@ -215,7 +367,7 @@ export function StreetScene({
           width: 64,
           height: 30,
           borderRadius: "50%",
-          background: "radial-gradient(ellipse at center, rgba(201, 46, 53, 0.55) 0%, rgba(201, 46, 53, 0) 75%)",
+          background: `radial-gradient(ellipse at center, ${chapterConfig.glowColor} 0%, rgba(201, 46, 53, 0) 75%)`,
           pointerEvents: "none",
           zIndex: 15,
         }}
@@ -246,12 +398,12 @@ export function StreetScene({
         >
           <Sparkles size={16} color={C.redWax} />
           <Text size={12} weight={700} color={C.sepiaInk}>
-            INSPECT 1872 DOCUMENT
+            {chapterConfig.inspectLabel}
           </Text>
         </button>
       )}
 
-      {/* 4. WHISPERING LOCAL WITNESSES ON THE RIGHT (~x: 70%): Clean Proximity Hotspot */}
+      {/* 4. LOCAL WITNESS ON THE RIGHT (~x: 70%): Clean Proximity Hotspot */}
       {nearWitnesses && (
         <button
           type="button"
@@ -276,14 +428,13 @@ export function StreetScene({
         >
           <MessageSquare size={16} color={C.woodBrown} />
           <Text size={12} weight={700} color={C.sepiaInk}>
-            TALK WITH WITNESSES
+            {chapterConfig.talkLabel}
           </Text>
         </button>
       )}
 
       {/* 5. IMAGE-BASED PIXEL-ART PROTAGONIST RENDERER */}
-      {/* Anchored to floor line (~bottom: 95px). Rendered when character-free background is present */}
-      {emptyBgUrl && protagonistSpriteUrl && (
+      {protagonistSpriteUrl && (
         <div
           style={{
             position: "absolute",
@@ -445,7 +596,7 @@ export function StreetScene({
       >
         <Footprints size={13} color={C.goldLight} />
         <Text size={11} color={C.ivoryText}>
-          Colonial Manila Archival Vault (1872)
+          {chapterConfig.locationTag}
         </Text>
       </div>
     </div>

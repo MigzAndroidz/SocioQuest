@@ -2,50 +2,30 @@ import React, { useState } from "react";
 import { C, rpgBorder } from "../game/palette";
 import { Header, Text, Mono, PixelButton } from "../components/Pixel";
 import { MessageSquare, ShieldAlert, Sparkles, User, ArrowRight } from "lucide-react";
+import { getChapterStory, type ChapterId } from "../game/story";
 
 export function DialogueOverlay({
+  chapterId = 1,
   threatLevel,
   onAddThreat,
   onUnlockCodex,
   onProceedToPuzzle,
   onClose,
 }: {
+  chapterId?: ChapterId;
   threatLevel: number;
   onAddThreat: (amount: number) => void;
   onUnlockCodex: (id: string) => void;
   onProceedToPuzzle: () => void;
   onClose: () => void;
 }) {
+  const story = getChapterStory(chapterId);
+  const witness = story.witness;
+  const choices = witness.choices;
+
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
   const [dialogueStage, setDialogueStage] = useState<"question" | "response">("question");
   const [feedback, setFeedback] = useState<string>("");
-
-  const choices = [
-    {
-      id: 1,
-      text: "Inquire into Governor-General Izquierdo's decree revoking arsenal worker exemptions.",
-      type: "verified",
-      response:
-        "“Bless you for seeing the truth. The shipyard laborers were not plotting rebellion; they were robbed of their wages and forced into unpaid labor. The friars are manipulating Izquierdo to blame Father Burgos!”",
-      threat: 0,
-    },
-    {
-      id: 2,
-      text: "Directly ask if Father Burgos keeps secret crates of rifles in the church cellar.",
-      type: "caution",
-      response:
-        "“Hush! Are you a Spanish constable spy?! Father Burgos is a doctor of theology, not an insurgent general! Speaking such reckless slander in this plaza puts us both in peril!”",
-      threat: 15,
-    },
-    {
-      id: 3,
-      text: "Ask about the fireworks seen over Sampaloc during the fiesta.",
-      type: "neutral",
-      response:
-        "“The feast of the Virgin of Loreto had fireworks as always. But the panicked garrison in Cavite mistook the distant sparks for a general uprising signal!”",
-      threat: 0,
-    },
-  ];
 
   const handleSelect = (idx: number) => {
     const choice = choices[idx];
@@ -53,8 +33,8 @@ export function DialogueOverlay({
     if (choice.threat > 0) {
       onAddThreat(choice.threat);
     }
-    if (choice.type === "verified") {
-      onUnlockCodex("cdx_gomburza");
+    if (choice.unlocksCodexId) {
+      onUnlockCodex(choice.unlocksCodexId);
     }
     setFeedback(choice.response);
     setDialogueStage("response");
@@ -85,7 +65,7 @@ export function DialogueOverlay({
             flexDirection: "column",
             alignItems: "center",
             gap: 6,
-            minWidth: 140,
+            minWidth: 150,
           }}
         >
           <div
@@ -103,10 +83,10 @@ export function DialogueOverlay({
             <User size={30} color={C.goldLight} />
           </div>
           <Text size={13} weight={700} color={C.gold}>
-            Sacristan Mateo
+            {witness.name}
           </Text>
           <Mono size={11} color={C.sepiaMuted}>
-            WITNESS • 1872
+            {witness.title.toUpperCase()} • {witness.era}
           </Mono>
         </div>
 
@@ -124,18 +104,18 @@ export function DialogueOverlay({
         >
           {dialogueStage === "question" ? (
             <Text size={14} color={C.sepiaInk} style={{ lineHeight: 1.6 }}>
-              “The official chronicles forwarded to Madrid are full of deceit. They claim Father Burgos commanded the soldiers at Fort San Felipe with rifles. You carry the field satchel of an archival researcher... what do you wish to verify?”
+              {witness.prompt}
             </Text>
           ) : (
             <div>
               <Text size={14} color={C.sepiaInk} style={{ lineHeight: 1.6 }}>
                 {feedback}
               </Text>
-              {choices[selectedChoice!].threat > 0 && (
+              {selectedChoice !== null && choices[selectedChoice].threat > 0 && (
                 <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8 }}>
                   <ShieldAlert size={14} color={C.redWax} />
                   <Mono size={12} color={C.redWax}>
-                    SUSPICION RAISED: +15% THREAT LEVEL
+                    SUSPICION RAISED: +{choices[selectedChoice].threat}% THREAT LEVEL
                   </Mono>
                 </div>
               )}
@@ -155,11 +135,19 @@ export function DialogueOverlay({
           gap: 10,
         }}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: `1px solid ${C.woodBrown}`, paddingBottom: 6 }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            borderBottom: `1px solid ${C.woodBrown}`,
+            paddingBottom: 6,
+          }}
+        >
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <MessageSquare size={14} color={C.goldLight} />
             <Mono size={12} color={C.goldLight}>
-              DIALOGUE CHOICES
+              DIALOGUE CHOICES • CHAPTER {chapterId}
             </Mono>
           </div>
           <Mono size={11} color={C.sepiaMuted}>
@@ -186,10 +174,18 @@ export function DialogueOverlay({
                   textAlign: "left",
                   fontSize: 13,
                   transition: "background-color 0.15s ease",
+                  touchAction: "manipulation",
                 }}
               >
                 <span>{c.text}</span>
-                <span style={{ fontSize: 11, color: c.type === "caution" ? C.redWax : C.goldLight, marginLeft: 12 }}>
+                <span
+                  style={{
+                    fontSize: 11,
+                    color: c.type === "caution" ? C.redWax : C.goldLight,
+                    marginLeft: 12,
+                    whiteSpace: "nowrap",
+                  }}
+                >
                   {c.type === "caution" ? "(Risk)" : "(Inquire)"}
                 </span>
               </button>
