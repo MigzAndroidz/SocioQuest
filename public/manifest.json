@@ -1,0 +1,17 @@
+{
+  "name": "SocioQuest",
+  "short_name": "SocioQuest",
+  "description": "Chronicles of the Philippine Revolution (1872–1898)",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0E0805",
+  "theme_color": "#1C110A",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}

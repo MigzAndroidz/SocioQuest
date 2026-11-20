@@ -1,0 +1,21 @@
+:root {
+  --sq-mahogany: #1C110A;
+  --sq-mahogany-92: rgba(28, 17, 10, 0.92);
+  --sq-capiz-navy: #12233E;
+  --sq-capiz-navy-dark: #0A1220;
+  --sq-heritage-navy: #162B46;
+  --sq-wood-brown: #513629;
+  --sq-wood-dark: #2D1C14;
+  --sq-near-black: #0E0805;
+  --sq-parchment: #E5D2AE;
+  --sq-parchment-light: #F2E9D8;
+  --sq-sepia-ink: #2B1A10;
+  --sq-sepia-muted: #826955;
+  --sq-ivory: #F2E9D8;
+  --sq-gold: #E8A838;
+  --sq-gold-sunrise: #F4B323;
+  --sq-gold-light: #FEDE8A;
+  --sq-gold-shadow: #9A6714;
+  --sq-red-wax: #C92E35;
+  --sq-green-archival: #315B43;
+}

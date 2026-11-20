@@ -1,0 +1,64 @@
+* {
+  box-sizing: border-box;
+  -webkit-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sq-gold, #E8A838);
+  outline-offset: 1px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: #0E0805;
+  overflow: hidden;
+  font-family: 'Montserrat', sans-serif;
+  color: #F2E9D8;
+}
+
+/* Crisp pixel rendering */
+img,
+svg,
+canvas {
+  image-rendering: pixelated;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: crisp-edges;
+}
+
+/* Animations */
+@keyframes sq-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 2px #E8A838;
+  }
+  50% {
+    box-shadow: 0 0 0 4px #FEDE8A;
+  }
+}
+
+.sq-pulse {
+  animation: sq-pulse 1s steps(2, end) infinite;
+}
+
+@keyframes sq-flicker {
+  0%, 100% {
+    opacity: 0.95;
+  }
+  30% {
+    opacity: 0.85;
+  }
+  70% {
+    opacity: 1;
+  }
+}
+
+.sq-candle-flicker {
+  animation: sq-flicker 2.4s ease-in-out infinite;
+}
