@@ -36,3 +36,4 @@ pnpm-debug.log*
 Beyond-The-Headline*
 .gemini/
 .system_generated/
+exports/

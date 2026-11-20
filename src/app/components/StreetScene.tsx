@@ -238,46 +238,46 @@ export function StreetScene({
       )}
 
       {/* 5. IMAGE-BASED PIXEL-ART PROTAGONIST RENDERER */}
-      {/* Anchored accurately to the wooden floor line (~bottom: 95px), scaled to ~32% of 720 (230px) */}
-      <div
-        style={{
-          position: "absolute",
-          left: playerX - charWidth / 2,
-          bottom: floorBottom,
-          width: charWidth,
-          height: charHeight,
-          zIndex: 25,
-          pointerEvents: "none",
-        }}
-      >
-        {/* Ground Floor Shadow */}
+      {/* Anchored to floor line (~bottom: 95px). Rendered when character-free background is present */}
+      {emptyBgUrl && protagonistSpriteUrl && (
         <div
           style={{
             position: "absolute",
-            bottom: -2,
-            left: "50%",
-            transform: "translateX(-50%)",
-            width: charWidth * 0.85,
-            height: 18,
-            backgroundColor: "rgba(14, 8, 5, 0.72)",
-            borderRadius: "50%",
-            zIndex: 1,
-          }}
-        />
-
-        {/* Character Pixel-Art Sprite with Walk Bob and Direction Flip */}
-        <div
-          style={{
-            width: "100%",
-            height: "100%",
-            position: "relative",
-            zIndex: 2,
-            transform: `scaleX(${facing === "left" ? -1 : 1}) translateY(${bobY}px)`,
-            transformOrigin: "bottom center",
-            transition: "transform 0.08s ease-out",
+            left: playerX - charWidth / 2,
+            bottom: floorBottom,
+            width: charWidth,
+            height: charHeight,
+            zIndex: 25,
+            pointerEvents: "none",
           }}
         >
-          {protagonistSpriteUrl ? (
+          {/* Ground Floor Shadow */}
+          <div
+            style={{
+              position: "absolute",
+              bottom: -2,
+              left: "50%",
+              transform: "translateX(-50%)",
+              width: charWidth * 0.85,
+              height: 18,
+              backgroundColor: "rgba(14, 8, 5, 0.72)",
+              borderRadius: "50%",
+              zIndex: 1,
+            }}
+          />
+
+          {/* Character Pixel-Art Sprite with Walk Bob and Direction Flip */}
+          <div
+            style={{
+              width: "100%",
+              height: "100%",
+              position: "relative",
+              zIndex: 2,
+              transform: `scaleX(${facing === "left" ? -1 : 1}) translateY(${bobY}px)`,
+              transformOrigin: "bottom center",
+              transition: "transform 0.08s ease-out",
+            }}
+          >
             <img
               src={protagonistSpriteUrl}
               alt="Protagonist Historical Researcher"
@@ -290,77 +290,9 @@ export function StreetScene({
                 display: "block",
               }}
             />
-          ) : (
-            // High-detail SVG pixel silhouette fallback if PNG is not present
-            <div
-              style={{
-                width: "100%",
-                height: "100%",
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "center",
-              }}
-            >
-              {/* Head & Hair */}
-              <div
-                style={{
-                  width: 38,
-                  height: 42,
-                  backgroundColor: "#1E140E",
-                  borderRadius: "6px 6px 4px 4px",
-                  border: `3px solid ${C.nearBlack}`,
-                }}
-              />
-              {/* Tucked Camisa de Chino */}
-              <div
-                style={{
-                  width: 58,
-                  height: 72,
-                  backgroundColor: C.parchmentLight,
-                  border: `3px solid ${C.nearBlack}`,
-                  borderRadius: "4px 4px 0 0",
-                  marginTop: -4,
-                  position: "relative",
-                }}
-              >
-                {/* Cross-body Satchel Strap */}
-                <div
-                  style={{
-                    position: "absolute",
-                    top: 0,
-                    left: 8,
-                    width: 44,
-                    height: 72,
-                    borderLeft: `5px solid ${C.woodBrown}`,
-                    transform: "rotate(24deg)",
-                  }}
-                />
-              </div>
-              {/* Dark Trousers */}
-              <div
-                style={{
-                  width: 50,
-                  height: 84,
-                  backgroundColor: "#202632",
-                  border: `3px solid ${C.nearBlack}`,
-                  borderTop: "none",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  padding: "0 4px",
-                }}
-              >
-                <div style={{ width: 18, height: 80, backgroundColor: "#181E28" }} />
-                <div style={{ width: 18, height: 80, backgroundColor: "#181E28" }} />
-              </div>
-              {/* Sturdy Shoes */}
-              <div style={{ width: 56, height: 16, display: "flex", justifyContent: "space-between", marginTop: -2 }}>
-                <div style={{ width: 24, height: 14, backgroundColor: C.woodDark, borderRadius: "3px 0 0 3px" }} />
-                <div style={{ width: 24, height: 14, backgroundColor: C.woodDark, borderRadius: "0 3px 3px 0" }} />
-              </div>
-            </div>
-          )}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* 6. Mobile Touch Movement Buttons (Bottom-Left) */}
       <div

@@ -6,13 +6,17 @@ import { BookOpen, CheckCircle, AlertTriangle, ArrowLeft } from "lucide-react";
 
 export function HistoricalCodex({
   unlockedIds = [],
+  initialTab = "verified",
   onClose,
 }: {
   unlockedIds: string[];
+  initialTab?: "verified" | "anomaly";
   onClose: () => void;
 }) {
-  const [activeTab, setActiveTab] = useState<"verified" | "anomaly">("verified");
-  const [selectedEntryId, setSelectedEntryId] = useState<string>("cdx_mutiny");
+  const [activeTab, setActiveTab] = useState<"verified" | "anomaly">(initialTab);
+  const [selectedEntryId, setSelectedEntryId] = useState<string>(
+    initialTab === "anomaly" ? "cdx_anom_cavite" : "cdx_mutiny"
+  );
 
   const entries = CH1_CODEX_ENTRIES.filter((e) => e.category === activeTab);
   const selectedEntry =

@@ -8,6 +8,7 @@ import { TimelineMap } from "./screens/TimelineMap";
 import { DialogueOverlay } from "./screens/DialogueOverlay";
 import { HistoricalCodex } from "./screens/HistoricalCodex";
 import { CompletionSummary } from "./screens/CompletionSummary";
+import { PauseModal } from "./screens/PauseModal";
 import { DocumentaryAnomaly } from "./chapters/ch1-1872/DocumentaryAnomaly";
 import { TemporalAnomaly } from "./chapters/ch1-1872/TemporalAnomaly";
 import { loadSave, saveGame } from "./game/persistence";
@@ -22,6 +23,64 @@ export default function App() {
   const [anomaliesRestored, setAnomaliesRestored] = useState<number>(save.anomaliesRestored);
   const [unlockedCodex, setUnlockedCodex] = useState<string[]>(save.unlockedCodex);
   const [isDialogueOpen, setIsDialogueOpen] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
+  const [codexTab, setCodexTab] = useState<"verified" | "anomaly">("verified");
+
+  // Read URL query params or hash on load & hashchange for direct testing & capture
+  useEffect(() => {
+    const handleUrlSync = () => {
+      const params = new URLSearchParams(window.location.search);
+      const hash = window.location.hash.replace(/^#/, "");
+      const screenTarget = params.get("screen") || (hash.startsWith("screen=") ? hash.split("=")[1] : hash);
+
+      if (!screenTarget) return;
+
+      if (screenTarget === "pause") {
+        setScreen("exploration");
+        setIsPaused(true);
+        setIsDialogueOpen(false);
+      } else if (screenTarget === "dialogue") {
+        setScreen("exploration");
+        setIsPaused(false);
+        setIsDialogueOpen(true);
+      } else if (screenTarget === "codex_anomalies") {
+        setCodexTab("anomaly");
+        setUnlockedCodex(["cdx_mutiny", "cdx_gomburza", "cdx_rizal_impact", "cdx_anomaly_burgos"]);
+        setScreen("codex");
+        setIsPaused(false);
+        setIsDialogueOpen(false);
+      } else if (screenTarget === "codex_facts" || screenTarget === "codex") {
+        setCodexTab("verified");
+        setUnlockedCodex(["cdx_mutiny", "cdx_gomburza", "cdx_rizal_impact", "cdx_anomaly_burgos"]);
+        setScreen("codex");
+        setIsPaused(false);
+        setIsDialogueOpen(false);
+      } else if (screenTarget === "completion" || screenTarget === "completion_summary") {
+        setAnomaliesRestored(2);
+        setScreen("completion_summary");
+        setIsPaused(false);
+        setIsDialogueOpen(false);
+      } else if (
+        screenTarget === "title" ||
+        screenTarget === "timeline_map" ||
+        screenTarget === "exploration" ||
+        screenTarget === "puzzle_doc" ||
+        screenTarget === "puzzle_temporal"
+      ) {
+        setScreen(screenTarget as GameState["activeScreen"]);
+        setIsPaused(false);
+        setIsDialogueOpen(false);
+      }
+    };
+
+    handleUrlSync();
+    window.addEventListener("hashchange", handleUrlSync);
+    window.addEventListener("popstate", handleUrlSync);
+    return () => {
+      window.removeEventListener("hashchange", handleUrlSync);
+      window.removeEventListener("popstate", handleUrlSync);
+    };
+  }, []);
 
   // Sync to persistence
   useEffect(() => {
@@ -33,32 +92,35 @@ export default function App() {
     });
   }, [threatLevel, anomaliesRestored, unlockedCodex]);
 
-  // Silent keyboard shortcuts: 'c' for Codex, 'Escape' to pause/return
+  // Keyboard shortcuts: 'c' for Codex, 'Escape' to pause/return
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === "c" || e.key === "C") {
         if (screen !== "codex" && screen !== "title") {
           setPrevScreen(screen);
+          setCodexTab("verified");
           setScreen("codex");
         } else if (screen === "codex") {
           setScreen(prevScreen);
         }
       }
       if (e.key === "Escape") {
-        if (screen === "codex") {
+        if (isPaused) {
+          setIsPaused(false);
+        } else if (screen === "codex") {
           setScreen(prevScreen);
         } else if (isDialogueOpen) {
           setIsDialogueOpen(false);
         } else if (screen === "puzzle_doc" || screen === "puzzle_temporal") {
           setScreen("exploration");
         } else if (screen === "exploration") {
-          setScreen("timeline_map");
+          setIsPaused(true);
         }
       }
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [screen, prevScreen, isDialogueOpen]);
+  }, [screen, prevScreen, isDialogueOpen, isPaused]);
 
   const addThreat = (amount: number) => {
     setThreatLevel((t) => Math.min(100, t + amount));
@@ -95,6 +157,7 @@ export default function App() {
               onContinue={() => setScreen("exploration")}
               onOpenCodex={() => {
                 setPrevScreen("title");
+                setCodexTab("verified");
                 setScreen("codex");
               }}
             />
@@ -108,6 +171,7 @@ export default function App() {
               onEnterChapter1={() => setScreen("exploration")}
               onOpenCodex={() => {
                 setPrevScreen("timeline_map");
+                setCodexTab("verified");
                 setScreen("codex");
               }}
             />
@@ -131,10 +195,11 @@ export default function App() {
                 completedSubtasks={anomaliesRestored}
                 onOpenCodex={() => {
                   setPrevScreen("exploration");
+                  setCodexTab("verified");
                   setScreen("codex");
                 }}
                 onOpenMap={() => setScreen("timeline_map")}
-                onPause={() => setScreen("timeline_map")}
+                onPause={() => setIsPaused(true)}
               />
 
               <StreetScene
@@ -156,6 +221,27 @@ export default function App() {
                     setScreen("puzzle_doc");
                   }}
                   onClose={() => setIsDialogueOpen(false)}
+                />
+              )}
+
+              {/* SCREEN: 08 - Pause / Settings Modal */}
+              {isPaused && (
+                <PauseModal
+                  threatLevel={threatLevel}
+                  onResume={() => setIsPaused(false)}
+                  onRestartChapter={() => {
+                    setThreatLevel(0);
+                    setAnomaliesRestored(0);
+                    setIsPaused(false);
+                  }}
+                  onReturnToMap={() => {
+                    setIsPaused(false);
+                    setScreen("timeline_map");
+                  }}
+                  onMainMenu={() => {
+                    setIsPaused(false);
+                    setScreen("title");
+                  }}
                 />
               )}
             </div>
@@ -185,6 +271,7 @@ export default function App() {
           {screen === "codex" && (
             <HistoricalCodex
               unlockedIds={unlockedCodex}
+              initialTab={codexTab}
               onClose={() => setScreen(prevScreen)}
             />
           )}
