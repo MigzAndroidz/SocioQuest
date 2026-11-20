@@ -1,17 +1,25 @@
 {
-  "name": "SocioQuest",
+  "name": "SocioQuest: Philippine Revolution (1872)",
   "short_name": "SocioQuest",
-  "description": "Chronicles of the Philippine Revolution (1872–1898)",
+  "description": "Chronicles of the Philippine Revolution (1872–1898) — Chapter 1: The Cavite Mutiny & GOMBURZA",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "landscape",
-  "background_color": "#0E0805",
-  "theme_color": "#1C110A",
+  "background_color": "#12233E",
+  "theme_color": "#12233E",
   "icons": [
     {
-      "src": "/favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

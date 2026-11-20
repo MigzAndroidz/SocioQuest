@@ -119,17 +119,21 @@ export function TemporalAnomaly({
           <Text size={13} weight={600} color={C.ivoryText}>
             Reorder the historical events leading up to the 1872 Bagumbayan martyrdom.
           </Text>
-          <Text size={11} color={C.sepiaMuted} style={{ display: "block", marginTop: 2 }}>
-            Click any two event cards to swap their positions along the chronological track.
+          <Text size={11} color={C.goldLight} style={{ display: "block", marginTop: 2 }}>
+            Tap any card to select, then tap another card to swap positions (or drag directly).
           </Text>
         </div>
-        {selectedIdx !== null && (
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <ArrowLeftRight size={14} color={C.goldLight} />
-            <Mono size={12} color={C.goldLight}>
-              SWAP ACTIVE: SELECT SECOND CARD
+        {selectedIdx !== null ? (
+          <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 10px", backgroundColor: C.woodDark, borderRadius: 3, border: `1px solid ${C.gold}` }}>
+            <ArrowLeftRight size={14} color={C.gold} />
+            <Mono size={12} color={C.gold}>
+              STAGE {selectedIdx + 2} SELECTED — TAP TARGET TO SWAP
             </Mono>
           </div>
+        ) : (
+          <Mono size={11} color={C.sepiaMuted}>
+            TOUCH-SAFE REORDERING ENABLED
+          </Mono>
         )}
       </div>
 
@@ -146,7 +150,7 @@ export function TemporalAnomaly({
         <div
           style={{
             backgroundColor: C.parchment,
-            padding: 16,
+            padding: 18,
             borderRadius: 4,
             border: `2px solid ${C.greenArchival}`,
             boxShadow: `0 0 0 2px ${C.nearBlack}, inset 0 2px 0 0 ${C.greenArchival}`,
@@ -157,7 +161,7 @@ export function TemporalAnomaly({
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span style={{ padding: "2px 6px", backgroundColor: C.greenArchival, borderRadius: 2 }}>
+            <span style={{ padding: "3px 8px", backgroundColor: C.greenArchival, borderRadius: 2 }}>
               <Mono size={11} color="#FFFFFF">
                 STAGE 1 • ANCHOR
               </Mono>
@@ -183,34 +187,72 @@ export function TemporalAnomaly({
         {/* Slots 2 to 4: Movable Cards */}
         {activeCards.map((card, i) => {
           const isSelected = selectedIdx === i;
+          const isSwapTarget = selectedIdx !== null && selectedIdx !== i;
+
           return (
             <div
               key={card.id}
+              draggable={true}
+              onDragStart={(e) => {
+                e.dataTransfer.setData("text/plain", i.toString());
+                setSelectedIdx(i);
+              }}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                const srcIdx = parseInt(e.dataTransfer.getData("text/plain"), 10);
+                if (!isNaN(srcIdx) && srcIdx !== i) {
+                  const next = [...activeCards];
+                  const temp = next[srcIdx];
+                  next[srcIdx] = next[i];
+                  next[i] = temp;
+                  setActiveCards(next);
+                  setSelectedIdx(null);
+                  setErrorMsg(null);
+                }
+              }}
               onClick={() => handleCardClick(i)}
               style={{
-                backgroundColor: isSelected ? C.woodBrown : C.parchment,
-                padding: 16,
+                backgroundColor: isSelected
+                  ? C.woodBrown
+                  : isSwapTarget
+                  ? "rgba(242, 233, 216, 0.95)"
+                  : C.parchment,
+                padding: 18,
                 borderRadius: 4,
-                border: `2px solid ${isSelected ? C.gold : C.nearBlack}`,
+                border: isSelected
+                  ? `2px solid ${C.gold}`
+                  : isSwapTarget
+                  ? `2px dashed ${C.gold}`
+                  : `2px solid ${C.nearBlack}`,
                 boxShadow: isSelected
-                  ? `0 0 0 3px ${C.goldLight}, inset 0 2px 0 0 ${C.gold}`
+                  ? `0 0 0 3px ${C.goldLight}, 0 8px 24px rgba(244, 179, 35, 0.4)`
+                  : isSwapTarget
+                  ? `0 0 12px rgba(244, 179, 35, 0.35)`
                   : `0 3px 0 0 ${C.nearBlack}`,
                 cursor: "pointer",
                 display: "flex",
                 flexDirection: "column",
                 gap: 10,
-                transition: "transform 0.15s ease",
-                transform: isSelected ? "translateY(-4px)" : "none",
+                transition: "all 0.15s ease",
+                transform: isSelected ? "translateY(-6px)" : "none",
+                touchAction: "manipulation",
               }}
             >
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ padding: "2px 6px", backgroundColor: isSelected ? C.gold : C.mahogany, borderRadius: 2 }}>
+                <span
+                  style={{
+                    padding: "3px 8px",
+                    backgroundColor: isSelected ? C.gold : C.mahogany,
+                    borderRadius: 2,
+                  }}
+                >
                   <Mono size={11} color={isSelected ? C.mahogany : C.ivoryText}>
                     STAGE {i + 2}
                   </Mono>
                 </span>
-                <Mono size={11} color={isSelected ? C.goldLight : C.sepiaMuted}>
-                  {isSelected ? "READY TO SWAP" : "CLICK TO SWAP"}
+                <Mono size={11} color={isSelected ? C.goldLight : isSwapTarget ? C.woodBrown : C.sepiaMuted}>
+                  {isSelected ? "✦ SELECTED" : isSwapTarget ? "TAP TO SWAP ➔" : "TAP TO SELECT"}
                 </Mono>
               </div>
               <Mono size={14} color={isSelected ? C.goldLight : C.woodBrown}>
@@ -223,8 +265,8 @@ export function TemporalAnomaly({
                 {card.description}
               </Text>
               <div style={{ marginTop: "auto" }}>
-                <Mono size={11} color={isSelected ? C.goldLight : C.sepiaMuted}>
-                  DRAG/SWAP TO RESTORE CHRONOLOGY
+                <Mono size={11} color={isSelected ? C.goldLight : isSwapTarget ? C.goldShadow : C.sepiaMuted}>
+                  {isSwapTarget ? "TAP HERE TO SWAP POSITION" : "TAP OR DRAG TO REORDER"}
                 </Mono>
               </div>
             </div>

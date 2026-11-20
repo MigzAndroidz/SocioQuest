@@ -160,6 +160,10 @@ export default function App() {
                 setCodexTab("verified");
                 setScreen("codex");
               }}
+              onOpenSettings={() => {
+                setPrevScreen("title");
+                setIsPaused(true);
+              }}
             />
           )}
 

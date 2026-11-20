@@ -2,7 +2,8 @@ import React from "react";
 import { C, rpgBorder } from "../game/palette";
 import { Text, Mono, IconButton } from "./Pixel";
 import { ThreatMeter } from "./ThreatMeter";
-import { Compass, BookOpen, Pause, Map, CheckCircle2 } from "lucide-react";
+import { Compass, BookOpen, Pause, Map, CheckCircle2, Maximize, Minimize } from "lucide-react";
+import { useIsFullscreen, toggleFullscreenAndOrientation } from "./DeviceFrame";
 
 export function Hud({
   threatLevel = 0,
@@ -21,6 +22,8 @@ export function Hud({
   onOpenMap?: () => void;
   onPause?: () => void;
 }) {
+  const isFs = useIsFullscreen();
+
   return (
     <div
       style={{
@@ -101,6 +104,11 @@ export function Hud({
               onClick={onOpenMap}
             />
           )}
+          <IconButton
+            icon={isFs ? <Minimize size={16} /> : <Maximize size={16} />}
+            label={isFs ? "Exit Fullscreen" : "Enter Fullscreen"}
+            onClick={toggleFullscreenAndOrientation}
+          />
           {onPause && (
             <IconButton
               icon={<Pause size={16} />}

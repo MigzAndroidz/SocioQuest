@@ -226,18 +226,17 @@ export function IconButton({
       type="button"
       title={label}
       aria-label={label}
-      onMouseDown={() => setDown(true)}
-      onMouseUp={() => setDown(false)}
-      onMouseLeave={() => setDown(false)}
-      onTouchStart={() => setDown(true)}
-      onTouchEnd={() => setDown(false)}
+      onPointerDown={() => setDown(true)}
+      onPointerUp={() => setDown(false)}
+      onPointerLeave={() => setDown(false)}
+      onPointerCancel={() => setDown(false)}
       onClick={onClick}
       style={{
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
-        width: 32,
-        height: 32,
+        width: 36,
+        height: 36,
         borderRadius: 3,
         cursor: "pointer",
         backgroundColor: active ? C.gold : down ? C.woodDark : C.mahogany,
@@ -249,6 +248,7 @@ export function IconButton({
           ? `inset 0 0 0 1px ${C.woodDark}`
           : `inset 0 0 0 1px ${C.woodBrown}, 0 2px 0 0 ${C.nearBlack}`,
         transform: down ? "translateY(1px)" : "none",
+        touchAction: "manipulation",
         ...style,
       }}
     >

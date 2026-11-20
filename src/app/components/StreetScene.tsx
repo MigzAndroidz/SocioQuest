@@ -44,8 +44,9 @@ export function StreetScene({
   const nearDocument = Math.abs(playerX - TABLE_DOC_X) < 115;
   const nearWitnesses = Math.abs(playerX - WITNESS_NPC_X) < 125;
 
-  // Movement keys ref
+  // Movement keys ref & tap-to-walk target ref
   const keysRef = useRef<{ left: boolean; right: boolean }>({ left: false, right: false });
+  const targetXRef = useRef<number | null>(null);
 
   // Idle breathing / walk bob timer
   useEffect(() => {
@@ -59,9 +60,11 @@ export function StreetScene({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "a" || e.key === "A" || e.key === "ArrowLeft") {
+        targetXRef.current = null;
         keysRef.current.left = true;
       }
       if (e.key === "d" || e.key === "D" || e.key === "ArrowRight") {
+        targetXRef.current = null;
         keysRef.current.right = true;
       }
       if (e.key === "e" || e.key === "E" || e.key === "Enter" || e.key === " ") {
@@ -85,20 +88,37 @@ export function StreetScene({
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
 
-    // Smooth movement tick
+    // Smooth movement tick (continuous hold + tap-to-walk support)
     let animId: number;
     const moveLoop = () => {
       const speed = 5.5;
       if (keysRef.current.left && !keysRef.current.right) {
+        targetXRef.current = null;
         setPlayerX((x) => Math.max(130, x - speed));
         setFacing("left");
         setIsWalking(true);
         setWalkTick((t) => t + 1);
       } else if (keysRef.current.right && !keysRef.current.left) {
+        targetXRef.current = null;
         setPlayerX((x) => Math.min(1120, x + speed));
         setFacing("right");
         setIsWalking(true);
         setWalkTick((t) => t + 1);
+      } else if (targetXRef.current !== null) {
+        setPlayerX((currentX) => {
+          if (targetXRef.current === null) return currentX;
+          const target = targetXRef.current;
+          const diff = target - currentX;
+          if (Math.abs(diff) <= speed) {
+            targetXRef.current = null;
+            setIsWalking(false);
+            return target;
+          }
+          setFacing(diff > 0 ? "right" : "left");
+          setIsWalking(true);
+          setWalkTick((t) => t + 1);
+          return diff > 0 ? currentX + speed : currentX - speed;
+        });
       } else {
         setIsWalking(false);
       }
@@ -164,6 +184,25 @@ export function StreetScene({
         }}
       />
 
+      {/* 2B. Tap-to-Walk Floor Plane (Covers walkable colonial wooden floor) */}
+      <div
+        onPointerDown={(e) => {
+          const rect = e.currentTarget.getBoundingClientRect();
+          const clickX = ((e.clientX - rect.left) / rect.width) * 1280;
+          targetXRef.current = Math.max(130, Math.min(1120, clickX));
+        }}
+        style={{
+          position: "absolute",
+          bottom: 0,
+          left: 0,
+          right: 0,
+          height: 320,
+          zIndex: 12,
+          cursor: "pointer",
+          touchAction: "none",
+        }}
+      />
+
       {/* 3. CENTER WOODEN TABLE: Anomalous 1872 Document (~x: 52%, bottom: 32%) */}
       {/* Subtle warm-red pulsing glow resting directly on the wooden papers */}
       <div
@@ -184,7 +223,8 @@ export function StreetScene({
 
       {/* Floating Parchment "Inspect" Badge when player approaches center table */}
       {nearDocument && (
-        <div
+        <button
+          type="button"
           onClick={onInspectAnomaly}
           style={{
             position: "absolute",
@@ -194,25 +234,27 @@ export function StreetScene({
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
-            gap: 6,
-            padding: "7px 14px",
+            gap: 8,
+            minHeight: 46,
+            padding: "10px 18px",
             backgroundColor: C.parchment,
             ...rpgBorder(true, 3),
-            boxShadow: `0 6px 16px rgba(0,0,0,0.8), 0 0 0 2px ${C.nearBlack}`,
+            boxShadow: `0 6px 18px rgba(0,0,0,0.85), 0 0 0 2px ${C.nearBlack}`,
             zIndex: 35,
+            touchAction: "manipulation",
           }}
         >
-          <Sparkles size={15} color={C.redWax} />
-          <Text size={11} weight={700} color={C.sepiaInk}>
+          <Sparkles size={16} color={C.redWax} />
+          <Text size={12} weight={700} color={C.sepiaInk}>
             INSPECT 1872 DOCUMENT
           </Text>
-        </div>
+        </button>
       )}
 
       {/* 4. WHISPERING LOCAL WITNESSES ON THE RIGHT (~x: 70%): Clean Proximity Hotspot */}
-      {/* NO red box on legs! Clean floating "Talk" badge above their heads */}
       {nearWitnesses && (
-        <div
+        <button
+          type="button"
           onClick={onTalkToWitness}
           style={{
             position: "absolute",
@@ -222,19 +264,21 @@ export function StreetScene({
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
-            gap: 6,
-            padding: "7px 14px",
+            gap: 8,
+            minHeight: 46,
+            padding: "10px 18px",
             backgroundColor: C.parchment,
             ...rpgBorder(true, 3),
-            boxShadow: `0 6px 16px rgba(0,0,0,0.8), 0 0 0 2px ${C.nearBlack}`,
+            boxShadow: `0 6px 18px rgba(0,0,0,0.85), 0 0 0 2px ${C.nearBlack}`,
             zIndex: 35,
+            touchAction: "manipulation",
           }}
         >
-          <MessageSquare size={15} color={C.woodBrown} />
-          <Text size={11} weight={700} color={C.sepiaInk}>
+          <MessageSquare size={16} color={C.woodBrown} />
+          <Text size={12} weight={700} color={C.sepiaInk}>
             TALK WITH WITNESSES
           </Text>
-        </div>
+        </button>
       )}
 
       {/* 5. IMAGE-BASED PIXEL-ART PROTAGONIST RENDERER */}
@@ -294,57 +338,89 @@ export function StreetScene({
         </div>
       )}
 
-      {/* 6. Mobile Touch Movement Buttons (Bottom-Left) */}
+      {/* 6. Mobile Touch Movement Buttons (Bottom-Left: Pointer Events & >=48px Hitboxes) */}
       <div
         style={{
           position: "absolute",
           bottom: 24,
           left: 28,
           display: "flex",
-          gap: 12,
+          gap: 14,
           zIndex: 40,
         }}
       >
         <button
           type="button"
-          onTouchStart={() => (keysRef.current.left = true)}
-          onTouchEnd={() => (keysRef.current.left = false)}
-          onMouseDown={() => (keysRef.current.left = true)}
-          onMouseUp={() => (keysRef.current.left = false)}
+          aria-label="Walk Left"
+          onPointerDown={(e) => {
+            e.preventDefault();
+            targetXRef.current = null;
+            keysRef.current.left = true;
+            try {
+              (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+            } catch {}
+          }}
+          onPointerUp={(e) => {
+            keysRef.current.left = false;
+            try {
+              (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+            } catch {}
+          }}
+          onPointerLeave={() => (keysRef.current.left = false)}
+          onPointerCancel={() => (keysRef.current.left = false)}
           style={{
-            width: 48,
-            height: 48,
+            width: 52,
+            height: 52,
             borderRadius: 4,
             backgroundColor: C.mahogany92,
             ...rpgBorder(false, 3),
             color: C.goldLight,
-            fontSize: 20,
+            fontSize: 22,
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            touchAction: "none",
+            userSelect: "none",
+            WebkitUserSelect: "none",
           }}
         >
           ◀
         </button>
         <button
           type="button"
-          onTouchStart={() => (keysRef.current.right = true)}
-          onTouchEnd={() => (keysRef.current.right = false)}
-          onMouseDown={() => (keysRef.current.right = true)}
-          onMouseUp={() => (keysRef.current.right = false)}
+          aria-label="Walk Right"
+          onPointerDown={(e) => {
+            e.preventDefault();
+            targetXRef.current = null;
+            keysRef.current.right = true;
+            try {
+              (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+            } catch {}
+          }}
+          onPointerUp={(e) => {
+            keysRef.current.right = false;
+            try {
+              (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+            } catch {}
+          }}
+          onPointerLeave={() => (keysRef.current.right = false)}
+          onPointerCancel={() => (keysRef.current.right = false)}
           style={{
-            width: 48,
-            height: 48,
+            width: 52,
+            height: 52,
             borderRadius: 4,
             backgroundColor: C.mahogany92,
             ...rpgBorder(false, 3),
             color: C.goldLight,
-            fontSize: 20,
+            fontSize: 22,
             cursor: "pointer",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            touchAction: "none",
+            userSelect: "none",
+            WebkitUserSelect: "none",
           }}
         >
           ▶

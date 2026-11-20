@@ -190,37 +190,116 @@ export function DocumentaryAnomaly({
           </div>
 
           {/* Dossier Correction Slots */}
-          <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 8 }}>
-            <Text size={12} weight={700} color={C.woodBrown}>
-              RESTORATION DOSSIER SLOTS (TAP EVIDENCE BELOW TO FILL):
-            </Text>
+          <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <Text size={12} weight={700} color={C.woodBrown}>
+                RESTORATION DOSSIER SLOTS (TAP EVIDENCE TO SLOT):
+              </Text>
+              {selectedCard && (
+                <Mono size={11} color={C.gold}>
+                  TAP MATCHING HIGHLIGHTED SLOT ➔
+                </Mono>
+              )}
+            </div>
 
             {(["location", "date", "figures"] as AnomalySlot[]).map((slotKey) => {
               const card = slots[slotKey];
+              const isMatchForSelected = selectedCard && selectedCard.slot === slotKey;
+
               return (
                 <div
                   key={slotKey}
                   onClick={() => handleSlotClick(slotKey)}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const cardId = e.dataTransfer.getData("text/plain");
+                    const droppedCard = pool.find((c) => c.id === cardId);
+                    if (droppedCard) {
+                      if (droppedCard.slot === slotKey) {
+                        const existing = slots[slotKey];
+                        setSlots((s) => ({ ...s, [slotKey]: droppedCard }));
+                        setPool((p) => {
+                          const next = p.filter((c) => c.id !== droppedCard.id);
+                          return existing ? [...next, existing] : next;
+                        });
+                        setSelectedCard(null);
+                        setErrorMsg(null);
+                      } else {
+                        setErrorMsg(`This evidence does not match the ${slotKey.toUpperCase()} category.`);
+                      }
+                    }
+                  }}
                   style={{
-                    padding: "8px 12px",
-                    backgroundColor: card ? (card.correct ? C.greenArchivalBg : C.redWaxBg) : C.parchmentLight,
-                    border: `2px dashed ${card ? (card.correct ? C.greenArchival : C.redWax) : C.woodBrown}`,
+                    minHeight: 52,
+                    padding: "10px 14px",
+                    backgroundColor: isMatchForSelected
+                      ? "rgba(244, 179, 35, 0.22)"
+                      : card
+                      ? card.correct
+                        ? C.greenArchivalBg
+                        : C.redWaxBg
+                      : C.parchmentLight,
+                    border: isMatchForSelected
+                      ? `2px dashed ${C.gold}`
+                      : `2px dashed ${card ? (card.correct ? C.greenArchival : C.redWax) : C.woodBrown}`,
+                    boxShadow: isMatchForSelected ? `0 0 10px rgba(244, 179, 35, 0.5)` : "none",
                     borderRadius: 3,
                     cursor: "pointer",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "space-between",
+                    transition: "all 0.15s ease",
+                    touchAction: "manipulation",
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <Mono size={12} color={C.woodBrown}>
-                      [{slotKey.toUpperCase()}]:
-                    </Mono>
-                    <Text size={12} weight={600} color={card ? (card.correct ? C.greenArchival : C.redWax) : C.sepiaMuted}>
-                      {card ? card.text : "Empty slot — Tap matching card"}
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <span
+                      style={{
+                        padding: "3px 8px",
+                        backgroundColor: isMatchForSelected ? C.gold : C.mahogany,
+                        color: isMatchForSelected ? C.mahogany : C.goldLight,
+                        borderRadius: 2,
+                        fontSize: 11,
+                        fontFamily: "monospace",
+                        fontWeight: "bold",
+                        letterSpacing: "0.05em",
+                      }}
+                    >
+                      {slotKey === "figures" ? "KEY FIGURES" : slotKey.toUpperCase()}
+                    </span>
+                    <Text
+                      size={12}
+                      weight={600}
+                      color={
+                        card
+                          ? card.correct
+                            ? C.greenArchival
+                            : C.redWax
+                          : isMatchForSelected
+                          ? C.goldShadow
+                          : C.sepiaMuted
+                      }
+                    >
+                      {card
+                        ? card.text
+                        : isMatchForSelected
+                        ? "Tap here to slot selected evidence ➔"
+                        : "Empty slot — Tap matching card to assign"}
                     </Text>
                   </div>
-                  {card && <CheckCircle size={14} color={card.correct ? C.greenArchival : C.redWax} />}
+                  {card ? (
+                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      <CheckCircle size={15} color={card.correct ? C.greenArchival : C.redWax} />
+                      <Mono size={10} color={C.sepiaMuted}>
+                        (Tap to Remove)
+                      </Mono>
+                    </div>
+                  ) : isMatchForSelected ? (
+                    <span style={{ fontSize: 11, color: C.goldShadow, fontWeight: "bold" }}>✦ PLACE</span>
+                  ) : null}
                 </div>
               );
             })}
@@ -252,32 +331,59 @@ export function DocumentaryAnomaly({
           </div>
 
           {/* Cards Grid */}
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8, overflowY: "auto" }}>
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 10, overflowY: "auto" }}>
             {pool.map((card) => {
               const isSelected = selectedCard?.id === card.id;
               return (
                 <div
                   key={card.id}
+                  draggable={true}
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData("text/plain", card.id);
+                    setSelectedCard(card);
+                  }}
                   onClick={() => handleCardClick(card)}
                   style={{
-                    padding: "10px 14px",
+                    minHeight: 56,
+                    padding: "12px 16px",
                     backgroundColor: isSelected ? C.goldShadow : C.parchment,
                     color: C.sepiaInk,
                     borderRadius: 3,
                     border: `2px solid ${isSelected ? C.gold : C.nearBlack}`,
-                    boxShadow: isSelected ? `0 0 0 2px ${C.goldLight}` : `0 2px 0 0 ${C.nearBlack}`,
+                    boxShadow: isSelected
+                      ? `0 0 0 3px ${C.goldLight}, 0 4px 12px rgba(244,179,35,0.4)`
+                      : `0 2px 0 0 ${C.nearBlack}`,
                     cursor: "pointer",
                     display: "flex",
                     flexDirection: "column",
-                    gap: 4,
+                    gap: 5,
+                    transform: isSelected ? "scale(1.01)" : "none",
+                    transition: "all 0.15s ease",
+                    touchAction: "manipulation",
                   }}
                 >
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <Mono size={11} color={isSelected ? C.ivoryText : C.woodBrown}>
-                      CATEGORY: {card.slot.toUpperCase()}
-                    </Mono>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span
+                      style={{
+                        padding: "2px 7px",
+                        backgroundColor: isSelected ? C.gold : C.woodDark,
+                        color: isSelected ? C.mahogany : C.goldLight,
+                        borderRadius: 2,
+                        fontSize: 10,
+                        fontFamily: "monospace",
+                        fontWeight: "bold",
+                        letterSpacing: "0.05em",
+                      }}
+                    >
+                      CATEGORY: {card.slot === "figures" ? "KEY FIGURES" : card.slot.toUpperCase()}
+                    </span>
+                    {isSelected && (
+                      <span style={{ fontSize: 10, color: C.goldLight, fontWeight: "bold" }}>
+                        ✦ SELECTED — TAP MATCHING SLOT
+                      </span>
+                    )}
                   </div>
-                  <Text size={12} weight={600} color={isSelected ? C.ivoryText : C.sepiaInk}>
+                  <Text size={13} weight={600} color={isSelected ? C.ivoryText : C.sepiaInk}>
                     {card.text}
                   </Text>
                   <Text size={10} color={isSelected ? C.parchmentLight : C.sepiaMuted}>

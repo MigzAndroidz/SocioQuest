@@ -2,7 +2,8 @@ import React from "react";
 import { C, rpgBorder } from "../game/palette";
 import { Header, Text, Mono, PixelButton } from "../components/Pixel";
 import { usePrefs } from "../prefs";
-import { Play, Volume2, VolumeX, Globe, Eye, ArrowLeft, RotateCcw, Home } from "lucide-react";
+import { Play, Volume2, VolumeX, Globe, Eye, ArrowLeft, RotateCcw, Home, Maximize, Minimize } from "lucide-react";
+import { useIsFullscreen, toggleFullscreenAndOrientation } from "../components/DeviceFrame";
 
 export function PauseModal({
   threatLevel,
@@ -18,6 +19,7 @@ export function PauseModal({
   onMainMenu: () => void;
 }) {
   const { prefs, setPrefs, toggleBgm, toggleLang } = usePrefs();
+  const isFs = useIsFullscreen();
 
   const toggleSfx = () => setPrefs((p) => ({ ...p, sfx: !p.sfx }));
   const toggleMotion = () => setPrefs((p) => ({ ...p, reducedMotion: !p.reducedMotion }));
@@ -249,11 +251,20 @@ export function PauseModal({
             RESUME INVESTIGATION
           </PixelButton>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
+            <PixelButton
+              variant="mahogany"
+              onClick={toggleFullscreenAndOrientation}
+              icon={isFs ? <Minimize size={15} /> : <Maximize size={15} />}
+              style={{ justifyContent: "center" }}
+            >
+              {isFs ? "WINDOWED" : "FULLSCREEN"}
+            </PixelButton>
+
             <PixelButton
               variant="mahogany"
               onClick={onReturnToMap}
-              icon={<ArrowLeft size={16} />}
+              icon={<ArrowLeft size={15} />}
               style={{ justifyContent: "center" }}
             >
               TIMELINE MAP
@@ -262,7 +273,7 @@ export function PauseModal({
             <PixelButton
               variant="mahogany"
               onClick={onMainMenu}
-              icon={<Home size={16} />}
+              icon={<Home size={15} />}
               style={{ justifyContent: "center" }}
             >
               MAIN MENU

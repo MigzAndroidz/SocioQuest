@@ -92,7 +92,8 @@ export function HistoricalCodex({
               }}
               style={{
                 flex: 1,
-                padding: "8px 10px",
+                minHeight: 44,
+                padding: "10px 12px",
                 backgroundColor: activeTab === "verified" ? C.greenArchival : C.mahogany,
                 color: activeTab === "verified" ? "#FFFFFF" : C.ivoryText,
                 border: `2px solid ${activeTab === "verified" ? C.greenArchival : C.nearBlack}`,
@@ -104,9 +105,10 @@ export function HistoricalCodex({
                 gap: 6,
                 fontSize: 11,
                 fontWeight: 600,
+                touchAction: "manipulation",
               }}
             >
-              <CheckCircle size={14} />
+              <CheckCircle size={15} />
               VERIFIED FACTS (3)
             </button>
 
@@ -118,7 +120,8 @@ export function HistoricalCodex({
               }}
               style={{
                 flex: 1,
-                padding: "8px 10px",
+                minHeight: 44,
+                padding: "10px 12px",
                 backgroundColor: activeTab === "anomaly" ? C.redWax : C.mahogany,
                 color: activeTab === "anomaly" ? "#FFFFFF" : C.ivoryText,
                 border: `2px solid ${activeTab === "anomaly" ? C.redWax : C.nearBlack}`,
@@ -130,15 +133,26 @@ export function HistoricalCodex({
                 gap: 6,
                 fontSize: 11,
                 fontWeight: 600,
+                touchAction: "manipulation",
               }}
             >
-              <AlertTriangle size={14} />
+              <AlertTriangle size={15} />
               ANOMALY NOTES (2)
             </button>
           </div>
 
           {/* Entries Stack */}
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8, overflowY: "auto" }}>
+          <div
+            style={{
+              flex: 1,
+              display: "flex",
+              flexDirection: "column",
+              gap: 8,
+              overflowY: "auto",
+              WebkitOverflowScrolling: "touch",
+              touchAction: "pan-y",
+            }}
+          >
             {entries.map((entry) => {
               const isSelected = selectedEntry?.id === entry.id;
               const isUnlocked = unlockedIds.includes(entry.id);
