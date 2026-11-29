@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import {
   closestCenter,
   DndContext,
@@ -25,6 +26,7 @@ import {
   RotateCcw,
   Sparkles,
   Sun,
+  Swords,
   Trophy,
 } from 'lucide-react'
 import { CHAPTERS, type CardDifficulty } from '../../data/cards.schema'
@@ -440,6 +442,17 @@ export const SoloBoard: React.FC = () => {
                         )}
                       </AnimatePresence>
                     </div>
+
+                    <Link
+                      href="/vs-ai"
+                      className="min-h-[38px] inline-flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+                    >
+                      <Swords
+                        className="h-3.5 w-3.5 text-[var(--sq-accent-crimson)]"
+                        aria-hidden="true"
+                      />
+                      <span>Vs AI</span>
+                    </Link>
                   </div>
                 </div>
 

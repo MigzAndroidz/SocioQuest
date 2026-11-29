@@ -18,6 +18,7 @@ interface PlacedTimelineCardProps {
   entry: TimelineEntry
   isNewlyPlaced?: boolean
   isSelected?: boolean
+  ownerLabel?: string
   onSelect?: (card: HistoricalCard) => void
   cardRef?: (el: HTMLDivElement | null) => void
 }
@@ -26,6 +27,7 @@ export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
   entry,
   isNewlyPlaced = false,
   isSelected = false,
+  ownerLabel,
   onSelect,
   cardRef,
 }) => {
@@ -143,7 +145,7 @@ export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
             <span className="truncate">{card.category}</span>
           </span>
           <span className="shrink-0 text-[9.5px] font-bold uppercase tracking-wider text-[var(--sq-ink-muted)]">
-            {isSeed ? 'Seed' : wasCorrect ? 'OK' : 'Miss'}
+            {isSeed ? 'Seed' : ownerLabel ?? (wasCorrect ? 'OK' : 'Miss')}
           </span>
         </div>
       </button>

@@ -13,6 +13,7 @@ interface TimelineProps {
   newlyPlacedCardId: string | null
   inspectedCardId: string | null
   keyboardSlotIndex: number | null
+  getOwnerLabel?: (entry: TimelineEntry) => string | undefined
   onPlaceAtSlot: (slotIndex: number) => void
   onSelectCard: (card: HistoricalCard) => void
 }
@@ -23,6 +24,7 @@ export const Timeline: React.FC<TimelineProps> = ({
   newlyPlacedCardId,
   inspectedCardId,
   keyboardSlotIndex,
+  getOwnerLabel,
   onPlaceAtSlot,
   onSelectCard,
 }) => {
@@ -111,6 +113,7 @@ export const Timeline: React.FC<TimelineProps> = ({
                   entry={entry}
                   isNewlyPlaced={entry.card.id === newlyPlacedCardId}
                   isSelected={inspectedCardId === entry.card.id}
+                  ownerLabel={getOwnerLabel?.(entry)}
                   onSelect={onSelectCard}
                   cardRef={(el) => {
                     if (el) cardRefs.current.set(entry.card.id, el)
