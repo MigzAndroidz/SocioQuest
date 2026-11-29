@@ -214,6 +214,84 @@ export function applyMove(state: GameState, action: MoveAction): GameState {
   }
 }
 
+export interface HostMoveIntent {
+  playerId: string
+  cardId: string
+  slotIndex: number
+}
+
+export type HostMoveAdjudication =
+  | { accepted: true; state: GameState }
+  | { accepted: false; reason: string; state: GameState }
+
+/**
+ * Host-authoritative gate validating incoming peer MoveIntents before applying.
+ * Rejects non-host adjudication, finished games, out-of-turn players, or invalid slots/cards.
+ */
+export function processHostMoveIntent(
+  state: GameState,
+  hostId: string,
+  intent: HostMoveIntent,
+  nowMs: number
+): HostMoveAdjudication {
+  if (state.mode !== 'multiplayer') {
+    return {
+      accepted: false,
+      reason: 'Host move adjudication is only valid for multiplayer matches.',
+      state,
+    }
+  }
+  if (state.status !== 'playing') {
+    return {
+      accepted: false,
+      reason: `Match already ended (${state.status}).`,
+      state,
+    }
+  }
+  const host = state.players.find((p) => p.id === hostId)
+  if (!host || !host.isHost) {
+    return {
+      accepted: false,
+      reason: `Player "${hostId}" is not authorized as host.`,
+      state,
+    }
+  }
+
+  const active = state.players[state.currentTurnIndex]
+  if (!active || active.id !== intent.playerId) {
+    return {
+      accepted: false,
+      reason: `Out-of-turn move rejected for "${intent.playerId}" (expected "${active?.id ?? 'none'}").`,
+      state,
+    }
+  }
+  if (active.forfeited) {
+    return {
+      accepted: false,
+      reason: `Player "${intent.playerId}" has forfeited.`,
+      state,
+    }
+  }
+
+  try {
+    const nextState = applyMove(state, {
+      type: 'PLACE_CARD',
+      playerId: intent.playerId,
+      cardId: intent.cardId,
+      slotIndex: intent.slotIndex,
+      nowMs,
+      responseTimeMs: Math.max(0, nowMs - state.updatedAt),
+    })
+    return { accepted: true, state: nextState }
+  } catch (err) {
+    return {
+      accepted: false,
+      reason: err instanceof Error ? err.message : 'Invalid move intent.',
+      state,
+    }
+  }
+}
+
 export function buildEmojiGrid(guessHistory: readonly boolean[]): string {
   return guessHistory.map((ok) => (ok ? '🟩' : '🟥')).join('')
 }

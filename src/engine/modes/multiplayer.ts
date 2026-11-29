@@ -67,6 +67,7 @@ export function createMultiplayerGameState(
     return {
       id: seedPlayer.id?.trim() || `player-${idx + 1}`,
       name: seedPlayer.name.trim() || `Player ${idx + 1}`,
+      sectionCode: seedPlayer.sectionCode?.trim() || undefined,
       kind: 'human',
       isHost: seedPlayer.isHost ?? idx === 0,
       hand,
@@ -114,6 +115,7 @@ export function createMultiplayerGameState(
     turnNumber: 1,
     turnDurationMs: TURN_DURATION_MS,
     turnExpiresAt: nowMs + TURN_DURATION_MS,
+    lastTimeout: null,
     createdAt: nowMs,
     updatedAt: nowMs,
   }
@@ -191,6 +193,7 @@ export function applyMultiplayerMoveStep(
     winnerId: hasWon ? activePlayer.id : null,
     turnNumber: state.turnNumber + 1,
     turnExpiresAt: hasWon ? null : resolution.nowMs + TURN_DURATION_MS,
+    lastTimeout: null,
     updatedAt: resolution.nowMs,
   }
 }
@@ -215,6 +218,7 @@ export function applyTurnTimeout(state: GameState, nowMs: number): GameState {
           hand: penaltyCard ? [...p.hand, penaltyCard] : p.hand,
           streak: 0,
           mistakes: p.mistakes + 1,
+          totalTimeMs: p.totalTimeMs + TURN_DURATION_MS,
         }
       : p
   )
@@ -227,6 +231,12 @@ export function applyTurnTimeout(state: GameState, nowMs: number): GameState {
     currentTurnIndex: nextTurnIndex,
     turnNumber: state.turnNumber + 1,
     turnExpiresAt: nowMs + TURN_DURATION_MS,
+    lastTimeout: {
+      playerId: activePlayer.id,
+      playerName: activePlayer.name,
+      drewPenalty: Boolean(penaltyCard),
+      turnNumber: state.turnNumber,
+    },
     updatedAt: nowMs,
   }
 }
@@ -271,6 +281,27 @@ export function reconnectPlayer(
       : p
   )
   return { ...state, players, updatedAt: nowMs }
+}
+
+/**
+ * Reconnects a disconnected player by matching nickname within the 20s grace period.
+ */
+export function reconnectPlayerByNickname(
+  state: GameState,
+  nickname: string,
+  nowMs: number
+): { state: GameState; playerId: string } {
+  const norm = nickname.trim().toLowerCase()
+  const target = state.players.find(
+    (p) => p.name.trim().toLowerCase() === norm
+  )
+  if (!target) {
+    throw new Error(`No player matching nickname "${nickname}" in this room.`)
+  }
+  return {
+    state: reconnectPlayer(state, target.id, nowMs),
+    playerId: target.id,
+  }
 }
 
 export function pruneExpiredDisconnects(

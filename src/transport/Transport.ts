@@ -8,6 +8,7 @@ export type TransportStatus =
 export interface RoomParticipant {
   playerId: string
   nickname: string
+  sectionCode?: string
   isHost: boolean
   connected: boolean
   lastSeenAt: number
@@ -22,12 +23,16 @@ export interface MoveIntent {
 
 export interface RoomCreateOptions {
   nickname: string
+  sectionCode?: string
   chapter?: 1 | 2 | 3 | 4
+  roomCode?: string
 }
 
 export interface RoomJoinOptions {
   roomCode: string
   nickname: string
+  sectionCode?: string
+  playerId?: string
 }
 
 export type Unsubscribe = () => void

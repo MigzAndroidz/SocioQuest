@@ -32,6 +32,7 @@ export interface TimelineEntry {
 export interface PlayerState {
   id: string
   name: string
+  sectionCode?: string
   kind: 'human' | 'ai'
   aiSkill?: AiSkill
   isHost: boolean
@@ -44,6 +45,13 @@ export interface PlayerState {
   connected: boolean
   disconnectedAt: number | null
   forfeited: boolean
+}
+
+export interface TimeoutNotice {
+  playerId: string
+  playerName: string
+  drewPenalty: boolean
+  turnNumber: number
 }
 
 export interface MoveOutcome {
@@ -82,6 +90,7 @@ export interface GameState {
   turnNumber: number
   turnDurationMs: number | null
   turnExpiresAt: number | null
+  lastTimeout?: TimeoutNotice | null
   createdAt: number
   updatedAt: number
 }
@@ -89,6 +98,7 @@ export interface GameState {
 export interface MultiplayerPlayerSeed {
   id?: string
   name: string
+  sectionCode?: string
   isHost?: boolean
 }
 

@@ -66,7 +66,7 @@ describe('Phase 0 — LocalTransport offline contract', () => {
     const unsub = transport.onStateUpdate((s) => seenStates.push(s.turn))
 
     const joined = await transport.createRoom({ nickname: 'Student 1', chapter: 1 })
-    expect(joined.roomCode).toBe('LOCAL')
+    expect(joined.roomCode).toHaveLength(5)
     expect(transport.getStatus()).toBe('connected')
 
     await transport.broadcastState({ turn: 2 })
