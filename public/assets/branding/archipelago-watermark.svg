@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 540" fill="none">
+  <!-- Subtle cartographic grid / rhumb lines -->
+  <g stroke="#5E3E26" stroke-width="0.8" stroke-dasharray="4 6" opacity="0.45">
+    <line x1="0" y1="110" x2="360" y2="110" />
+    <line x1="0" y1="260" x2="360" y2="260" />
+    <line x1="0" y1="410" x2="360" y2="410" />
+    <line x1="95" y1="0" x2="95" y2="540" />
+    <line x1="215" y1="0" x2="215" y2="540" />
+    <line x1="30" y1="480" x2="330" y2="40" />
+    <line x1="330" y1="490" x2="40" y2="90" />
+  </g>
+  <!-- Stylized Philippine Archipelago cartographic contour -->
+  <g fill="#7A573B" fill-opacity="0.28" stroke="#5E3E26" stroke-width="1.4" stroke-linejoin="round">
+    <!-- Batanes -->
+    <circle cx="152" cy="24" r="3" />
+    <circle cx="156" cy="34" r="2.5" />
+    <!-- Luzon -->
+    <path d="M138,62 L158,58 L174,76 L176,108 L184,142 L175,168 L188,186 L208,196 L224,218 L236,242 L222,250 L204,235 L186,216 L166,220 L150,206 L144,186 L128,176 L118,154 L112,126 L124,96 L126,74 Z" />
+    <!-- Mindoro -->
+    <path d="M126,224 L144,230 L152,252 L140,268 L122,254 L118,236 Z" />
+    <!-- Palawan -->
+    <path d="M88,284 L102,278 L86,320 L62,366 L44,398 L34,390 L52,350 L74,308 Z" />
+    <!-- Panay -->
+    <path d="M168,266 L194,264 L200,286 L184,302 L164,292 Z" />
+    <!-- Negros -->
+    <path d="M196,294 L214,290 L218,322 L202,340 L190,322 Z" />
+    <!-- Cebu -->
+    <path d="M224,288 L234,292 L226,332 L218,330 Z" />
+    <!-- Bohol -->
+    <path d="M236,314 L256,314 L256,330 L238,332 Z" />
+    <!-- Samar & Leyte -->
+    <path d="M250,236 L278,242 L286,274 L268,284 L252,268 Z" />
+    <path d="M252,276 L268,284 L264,322 L250,318 L246,292 Z" />
+    <!-- Mindanao -->
+    <path d="M244,352 L282,344 L310,368 L316,406 L306,444 L290,468 L272,448 L250,452 L228,434 L214,414 L184,432 L166,422 L176,396 L204,382 L224,368 Z" />
+    <!-- Sulu Archipelago -->
+    <path d="M148,444 L162,438 L156,450 Z" />
+    <path d="M128,458 L140,452 L134,464 Z" />
+    <path d="M108,472 L120,466 L114,478 Z" />
+  </g>
+</svg>
