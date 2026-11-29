@@ -32,8 +32,8 @@ A single deterministic pure-TypeScript engine (`src/engine/`) powers three engin
 |---|---|---|---|
 | **Daily Quest** | `solo` | Local `YYYY-MM-DD` seeded 9 cards (1 anchor + 8 mystery) across Chapters 1–4 | Place all 8 cards or lose 3 hearts; tracks daily streak & emoji grid |
 | **Chapter Study** | `solo` | Any selected Chapter 1–4 (12–16 cards: 1 anchor + remaining mystery) | Place all chapter cards or lose 3 hearts; end-of-round review |
-| **Vs AI** | `versusAI` | 1 anchor card; Human & Filipino-themed AI bot start with **4-card hands** | Wrong move inserts card at true position & draws +1 penalty card; first empty hand wins |
-| **Multiplayer** | `multiplayer` | 2–4 players via 5-character room code, host-authoritative over `Transport` | 30s turn timer, 20s reconnect grace window, 4-card hand race |
+| **Vs AI** | `versusAI` | 1 anchor card; Human & Filipino-themed AI bot start with **4-card hands** | Wrong move inserts card at true position & draws +1 penalty card; first empty hand wins; tracks cumulative `totalTimeMs` tie-breaker |
+| **Multiplayer** | `multiplayer` | 2–4 players (2-player Timeline Race focus) via 5-char room code over `Transport` | 30s turn timer, 20s reconnect grace period, 4-card hand race, ranked leaderboard (`score`, `accuracy`, `totalTimeMs`) |
 
 ## 5. Historical Curriculum & Native Card Schema
 All cards are stored natively in `src/data/cards.json` and validated at build/CLI time (`npm run validate:cards`) via `src/data/cards.schema.ts`:
@@ -53,6 +53,6 @@ All cards are stored natively in `src/data/cards.json` and validated at build/CL
 - **State (`src/state/`):** Zustand stores coordinating UI views, active game state, theme, and research queue.
 
 ## 8. Research Instrumentation & Ethics (RA 10173)
-- **Informed Consent:** Plain-language RA 10173 disclosure prior to testing; zero PII collected (anonymous researcher-assigned participant codes only).
+- **Informed Consent:** Plain-language RA 10173 disclosure prior to testing; zero PII collected (anonymous researcher/instructor-assigned `participantCode` and optional `sectionCode` only — never names or emails).
 - **Assessments (`src/data/tests.json`):** Parallel 10-item Pre-Test and 10-item Post-Test mapped across Chapters 1–4.
-- **Telemetry & Surveys (`src/research/`):** Per-move accuracy & latency logger with offline `localStorage` queue, Brooke's 10-item SUS, 4-item Continuance Usage Intention (CUI) scale, and passcode-gated CSV exports (`moves.csv`, `tests.csv`, `surveys.csv`) at `/researcher`.
+- **Telemetry, Leaderboard & Gradebook (`src/research/`):** Per-move accuracy & latency logger (`totalTimeMs`) with offline `localStorage` queue, Brooke's 10-item SUS, 4-item Continuance Usage Intention (CUI) scale, chapter/mode Leaderboard, and passcode-gated CSV exports (`moves.csv`, `tests.csv`, `surveys.csv`, plus optional `gradebook.csv`) at `/researcher`.
