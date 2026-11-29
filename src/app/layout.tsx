@@ -19,7 +19,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: 'SocioQuest — Philippine Revolution Timeline Game',
   description:
-    'A minimalist educational timeline puzzle game for learning the Philippine Revolution (1869–1899). Capstone Research URDO-RF-2026-001.',
+    'A minimalist educational timeline puzzle game for learning the Philippine Revolution (1869–1901). Capstone Research URDO-RF-2026-001.',
   icons: {
     icon: '/assets/branding/archival-seal.svg',
   },
@@ -32,7 +32,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${cinzel.variable} ${inter.variable}`}>
-      <body className="parchment-canvas font-ui-sans text-[#1E293B] antialiased selection:bg-[#C59B27]/25">
+      <body className="sq-parchment-canvas font-ui-sans antialiased selection:bg-[#C59B27]/25">
         {children}
       </body>
     </html>

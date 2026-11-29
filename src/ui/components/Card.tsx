@@ -1,0 +1,268 @@
+'use client'
+
+import React from 'react'
+import { useDraggable } from '@dnd-kit/core'
+import { motion, useReducedMotion } from 'framer-motion'
+import { Anchor, Check, GripHorizontal, HelpCircle, X } from 'lucide-react'
+import type { CardCategory, HistoricalCard, TimelineEntry } from '../../engine'
+import { formatShortDate } from '../../state/soloPersistence'
+
+const CATEGORY_DOT_CLASS: Record<CardCategory, string> = {
+  'Colonial Policy': 'bg-[var(--sq-ink-primary)]',
+  'Uprising & Conflict': 'bg-[var(--sq-accent-crimson)]',
+  'Propaganda & Literature': 'bg-[var(--sq-accent-gold)]',
+  'Katipunan & Republic': 'bg-[var(--sq-accent-emerald)]',
+}
+
+interface PlacedTimelineCardProps {
+  entry: TimelineEntry
+  isNewlyPlaced?: boolean
+  isSelected?: boolean
+  onSelect?: (card: HistoricalCard) => void
+  cardRef?: (el: HTMLDivElement | null) => void
+}
+
+export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
+  entry,
+  isNewlyPlaced = false,
+  isSelected = false,
+  onSelect,
+  cardRef,
+}) => {
+  const reducedMotion = useReducedMotion()
+  const { card, isSeed, wasCorrect } = entry
+  const shortDate = formatShortDate(card.displayDate)
+
+  const pillClasses = isSeed
+    ? 'bg-[var(--sq-accent-gold)] text-[var(--sq-accent-gold-ink)] border-[#B2891C]'
+    : wasCorrect
+      ? 'bg-[var(--sq-accent-emerald)] text-white border-[#15803D]'
+      : 'bg-[var(--sq-accent-crimson)] text-white border-[#991B1B]'
+
+  const cardSurfaceClasses = isSeed
+    ? 'border-[var(--sq-accent-gold)]/70 bg-[var(--sq-bg-surface)] shadow-[0_6px_22px_rgba(197,155,39,0.14)]'
+    : wasCorrect
+      ? isNewlyPlaced
+        ? 'border-[var(--sq-accent-emerald)]/70 bg-[var(--sq-bg-surface)] ring-2 ring-[var(--sq-accent-emerald)]/25 shadow-[0_10px_28px_rgba(22,163,74,0.18)]'
+        : 'border-[var(--sq-accent-emerald)]/40 bg-[var(--sq-bg-surface)] shadow-[var(--sq-shadow-card)]'
+      : isNewlyPlaced
+        ? 'border-[var(--sq-accent-crimson)]/70 bg-[var(--sq-bg-surface)] ring-2 ring-[var(--sq-accent-crimson)]/20 shadow-[0_10px_28px_rgba(185,28,28,0.16)]'
+        : 'border-[var(--sq-accent-crimson)]/40 bg-[var(--sq-bg-surface)] shadow-[var(--sq-shadow-card)]'
+
+  const statusText = isSeed ? 'Seed' : wasCorrect ? 'Correct' : 'Wrong'
+
+  return (
+    <motion.div
+      ref={cardRef}
+      layout={reducedMotion ? false : 'position'}
+      initial={
+        reducedMotion
+          ? false
+          : isNewlyPlaced
+            ? { opacity: 0, y: 24, scale: 0.92 }
+            : { opacity: 0, scale: 0.95 }
+      }
+      animate={
+        reducedMotion
+          ? { opacity: 1 }
+          : isNewlyPlaced && !wasCorrect
+            ? {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                x: [0, -8, 8, -5, 5, -2, 0],
+              }
+            : { opacity: 1, y: 0, scale: 1, x: 0 }
+      }
+      transition={{
+        layout: { type: 'spring', stiffness: 360, damping: 30 },
+        opacity: { duration: reducedMotion ? 0 : 0.2 },
+        scale: { type: 'spring', stiffness: 380, damping: 26 },
+        x: { duration: reducedMotion ? 0 : 0.42, ease: 'easeInOut' },
+      }}
+      className="relative shrink-0 pt-3.5"
+    >
+      {isNewlyPlaced && !isSeed && !reducedMotion && (
+        <motion.span
+          initial={{ opacity: 0, y: 4, scale: 0.85 }}
+          animate={{ opacity: [0, 1, 1, 0], y: [4, -10, -14, -20], scale: 1 }}
+          transition={{ duration: 1.4, times: [0, 0.18, 0.72, 1] }}
+          className={`pointer-events-none absolute -top-4 right-2 z-30 rounded-full px-2 py-0.5 text-[11px] font-bold text-white shadow-sm ${
+            wasCorrect
+              ? 'bg-[var(--sq-accent-emerald)]'
+              : 'bg-[var(--sq-accent-crimson)]'
+          }`}
+        >
+          {wasCorrect ? '+1 Correct' : '-1 ♥ Wrong'}
+        </motion.span>
+      )}
+
+      {/* Top-center Date Pill Badge (icon + date + accessible state) */}
+      <motion.div
+        initial={
+          reducedMotion
+            ? false
+            : isNewlyPlaced
+              ? { rotateX: 85, opacity: 0 }
+              : false
+        }
+        animate={{ rotateX: 0, opacity: 1 }}
+        transition={{ duration: reducedMotion ? 0 : 0.28, ease: 'easeOut' }}
+        className={`absolute left-1/2 top-0.5 z-20 -translate-x-1/2 inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-bold tracking-tight shadow-sm ${pillClasses}`}
+      >
+        {isSeed ? (
+          <Anchor className="h-3 w-3 shrink-0" aria-hidden="true" />
+        ) : wasCorrect ? (
+          <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
+        ) : (
+          <X className="h-3 w-3 shrink-0" aria-hidden="true" />
+        )}
+        <span>{shortDate}</span>
+        <span className="sr-only">({statusText})</span>
+      </motion.div>
+
+      <button
+        type="button"
+        onClick={() => onSelect?.(card)}
+        aria-label={`${card.title}, ${card.displayDate}, ${statusText}. Click to inspect explanation.`}
+        className={`group relative flex h-[126px] w-[166px] sm:w-[190px] cursor-pointer flex-col justify-between rounded-xl border p-3 pt-3.5 text-left transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${cardSurfaceClasses} ${
+          isSelected
+            ? 'ring-2 ring-[var(--sq-accent-gold)] border-[var(--sq-accent-gold)]'
+            : ''
+        }`}
+      >
+        <h3 className="text-[13px] font-semibold leading-snug text-[var(--sq-ink-primary)] line-clamp-3">
+          {card.title}
+        </h3>
+
+        <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-[var(--sq-border-subtle)] pt-2">
+          <span className="inline-flex items-center gap-1.5 text-[10.5px] font-medium text-[var(--sq-ink-muted)] truncate">
+            <span
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${CATEGORY_DOT_CLASS[card.category]}`}
+            />
+            <span className="truncate">{card.category}</span>
+          </span>
+          <span className="shrink-0 text-[9.5px] font-bold uppercase tracking-wider text-[var(--sq-ink-muted)]">
+            {isSeed ? 'Seed' : wasCorrect ? 'OK' : 'Miss'}
+          </span>
+        </div>
+      </button>
+    </motion.div>
+  )
+}
+
+interface DraggableMysteryCardProps {
+  card: HistoricalCard
+  disabled?: boolean
+  keyboardActive?: boolean
+  onToggleKeyboardPicker?: () => void
+}
+
+function toTransformCss(
+  transform: { x: number; y: number } | null
+): string | undefined {
+  if (!transform) return undefined
+  return `translate3d(${Math.round(transform.x)}px, ${Math.round(transform.y)}px, 0)`
+}
+
+export const DraggableMysteryCard: React.FC<DraggableMysteryCardProps> = ({
+  card,
+  disabled = false,
+  keyboardActive = false,
+  onToggleKeyboardPicker,
+}) => {
+  const reducedMotion = useReducedMotion()
+  const { attributes, listeners, setNodeRef, transform, isDragging } =
+    useDraggable({
+      id: card.id,
+      disabled,
+    })
+
+  const style: React.CSSProperties = {
+    transform: toTransformCss(transform),
+    touchAction: 'none',
+    zIndex: isDragging ? 50 : undefined,
+  }
+
+  return (
+    <motion.div
+      key={card.id}
+      initial={reducedMotion ? false : { opacity: 0, y: 16, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.97 }}
+      transition={{
+        duration: reducedMotion ? 0 : 0.2,
+      }}
+      className="relative mx-auto w-full max-w-[440px] pt-3.5"
+    >
+      {/* Top-center ? Mystery Pill Badge */}
+      <div className="pointer-events-none absolute left-1/2 top-0 z-20 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border border-[var(--sq-accent-gold)]/80 bg-[var(--sq-ink-primary)] px-3.5 py-0.5 text-xs font-bold tracking-wider text-[var(--sq-bg-canvas)] shadow-sm">
+        <HelpCircle
+          className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]"
+          aria-hidden="true"
+        />
+        <span>?</span>
+      </div>
+
+      <div
+        ref={setNodeRef}
+        style={style}
+        {...listeners}
+        {...attributes}
+        aria-label={`Mystery event: ${card.title}. ${card.blurb} Drag onto a timeline slot, or press Space to choose a slot with arrow keys.`}
+        className={`rounded-2xl border bg-[var(--sq-bg-surface)] px-4 sm:px-5 pb-4 pt-5 shadow-[var(--sq-shadow-mystery)] transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] select-none ${
+          isDragging
+            ? 'scale-[1.03] cursor-grabbing border-[var(--sq-accent-gold)] ring-2 ring-[var(--sq-accent-gold)]/45 shadow-2xl'
+            : keyboardActive
+              ? 'border-[var(--sq-accent-gold)] ring-2 ring-[var(--sq-accent-gold)]/40'
+              : disabled
+                ? 'pointer-events-none border-[var(--sq-border-subtle)] opacity-60'
+                : 'cursor-grab border-[var(--sq-border-strong)] hover:border-[var(--sq-accent-gold)]/80'
+        }`}
+      >
+        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--sq-ink-muted)]">
+            <span
+              className={`h-2 w-2 rounded-full ${CATEGORY_DOT_CLASS[card.category]}`}
+            />
+            {card.category}
+          </span>
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--sq-ink-muted)]">
+            <GripHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Drag or click slot</span>
+          </span>
+        </div>
+
+        <h2 className="text-base sm:text-[17px] font-bold leading-snug text-[var(--sq-ink-primary)]">
+          {card.title}
+        </h2>
+
+        <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--sq-ink-secondary)]">
+          {card.blurb}
+        </p>
+
+        {onToggleKeyboardPicker && !disabled && (
+          <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--sq-border-subtle)] pt-2.5">
+            <span className="text-[11px] text-[var(--sq-ink-muted)]">
+              {keyboardActive
+                ? 'Use ← / → arrows to choose slot, Enter to place'
+                : 'Tap < Earlier, +, or Later > above'}
+            </span>
+            <button
+              type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={onToggleKeyboardPicker}
+              className={`min-h-[44px] shrink-0 cursor-pointer rounded-lg border px-3 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
+                keyboardActive
+                  ? 'border-[var(--sq-accent-gold)] bg-[var(--sq-accent-gold)] text-[var(--sq-accent-gold-ink)]'
+                  : 'border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)] text-[var(--sq-ink-primary)] hover:border-[var(--sq-accent-gold)]'
+              }`}
+            >
+              {keyboardActive ? 'Picking Slot…' : 'Keyboard Place'}
+            </button>
+          </div>
+        )}
+      </div>
+    </motion.div>
+  )
+}

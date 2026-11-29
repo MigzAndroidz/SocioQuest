@@ -1,4 +1,15 @@
-/* Horizontal timeline track & card styling helpers */
+/* Horizontal timeline track, card styling, and watermark helpers */
+
+.sq-parchment-canvas {
+  background-color: var(--sq-bg-canvas);
+  background-image: radial-gradient(
+    ellipse at 50% 0%,
+    var(--sq-bg-surface) 0%,
+    var(--sq-bg-canvas) 55%,
+    var(--sq-bg-canvas-edge) 100%
+  );
+  color: var(--sq-ink-primary);
+}
 
 .sq-timeline-line {
   background: linear-gradient(
@@ -15,4 +26,38 @@
   background-color: var(--sq-bg-surface);
   border-color: var(--sq-border-subtle);
   box-shadow: var(--sq-shadow-card);
+}
+
+.sq-watermark {
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+[data-theme='dark'] .sq-watermark {
+  filter: invert(0.9) hue-rotate(180deg) brightness(1.2);
+  opacity: 0.065;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .sq-watermark {
+    filter: invert(0.9) hue-rotate(180deg) brightness(1.2);
+    opacity: 0.065;
+  }
+}
+
+.timeline-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.timeline-scroll::-webkit-scrollbar-track {
+  background: rgba(148, 163, 184, 0.14);
+  border-radius: 9999px;
+}
+
+.timeline-scroll::-webkit-scrollbar-thumb {
+  background: rgba(197, 155, 39, 0.55);
+  border-radius: 9999px;
+}
+
+.timeline-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--sq-accent-gold);
 }

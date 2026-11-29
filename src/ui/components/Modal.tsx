@@ -1,0 +1,68 @@
+'use client'
+
+import React, { useEffect } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+
+interface ModalProps {
+  open: boolean
+  labelledBy: string
+  maxWidthClass?: string
+  onClose: () => void
+  children: React.ReactNode
+}
+
+export const Modal: React.FC<ModalProps> = ({
+  open,
+  labelledBy,
+  maxWidthClass = 'max-w-lg',
+  onClose,
+  children,
+}) => {
+  const reducedMotion = useReducedMotion()
+
+  useEffect(() => {
+    if (!open) return
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [open, onClose])
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={reducedMotion ? { opacity: 0 } : { opacity: 0 }}
+          transition={{ duration: reducedMotion ? 0 : 0.16 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/55 p-3 sm:p-4 backdrop-blur-[2px]"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={
+              reducedMotion
+                ? { opacity: 1 }
+                : { opacity: 0, scale: 0.96, y: 12 }
+            }
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={
+              reducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.97, y: 8 }
+            }
+            transition={{ duration: reducedMotion ? 0 : 0.18 }}
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={labelledBy}
+            className={`w-full ${maxWidthClass} overflow-hidden rounded-2xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-canvas)] text-[var(--sq-ink-primary)] shadow-2xl`}
+          >
+            {children}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}

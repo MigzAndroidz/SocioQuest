@@ -1,12 +1,16 @@
 @import "tailwindcss";
+@import "../ui/styles/tokens.css";
+@import "../ui/styles/base.css";
+@import "../ui/styles/board.css";
 
 @layer base {
   html,
   body {
-    background-color: #faf6ee;
-    color: #1e293b;
+    background-color: var(--sq-bg-canvas);
+    color: var(--sq-ink-primary);
     font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
     min-height: 100%;
+    overflow-x: clip;
   }
 }
 
@@ -16,32 +20,4 @@
 
 .font-ui-sans {
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
-}
-
-.parchment-canvas {
-  background-color: #faf6ee;
-  background-image: radial-gradient(
-    ellipse at 50% 0%,
-    rgba(255, 253, 248, 0.9) 0%,
-    rgba(250, 246, 238, 0.96) 55%,
-    rgba(241, 233, 216, 0.72) 100%
-  );
-}
-
-.timeline-scroll::-webkit-scrollbar {
-  height: 8px;
-}
-
-.timeline-scroll::-webkit-scrollbar-track {
-  background: rgba(30, 41, 59, 0.06);
-  border-radius: 9999px;
-}
-
-.timeline-scroll::-webkit-scrollbar-thumb {
-  background: rgba(197, 155, 39, 0.55);
-  border-radius: 9999px;
-}
-
-.timeline-scroll::-webkit-scrollbar-thumb:hover {
-  background: #c59b27;
 }
