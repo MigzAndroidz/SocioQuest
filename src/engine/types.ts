@@ -1,0 +1,111 @@
+import type { ChapterId, HistoricalCard } from '../data/cards.schema'
+
+export type { CardCategory, ChapterId, HistoricalCard } from '../data/cards.schema'
+
+export type EngineMode =
+  | 'solo-daily'
+  | 'solo-chapter'
+  | 'versus-ai'
+  | 'multiplayer'
+
+export type AiSkill = 'easy' | 'medium' | 'hard'
+
+export type GameStatus = 'playing' | 'won' | 'lost' | 'finished'
+
+export interface TimelineEntry {
+  card: HistoricalCard
+  isSeed: boolean
+  placedByPlayerId: string
+  wasCorrect: boolean
+  placedOrder: number
+}
+
+export interface PlayerState {
+  id: string
+  name: string
+  kind: 'human' | 'ai'
+  aiSkill?: AiSkill
+  isHost: boolean
+  hand: HistoricalCard[]
+  score: number
+  streak: number
+  bestStreak: number
+  mistakes: number
+  connected: boolean
+  disconnectedAt: number | null
+  forfeited: boolean
+}
+
+export interface MoveOutcome {
+  moveNumber: number
+  playerId: string
+  playerName: string
+  card: HistoricalCard
+  chosenSlotIndex: number
+  insertedSlotIndex: number
+  isCorrect: boolean
+  penaltyCardDrawn: HistoricalCard | null
+  livesAfterMove: number | null
+  timedOut?: boolean
+}
+
+export interface GameState {
+  id: string
+  mode: EngineMode
+  seed: string
+  dateKey: string | null
+  chapter: ChapterId | null
+  status: GameStatus
+  timeline: TimelineEntry[]
+  drawPile: HistoricalCard[]
+  activeCard: HistoricalCard | null
+  players: PlayerState[]
+  currentTurnIndex: number
+  lives: number | null
+  maxLives: number | null
+  totalMysteryCards: number
+  guessHistory: boolean[]
+  moveLog: MoveOutcome[]
+  lastOutcome: MoveOutcome | null
+  winnerId: string | null
+  turnNumber: number
+  turnDurationMs: number | null
+  turnExpiresAt: number | null
+  createdAt: number
+  updatedAt: number
+}
+
+export interface MultiplayerPlayerSeed {
+  id?: string
+  name: string
+  isHost?: boolean
+}
+
+export interface CreateGameOptions {
+  mode: EngineMode
+  dateKey?: string
+  chapter?: ChapterId | null
+  playerName?: string
+  aiSkill?: AiSkill
+  players?: MultiplayerPlayerSeed[]
+  seed?: string
+  nowMs?: number
+  cards?: readonly HistoricalCard[]
+}
+
+export interface MoveAction {
+  type: 'PLACE_CARD'
+  playerId: string
+  cardId: string
+  slotIndex: number
+  nowMs?: number
+}
+
+export interface PlacementResolution {
+  card: HistoricalCard
+  chosenSlotIndex: number
+  insertedSlotIndex: number
+  isCorrect: boolean
+  nextTimeline: TimelineEntry[]
+  nowMs: number
+}

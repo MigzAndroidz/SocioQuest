@@ -1,0 +1,177 @@
+import rawCards from '../data/cards.json'
+import {
+  assertValidCardsDataset,
+  CHAPTERS,
+  type ChapterId,
+  type HistoricalCard,
+} from '../data/cards.schema'
+import { createRng, randomInt, shuffle } from './rng'
+
+export const NATIVE_CARDS: readonly HistoricalCard[] =
+  assertValidCardsDataset(rawCards)
+
+export interface PreparedDeck {
+  seedCard: HistoricalCard
+  cards: HistoricalCard[]
+}
+
+export function getDateSortKey(
+  card: Pick<HistoricalCard, 'isoDate' | 'sortKey'>
+): number {
+  if (typeof card.isoDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(card.isoDate)) {
+    return Number(card.isoDate.replace(/-/g, ''))
+  }
+  return card.sortKey
+}
+
+export function sortCardsChronologically(
+  cards: readonly HistoricalCard[]
+): HistoricalCard[] {
+  return [...cards].sort((a, b) => {
+    const diff = getDateSortKey(a) - getDateSortKey(b)
+    if (diff !== 0) return diff
+    return a.id.localeCompare(b.id)
+  })
+}
+
+export interface AmbiguityReport {
+  duplicateIsoDates: string[]
+  digitLeaks: string[]
+  hasAmbiguity: boolean
+}
+
+export function checkDeckAmbiguity(
+  cards: readonly HistoricalCard[]
+): AmbiguityReport {
+  const seenDates = new Set<string>()
+  const duplicateIsoDates: string[] = []
+  const digitLeaks: string[] = []
+
+  for (const card of cards) {
+    if (seenDates.has(card.isoDate)) {
+      duplicateIsoDates.push(card.isoDate)
+    } else {
+      seenDates.add(card.isoDate)
+    }
+    if (/\d/.test(card.blurb)) {
+      digitLeaks.push(card.id)
+    }
+  }
+
+  return {
+    duplicateIsoDates,
+    digitLeaks,
+    hasAmbiguity: duplicateIsoDates.length > 0 || digitLeaks.length > 0,
+  }
+}
+
+/**
+ * Deterministic 9-card Daily Quest deck (1 median seed card + 8 mystery cards)
+ * balanced across Chapters 1–4 using YYYY-MM-DD as seed.
+ */
+export function buildDailyDeck(
+  dateKey: string,
+  cards: readonly HistoricalCard[] = NATIVE_CARDS
+): PreparedDeck {
+  const chosen: HistoricalCard[] = []
+  const chosenIds = new Set<string>()
+
+  for (const ch of [1, 2, 3, 4] as const) {
+    const pool = cards.filter((c) => c.chapter === ch)
+    if (pool.length === 0) continue
+    const picked = shuffle(
+      pool,
+      createRng(`socioquest-daily-${dateKey}-ch${ch}`)
+    ).slice(0, 2)
+    for (const card of picked) {
+      chosen.push(card)
+      chosenIds.add(card.id)
+    }
+  }
+
+  const remaining = cards.filter((c) => !chosenIds.has(c.id))
+  const extraNeeded = Math.max(0, 9 - chosen.length)
+  if (extraNeeded > 0 && remaining.length > 0) {
+    const extra = shuffle(
+      remaining,
+      createRng(`socioquest-daily-${dateKey}-bonus`)
+    ).slice(0, extraNeeded)
+    for (const card of extra) {
+      chosen.push(card)
+      chosenIds.add(card.id)
+    }
+  }
+
+  if (chosen.length === 0) {
+    throw new Error('Cannot build Daily Quest deck from an empty card pool.')
+  }
+
+  const sorted = sortCardsChronologically(chosen)
+  const seedIndex = Math.floor(sorted.length / 2)
+  const seedCard = sorted[seedIndex]
+  const mystery = sorted.filter((c) => c.id !== seedCard.id)
+
+  return {
+    seedCard,
+    cards: shuffle(mystery, createRng(`socioquest-daily-${dateKey}-order`)),
+  }
+}
+
+/**
+ * Chapter Study deck: all cards in a chapter (12–16), with canonical middle seed
+ * card and remaining shuffled mystery cards.
+ */
+export function buildChapterDeck(
+  chapter: ChapterId,
+  rng: () => number,
+  cards: readonly HistoricalCard[] = NATIVE_CARDS
+): PreparedDeck {
+  const pool = cards.filter((c) => c.chapter === chapter)
+  if (pool.length < 2) {
+    throw new Error(`Chapter ${chapter} does not have enough cards.`)
+  }
+
+  const meta = CHAPTERS.find((c) => c.chapter === chapter)
+  const sorted = sortCardsChronologically(pool)
+  const seedCard =
+    pool.find((c) => c.id === meta?.defaultSeedId) ??
+    sorted[Math.floor(sorted.length / 2)]
+
+  const mystery = pool.filter((c) => c.id !== seedCard.id)
+  return {
+    seedCard,
+    cards: shuffle(mystery, rng),
+  }
+}
+
+/**
+ * Race deck for Vs AI and Multiplayer modes. Picks a seed card from the middle
+ * half of the chronologically sorted pool so early/late moves remain balanced.
+ */
+export function buildRaceDeck(
+  rng: () => number,
+  options: {
+    chapter?: ChapterId | null
+    cards?: readonly HistoricalCard[]
+  } = {}
+): PreparedDeck {
+  const source = options.cards ?? NATIVE_CARDS
+  const pool = options.chapter
+    ? source.filter((c) => c.chapter === options.chapter)
+    : [...source]
+
+  if (pool.length < 10) {
+    throw new Error('Race deck requires at least 10 cards.')
+  }
+
+  const sorted = sortCardsChronologically(pool)
+  const minIdx = Math.floor(sorted.length * 0.25)
+  const maxIdx = Math.max(minIdx + 1, Math.ceil(sorted.length * 0.75))
+  const seedCard = sorted[randomInt(rng, minIdx, maxIdx)]
+  const rest = pool.filter((c) => c.id !== seedCard.id)
+
+  return {
+    seedCard,
+    cards: shuffle(rest, rng),
+  }
+}
