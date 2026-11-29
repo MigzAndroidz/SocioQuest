@@ -24,6 +24,7 @@ import {
   ChevronDown,
   Flame,
   HelpCircle,
+  Home,
   Moon,
   RotateCcw,
   Sparkles,
@@ -211,12 +212,16 @@ export const SoloBoard: React.FC = () => {
     hydrateLeaderboard()
     initClient()
     if (typeof window !== 'undefined') {
-      const chParam = Number(new URLSearchParams(window.location.search).get('chapter'))
+      const params = new URLSearchParams(window.location.search)
+      const modeParam = params.get('mode')
+      const chParam = Number(params.get('chapter'))
       if (chParam >= 1 && chParam <= 4) {
         selectChapterMode(chParam as ChapterId)
+      } else if (modeParam === 'daily') {
+        selectDailyMode()
       }
     }
-  }, [hydrateLeaderboard, hydrateTheme, initClient, selectChapterMode])
+  }, [hydrateLeaderboard, hydrateTheme, initClient, selectChapterMode, selectDailyMode])
 
   useEffect(() => {
     if (!initialized) return
@@ -349,9 +354,18 @@ export const SoloBoard: React.FC = () => {
             {/* =============================================================== */}
             <header className="relative sm:sticky sm:top-0 z-30 border-b border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)]/92 backdrop-blur-md">
               <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-6">
-                {/* Left: Brand + Mode/Chapter Switcher */}
+                {/* Left: Brand + Home / Menu + Mode/Chapter Switcher */}
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3.5">
                   <BrandLogo onClick={() => selectDailyMode()} />
+
+                  <Link
+                    href="/"
+                    aria-label="Home / Menu"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-3 py-1 text-xs font-semibold text-[var(--sq-ink-primary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+                  >
+                    <Home className="h-3.5 w-3.5 text-[var(--sq-accent-crimson)]" aria-hidden="true" />
+                    <span>Home / Menu</span>
+                  </Link>
 
                   <div
                     className="inline-flex max-w-full flex-wrap items-center rounded-2xl sm:rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"

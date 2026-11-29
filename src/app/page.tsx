@@ -1,5 +1,5 @@
-import { SoloBoard } from '../ui/screens/SoloBoard'
+import { MainMenu } from '../ui/screens/MainMenu'
 
 export default function HomePage() {
-  return <SoloBoard />
+  return <MainMenu />
 }

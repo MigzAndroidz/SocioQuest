@@ -22,6 +22,7 @@ import {
   CheckCircle2,
   Flame,
   HelpCircle,
+  Home,
   Moon,
   RotateCcw,
   Sun,
@@ -241,12 +242,21 @@ export const VsAiBoard: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2 sm:gap-3.5">
                   <BrandLogo subtitle="2-Player AI Race" />
 
+                  <Link
+                    href="/"
+                    aria-label="Home / Menu"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-3 py-1 text-xs font-semibold text-[var(--sq-ink-primary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)]"
+                  >
+                    <Home className="h-3.5 w-3.5 text-[var(--sq-accent-crimson)]" aria-hidden="true" />
+                    <span>Home / Menu</span>
+                  </Link>
+
                   <nav
                     aria-label="Play Modes"
                     className="inline-flex max-w-full flex-wrap items-center rounded-2xl sm:rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
                   >
                     <Link
-                      href="/"
+                      href="/play"
                       className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)]"
                     >
                       <Calendar

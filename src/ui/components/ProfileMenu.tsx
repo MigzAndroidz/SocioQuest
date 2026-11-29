@@ -86,7 +86,7 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
     if (onSelectChapter) {
       onSelectChapter(chapter)
     } else {
-      router.push(`/?chapter=${chapter}`)
+      router.push(`/play?chapter=${chapter}`)
     }
   }
 
