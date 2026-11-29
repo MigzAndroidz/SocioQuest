@@ -1,0 +1,51 @@
+export type TransportStatus =
+  | 'idle'
+  | 'connecting'
+  | 'connected'
+  | 'reconnecting'
+  | 'disconnected'
+
+export interface RoomParticipant {
+  playerId: string
+  nickname: string
+  isHost: boolean
+  connected: boolean
+  lastSeenAt: number
+}
+
+export interface MoveIntent {
+  playerId: string
+  cardId: string
+  slotIndex: number
+  clientTimestamp: number
+}
+
+export interface RoomCreateOptions {
+  nickname: string
+  chapter?: 1 | 2 | 3 | 4
+}
+
+export interface RoomJoinOptions {
+  roomCode: string
+  nickname: string
+}
+
+export type Unsubscribe = () => void
+
+/**
+ * Transport interface decoupling room/match synchronization from UI and engine.
+ * Offline modes (Solo & Vs AI) use LocalTransport; Multiplayer uses SupabaseTransport.
+ */
+export interface Transport<TState = unknown> {
+  readonly kind: 'local' | 'supabase'
+  getStatus(): TransportStatus
+  createRoom(options: RoomCreateOptions): Promise<{ roomCode: string; playerId: string }>
+  joinRoom(options: RoomJoinOptions): Promise<{ roomCode: string; playerId: string }>
+  leaveRoom(): Promise<void>
+  broadcastState(state: TState): Promise<void>
+  sendMoveIntent(intent: MoveIntent): Promise<void>
+  onStateUpdate(handler: (state: TState) => void): Unsubscribe
+  onMoveIntent(handler: (intent: MoveIntent) => void): Unsubscribe
+  onPresenceChange(handler: (participants: RoomParticipant[]) => void): Unsubscribe
+  onStatusChange(handler: (status: TransportStatus) => void): Unsubscribe
+}

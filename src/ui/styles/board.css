@@ -1,0 +1,18 @@
+/* Horizontal timeline track & card styling helpers */
+
+.sq-timeline-line {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--sq-accent-gold) 15%,
+    var(--sq-accent-gold) 85%,
+    transparent 100%
+  );
+  box-shadow: 0 0 12px var(--sq-track-glow);
+}
+
+.sq-card-surface {
+  background-color: var(--sq-bg-surface);
+  border-color: var(--sq-border-subtle);
+  box-shadow: var(--sq-shadow-card);
+}

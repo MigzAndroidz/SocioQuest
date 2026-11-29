@@ -1,0 +1,72 @@
+/* SocioQuest Design Tokens — Light Parchment (:root) & Dark Archival Navy */
+
+:root {
+  --sq-bg-canvas: #faf6ee;
+  --sq-bg-canvas-edge: #f1e9d8;
+  --sq-bg-surface: #fffdf8;
+  --sq-bg-elevated: #f3ece0;
+
+  --sq-ink-primary: #1e293b;
+  --sq-ink-secondary: #475569;
+  --sq-ink-muted: #64748b;
+
+  --sq-border-subtle: #e6dfce;
+  --sq-border-strong: #d9ceb6;
+
+  --sq-accent-gold: #c59b27;
+  --sq-accent-gold-ink: #1e293b;
+  --sq-accent-crimson: #b91c1c;
+  --sq-accent-emerald: #16a34a;
+
+  --sq-track-glow: rgba(197, 155, 39, 0.45);
+  --sq-shadow-card: 0 4px 16px rgba(30, 41, 59, 0.06);
+  --sq-shadow-mystery: 0 12px 32px rgba(30, 41, 59, 0.08);
+}
+
+[data-theme='dark'] {
+  --sq-bg-canvas: #0f172a;
+  --sq-bg-canvas-edge: #0b1120;
+  --sq-bg-surface: #1e293b;
+  --sq-bg-elevated: #273549;
+
+  --sq-ink-primary: #faf6ee;
+  --sq-ink-secondary: #cbd5e1;
+  --sq-ink-muted: #94a3b8;
+
+  --sq-border-subtle: #334155;
+  --sq-border-strong: #475569;
+
+  --sq-accent-gold: #d4af37;
+  --sq-accent-gold-ink: #0f172a;
+  --sq-accent-crimson: #ef4444;
+  --sq-accent-emerald: #22c55e;
+
+  --sq-track-glow: rgba(212, 175, 55, 0.45);
+  --sq-shadow-card: 0 6px 20px rgba(2, 6, 23, 0.45);
+  --sq-shadow-mystery: 0 14px 36px rgba(2, 6, 23, 0.55);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --sq-bg-canvas: #0f172a;
+    --sq-bg-canvas-edge: #0b1120;
+    --sq-bg-surface: #1e293b;
+    --sq-bg-elevated: #273549;
+
+    --sq-ink-primary: #faf6ee;
+    --sq-ink-secondary: #cbd5e1;
+    --sq-ink-muted: #94a3b8;
+
+    --sq-border-subtle: #334155;
+    --sq-border-strong: #475569;
+
+    --sq-accent-gold: #d4af37;
+    --sq-accent-gold-ink: #0f172a;
+    --sq-accent-crimson: #ef4444;
+    --sq-accent-emerald: #22c55e;
+
+    --sq-track-glow: rgba(212, 175, 55, 0.45);
+    --sq-shadow-card: 0 6px 20px rgba(2, 6, 23, 0.45);
+    --sq-shadow-mystery: 0 14px 36px rgba(2, 6, 23, 0.55);
+  }
+}

@@ -1,0 +1,15 @@
+/* Base archival surface & accessibility defaults */
+
+.sq-parchment-canvas {
+  background-color: var(--sq-bg-canvas);
+  color: var(--sq-ink-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sq-motion-safe {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
