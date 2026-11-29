@@ -7,6 +7,7 @@ export const CARD_CATEGORIES = [
 
 export type CardCategory = (typeof CARD_CATEGORIES)[number]
 export type ChapterId = 1 | 2 | 3 | 4
+export type CardDifficulty = 1 | 2 | 3
 
 export interface HistoricalCard {
   id: string
@@ -20,6 +21,7 @@ export interface HistoricalCard {
   displayDate: string
   explanation: string
   verified: boolean
+  difficulty?: CardDifficulty
 }
 
 export interface ChapterInfo {
@@ -234,6 +236,15 @@ export function validateCardsDataset(raw: unknown): DatasetValidationResult {
     } else {
       unverifiedCount += 1
       warnings.push(`${idTag}: marked verified: false (pending team review).`)
+    }
+
+    if (
+      c.difficulty !== undefined &&
+      c.difficulty !== 1 &&
+      c.difficulty !== 2 &&
+      c.difficulty !== 3
+    ) {
+      errors.push(`${idTag}: difficulty must be 1, 2, or 3 when provided.`)
     }
   })
 

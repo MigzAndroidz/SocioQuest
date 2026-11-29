@@ -2,6 +2,7 @@ import rawCards from '../data/cards.json'
 import {
   assertValidCardsDataset,
   CHAPTERS,
+  type CardDifficulty,
   type ChapterId,
   type HistoricalCard,
 } from '../data/cards.schema'
@@ -118,15 +119,22 @@ export function buildDailyDeck(
 }
 
 /**
- * Chapter Study deck: all cards in a chapter (12–16), with canonical middle seed
- * card and remaining shuffled mystery cards.
+ * Chapter Study deck: all cards in a chapter (12–16), optionally filtered by
+ * cumulative difficulty tier (1: Core, 2: Standard, 3: Deep/All), with
+ * canonical middle seed card and remaining shuffled mystery cards.
  */
 export function buildChapterDeck(
   chapter: ChapterId,
   rng: () => number,
-  cards: readonly HistoricalCard[] = NATIVE_CARDS
+  cards: readonly HistoricalCard[] = NATIVE_CARDS,
+  difficultyFilter: CardDifficulty | null = null
 ): PreparedDeck {
-  const pool = cards.filter((c) => c.chapter === chapter)
+  const chapterCards = cards.filter((c) => c.chapter === chapter)
+  const pool =
+    difficultyFilter === null
+      ? chapterCards
+      : chapterCards.filter((c) => (c.difficulty ?? 2) <= difficultyFilter)
+
   if (pool.length < 2) {
     throw new Error(`Chapter ${chapter} does not have enough cards.`)
   }

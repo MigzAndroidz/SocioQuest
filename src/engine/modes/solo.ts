@@ -21,12 +21,19 @@ export function createSoloGameState(options: CreateGameOptions): GameState {
 
   const seed =
     options.seed ??
-    (isDaily ? `daily-${dateKey}` : `chapter-${chapter}-${options.nowMs ?? 1}`)
+    (isDaily
+      ? `daily-${dateKey}`
+      : `chapter-${chapter}-${options.difficultyFilter ?? 'all'}-${options.nowMs ?? 1}`)
 
   const cardsPool = options.cards ?? NATIVE_CARDS
   const prepared = isDaily
     ? buildDailyDeck(dateKey, cardsPool)
-    : buildChapterDeck(chapter ?? 1, createRng(seed), cardsPool)
+    : buildChapterDeck(
+        chapter ?? 1,
+        createRng(seed),
+        cardsPool,
+        options.difficultyFilter ?? null
+      )
 
   const [firstCard, ...restCards] = prepared.cards
   const nowMs = options.nowMs ?? 0

@@ -10,7 +10,8 @@
     "year": 1869,
     "displayDate": "June 23, 1869",
     "explanation": "De la Torre's liberal administration (1869–1871) encouraged Filipino reformists to campaign openly for equal rights. His welcoming stance alarmed conservative friars who feared losing colonial authority.",
-    "verified": false
+    "verified": false,
+    "difficulty": 2
   },
   {
     "id": "ch1-02",
@@ -23,7 +24,8 @@
     "year": 1869,
     "displayDate": "November 17, 1869",
     "explanation": "The Suez Canal reduced the voyage between Spain and the Philippines from over three months to roughly one month. Faster travel allowed more affluent Filipinos to study in Europe and bring back Enlightenment ideas.",
-    "verified": false
+    "verified": false,
+    "difficulty": 1
   },
   {
     "id": "ch1-03",
@@ -36,7 +38,8 @@
     "year": 1871,
     "displayDate": "April 4, 1871",
     "explanation": "Izquierdo immediately reversed de la Torre's reforms and reinstated heavy surveillance over Filipino clergy and intellectuals. His hardline rule set the stage for confrontation in Cavite.",
-    "verified": false
+    "verified": false,
+    "difficulty": 2
   },
   {
     "id": "ch1-04",
@@ -49,7 +52,8 @@
     "year": 1872,
     "displayDate": "January 1872",
     "explanation": "Governor-General Izquierdo's decree stripped Cavite arsenal workers of exemptions from tribute and polo y servicios. The sudden pay deductions sparked immediate resentment inside Fort San Felipe.",
-    "verified": false
+    "verified": false,
+    "difficulty": 2
   },
   {
     "id": "ch1-05",
@@ -62,7 +66,8 @@
     "year": 1872,
     "displayDate": "January 20, 1872",
     "explanation": "The uprising began during the Fiesta of Sampaloc when fireworks were mistaken for a coordinated signal from Manila. It was a localized protest over lost privileges rather than a nationwide separatist revolt.",
-    "verified": false
+    "verified": false,
+    "difficulty": 1
   },
   {
     "id": "ch1-06",
@@ -75,7 +80,8 @@
     "year": 1872,
     "displayDate": "January 22, 1872",
     "explanation": "General Felipe Ginovés led loyalist regiments across Manila Bay to retake the fort swiftly. Although the mutiny lasted barely forty-eight hours, colonial officials treated it as a sweeping conspiracy.",
-    "verified": false
+    "verified": false,
+    "difficulty": 3
   },
   {
     "id": "ch1-07",
@@ -88,7 +94,8 @@
     "year": 1872,
     "displayDate": "January 24, 1872",
     "explanation": "Fathers Mariano Gómez, José Burgos, and Jacinto Zamora were arrested alongside figures like Joaquín Pardo de Tavera and Antonio María Regidor. Friar factions seized the mutiny as a pretext to silence parish secularization.",
-    "verified": false
+    "verified": false,
+    "difficulty": 3
   },
   {
     "id": "ch1-08",
@@ -101,7 +108,8 @@
     "year": 1872,
     "displayDate": "February 15, 1872",
     "explanation": "The court-martial denied genuine defense witnesses and kept trial records secret. Despite turning state witness on promise of a pardon, Zaldúa was executed alongside the three priests.",
-    "verified": false
+    "verified": false,
+    "difficulty": 3
   },
   {
     "id": "ch1-09",
@@ -114,7 +122,8 @@
     "year": 1872,
     "displayDate": "February 16, 1872",
     "explanation": "Doubting the guilt of Gómez, Burgos, and Zamora, Archbishop Gregorio Melitón Martínez refused to defrock them before execution. Allowing them to die in priestly vestments turned their deaths into a powerful symbol of injustice.",
-    "verified": false
+    "verified": false,
+    "difficulty": 3
   },
   {
     "id": "ch1-10",
@@ -127,7 +136,8 @@
     "year": 1872,
     "displayDate": "February 17, 1872",
     "explanation": "The public martyrdom at Bagumbayan deeply moved Paciano Rizal and his younger brother José. Historians widely recognize this tragedy as the turning point that sparked modern Filipino nationalism.",
-    "verified": false
+    "verified": false,
+    "difficulty": 1
   },
   {
     "id": "ch1-11",
@@ -140,7 +150,8 @@
     "year": 1872,
     "displayDate": "March 14, 1872",
     "explanation": "Exiles such as Antonio María Regidor and Joaquín Pardo de Tavera were sent to the Mariana Islands for alleged complicity in the mutiny. Many later escaped to Hong Kong and Europe, helping build an overseas reform network.",
-    "verified": false
+    "verified": false,
+    "difficulty": 2
   },
   {
     "id": "ch1-12",
@@ -153,7 +164,8 @@
     "year": 1891,
     "displayDate": "March 29, 1891",
     "explanation": "José Rizal completed the manuscript of El Filibusterismo in Biarritz on March 29, 1891, dedicating it explicitly to Fathers Gómez, Burgos, and Zamora. His dedication preserved Gomburza's memory as the spiritual catalyst of Philippine resistance.",
-    "verified": false
+    "verified": false,
+    "difficulty": 1
   },
   {
     "id": "ch2-01",
@@ -166,7 +178,8 @@
     "year": 1882,
     "displayDate": "May 3, 1882",
     "explanation": "Supported quietly by his older brother Paciano, José Rizal sailed for Spain on May 3, 1882. His voyage aimed not only for medical specialization in Madrid but also to observe European liberties and campaign for colonial reform.",
-    "verified": false
+    "verified": false,
+    "difficulty": 1
   },
   {
     "id": "ch2-02",
@@ -179,7 +192,8 @@
     "year": 1882,
     "displayDate": "October 1882",
     "explanation": "Organized in Madrid under Juan Atayde in late 1882, the Círculo Hispano-Filipino served as an early meeting ground for young expatriate ilustrados. Though short-lived due to scarce funds, it laid groundwork for the wider Propaganda Movement.",
-    "verified": false
+    "verified": false,
+    "difficulty": 3
   },
   {
     "id": "ch2-03",
@@ -192,7 +206,8 @@
     "year": 1884,
     "displayDate": "June 25, 1884",
     "explanation": "After Juan Luna won gold for Spoliarium and Félix Resurrección Hidalgo won silver at the Madrid Exposition, Rizal delivered his famous Brindis toast. Reports of the speech reached Manila, marking Rizal as a suspect to colonial authorities.",
-    "verified": false
+    "verified": false,
+    "difficulty": 2
   },
   {
     "id": "ch2-04",
@@ -205,7 +220,8 @@
     "year": 1887,
     "displayDate": "March 21, 1887",
     "explanation": "Printed in Berlin in March 1887, Noli Me Tángere dissected friar domination and colonial corruption in the Philippines. Although banned by Spanish authorities, smuggled copies rapidly awakened reformist sentiment back home.",
-    "verified": false
+    "verified": false,
+    "difficulty": 1
   },
   {
     "id": "ch2-05",
@@ -218,7 +234,8 @@
     "year": 1888,
     "displayDate": "March 1, 1888",
     "explanation": "Organized with quiet backing from Marcelo H. del Pilar and Doroteo Cortés, the Manifestation of 1888 was the first major public anti-friar demonstration in Manila. Spanish authorities responded with arrests, pushing del Pilar to flee to Spain.",
-    "verified": false
+    "verified": false,
+    "difficulty": 3
   },
   {
     "id": "ch2-06",
@@ -231,7 +248,8 @@
     "year": 1889,
     "displayDate": "February 15, 1889",
     "explanation": "La Solidaridad became the principal mouthpiece of the Propaganda Movement from 1889 to 1895. Its writers campaigned for assimilation, press freedom, secularization, and equal civil rights under Spanish law.",
-    "verified": false
+    "verified": false,
+    "difficulty": 1
   },
   {
     "id": "ch2-07",
@@ -244,7 +262,8 @@
     "year": 1889,
     "displayDate": "December 15, 1889",
     "explanation": "Marcelo H. del Pilar (pen name Pláridel) assumed editorship in Madrid and steered La Solidaridad through years of financial hardship. His sharp political editorials tirelessly lobbied Spanish lawmakers for colonial reform.",
-    "verified": false
+    "verified": false,
+    "difficulty": 2
   },
   {
     "id": "ch2-08",
@@ -257,7 +276,8 @@
     "year": 1891,
     "displayDate": "September 18, 1891",
     "explanation": "Published in Ghent on September 18, 1891, El Filibusterismo shifted from Noli's hopeful call for reform to Simoun's bitter warning of armed upheaval. Its circulation further alarmed Spanish officials in Manila.",
-    "verified": false
+    "verified": false,
+    "difficulty": 2
   },
   {
     "id": "ch2-09",
@@ -270,7 +290,8 @@
     "year": 1892,
     "displayDate": "June 26, 1892",
     "explanation": "Returning from Hong Kong on June 26, 1892, José Rizal met Governor-General Eulogio Despujol to negotiate amnesty for his persecuted family in Calamba. Within days, he turned to organizing Filipinos directly on home soil.",
-    "verified": false
+    "verified": false,
+    "difficulty": 3
   },
   {
     "id": "ch2-10",
@@ -283,7 +304,8 @@
     "year": 1892,
     "displayDate": "July 3, 1892",
     "explanation": "Founded by José Rizal at Doroteo Ongjunco's home, La Liga Filipina sought peaceful civic cooperation, education, and economic self-reliance. Its rapid suppression convinced members like Bonifacio that peaceful reform had reached its limit.",
-    "verified": false
+    "verified": false,
+    "difficulty": 1
   },
   {
     "id": "ch2-11",
@@ -296,7 +318,8 @@
     "year": 1892,
     "displayDate": "July 6, 1892",
     "explanation": "Spanish authorities arrested José Rizal on July 6, 1892 after alleging that satirical anti-friar handbills (Pobres Frailes) were hidden in his sister Lucía's luggage. The arrest shattered La Liga Filipina and pushed radicals toward underground revolt.",
-    "verified": false
+    "verified": false,
+    "difficulty": 3
   },
   {
     "id": "ch2-12",
@@ -309,7 +332,8 @@
     "year": 1892,
     "displayDate": "July 17, 1892",
     "explanation": "Arriving in Dapitan on July 17, 1892, Rizal built a school, clinic, and water system while kept under Spanish military watch. His banishment closed the Propaganda Movement's Manila phase while the newly formed Katipunan grew underground.",
-    "verified": false
+    "verified": false,
+    "difficulty": 2
   },
   {
     "id": "ch3-01",
@@ -322,7 +346,8 @@
     "year": 1892,
     "displayDate": "July 7, 1892",
     "explanation": "Andrés Bonifacio, Teodoro Plata, Ladislao Diwa, Deodato Arellano, Valentín Díaz, and José Dizon formed the Kataastaasan, Kagalanggalangang Katipunan ng mga Anak ng Bayan (KKK). Signing their oaths in blood, they committed to armed independence from Spain.",
-    "verified": false
+    "verified": false,
+    "difficulty": 1
   },
   {
     "id": "ch3-02",
@@ -335,7 +360,8 @@
     "year": 1894,
     "displayDate": "March 1894",
     "explanation": "Joining the Katipunan in early 1894 while still in his late teens, Emilio Jacinto earned the title 'Brains of the Katipunan.' He crafted the movement's moral philosophy and later edited its underground newspaper.",
-    "verified": false
+    "verified": false,
+    "difficulty": 2
   },
   {
     "id": "ch3-03",
@@ -348,7 +374,8 @@
     "year": 1895,
     "displayDate": "January 5, 1895",
     "explanation": "After Deodato Arellano and Román Basa served brief terms, Andrés Bonifacio took the Supreme Presidency in January 1895. Under his energetic leadership, Katipunan chapters expanded from a small circle to tens of thousands.",
-    "verified": false
+    "verified": false,
+    "difficulty": 3
   },
   {
     "id": "ch3-04",
@@ -361,7 +388,8 @@
     "year": 1895,
     "displayDate": "April 12, 1895",
     "explanation": "On Holy Friday, April 12, 1895, Bonifacio and eight Katipuneros inscribed 'Viva la Independencia Filipina!' inside Pamitinan Cave. Historians view this secret expedition as an early symbolic proclamation of nationhood.",
-    "verified": false
+    "verified": false,
+    "difficulty": 3
   },
   {
     "id": "ch3-05",
@@ -374,7 +402,8 @@
     "year": 1895,
     "displayDate": "December 1895",
     "explanation": "Emilio Jacinto's Kartilya ng Katipunan taught that true nobility rests on integrity, equality, and defense of the oppressed rather than race or wealth. Bonifacio himself admired Jacinto's prose and adopted it as the society's official primer.",
-    "verified": false
+    "verified": false,
+    "difficulty": 2
   },
   {
     "id": "ch3-06",
@@ -387,7 +416,8 @@
     "year": 1896,
     "displayDate": "March 1896",
     "explanation": "Bearing an earlier false dateline to conceal its Manila press, Kalayaan actually appeared around mid-March 1896 with fiery essays by Jacinto, Bonifacio, and Pío Valenzuela. Its circulation helped swell Katipunan ranks from roughly three hundred to thirty thousand.",
-    "verified": false
+    "verified": false,
+    "difficulty": 1
   },
   {
     "id": "ch3-07",
@@ -400,7 +430,8 @@
     "year": 1896,
     "displayDate": "June 21, 1896",
     "explanation": "Using Raymundo Mata as a medical cover, Dr. Pío Valenzuela conferred with José Rizal in Dapitan on June 21, 1896. Rizal cautioned that an uprising lacked sufficient arms and ships unless backed by well-supplied leaders like Antonio Luna.",
-    "verified": false
+    "verified": false,
+    "difficulty": 2
   },
   {
     "id": "ch3-08",
@@ -413,7 +444,8 @@
     "year": 1896,
     "displayDate": "August 19, 1896",
     "explanation": "Teodoro Patiño confided in his sister Honoria, who urged him to confess to Father Mariano Gil. Within hours, Spanish guards raided the Diario de Manila press room and seized lithographic stones, receipts, and membership lists.",
-    "verified": false
+    "verified": false,
+    "difficulty": 3
   },
   {
     "id": "ch3-09",
@@ -426,7 +458,8 @@
     "year": 1896,
     "displayDate": "August 23, 1896",
     "explanation": "At Pugad Lawin in the Balintawak area, tearing the cedula personal symbolized severing all obedience to Spanish rule. This defiant collective act launched the open armed phase of the Philippine Revolution.",
-    "verified": false
+    "verified": false,
+    "difficulty": 1
   },
   {
     "id": "ch3-10",
@@ -439,7 +472,8 @@
     "year": 1896,
     "displayDate": "August 30, 1896",
     "explanation": "The Battle of Pinaglabanan was the first major pitched clash of the Revolution. Although repulsed, simultaneous uprisings forced Governor-General Blanco to declare martial law across eight Luzon provinces—honored by the eight sun rays on the Philippine flag.",
-    "verified": false
+    "verified": false,
+    "difficulty": 2
   },
   {
     "id": "ch3-11",
@@ -452,7 +486,8 @@
     "year": 1896,
     "displayDate": "November 11, 1896",
     "explanation": "Fought from November 9 to 11, 1896 in Kawit and Noveleta, the twin battle repulsed Governor-General Blanco's major offensive. This triumph boosted Emilio Aguinaldo's prestige and established Cavite as the Revolution's military stronghold.",
-    "verified": false
+    "verified": false,
+    "difficulty": 3
   },
   {
     "id": "ch3-12",
@@ -465,7 +500,8 @@
     "year": 1896,
     "displayDate": "December 30, 1896",
     "explanation": "Facing the morning light while twisting mid-fall to die looking skyward, José Rizal was executed on December 30, 1896. Rather than extinguishing resistance, his martyrdom inspired thousands more Filipinos—including Paciano Rizal—to join the revolution.",
-    "verified": false
+    "verified": false,
+    "difficulty": 1
   },
   {
     "id": "ch4-01",
@@ -478,7 +514,8 @@
     "year": 1897,
     "displayDate": "March 22, 1897",
     "explanation": "The Tejeros Convention elected Emilio Aguinaldo president in absentia and Andrés Bonifacio as Director of the Interior. After Daniel Tirona challenged Bonifacio's legal credentials, Bonifacio annulled the proceedings and left the hall.",
-    "verified": false
+    "verified": false,
+    "difficulty": 1
   },
   {
     "id": "ch4-02",
@@ -491,7 +528,8 @@
     "year": 1897,
     "displayDate": "May 10, 1897",
     "explanation": "On May 10, 1897, Major Lazaro Makapagal's unit executed Andrés and Procopio Bonifacio in the mountains of Maragondon, Cavite. The tragedy consolidated leadership under Aguinaldo while leaving deep debates in Philippine historiography.",
-    "verified": false
+    "verified": false,
+    "difficulty": 2
   },
   {
     "id": "ch4-03",
@@ -504,7 +542,8 @@
     "year": 1897,
     "displayDate": "November 1, 1897",
     "explanation": "Drafted by Félix Ferrer and Isabelo Artacho, the Biak-na-Bato Constitution proclaimed the separation of the Philippines from Spain and formed a Supreme Council. Emilio Aguinaldo presided over this provisional mountain government.",
-    "verified": false
+    "verified": false,
+    "difficulty": 3
   },
   {
     "id": "ch4-04",
@@ -517,7 +556,8 @@
     "year": 1897,
     "displayDate": "December 15, 1897",
     "explanation": "Concluded between Governor-General Fernando Primo de Rivera and mediator Pedro Paterno, the pact promised eight hundred thousand pesos in installments. Mutual distrust led both sides to violate key terms within months.",
-    "verified": false
+    "verified": false,
+    "difficulty": 1
   },
   {
     "id": "ch4-05",
@@ -530,7 +570,8 @@
     "year": 1897,
     "displayDate": "December 27, 1897",
     "explanation": "Departing from Sual on December 27, 1897, Aguinaldo formed the Hong Kong Junta and safeguarded the first truce funds in foreign banks. Rather than abandoning independence, he used the money to buy modern rifles for future combat.",
-    "verified": false
+    "verified": false,
+    "difficulty": 3
   },
   {
     "id": "ch4-06",
@@ -543,7 +584,8 @@
     "year": 1898,
     "displayDate": "May 1, 1898",
     "explanation": "In a decisive morning clash off Cavite, Dewey's modern cruisers sank or disabled Admiral Patricio Montojo's entire Spanish squadron without an American combat fatality. Spain's naval collapse paved the way for Aguinaldo's return.",
-    "verified": false
+    "verified": false,
+    "difficulty": 2
   },
   {
     "id": "ch4-07",
@@ -556,7 +598,8 @@
     "year": 1898,
     "displayDate": "May 19, 1898",
     "explanation": "Returning on May 19, 1898 with newly purchased weapons, Aguinaldo reignited the revolution across Luzon. Within weeks, Filipino troops liberated surrounding provinces and encircled Spanish forces inside Intramuros.",
-    "verified": false
+    "verified": false,
+    "difficulty": 3
   },
   {
     "id": "ch4-08",
@@ -569,7 +612,8 @@
     "year": 1898,
     "displayDate": "June 12, 1898",
     "explanation": "Proclaimed on June 12, 1898 in Kawit, Cavite, the ceremony featured the Philippine flag sewn in Hong Kong by Marcela Agoncillo and Julian Felipe's stirring anthem. Neither Spain nor the United States officially recognized the declaration.",
-    "verified": false
+    "verified": false,
+    "difficulty": 1
   },
   {
     "id": "ch4-09",
@@ -582,7 +626,8 @@
     "year": 1898,
     "displayDate": "August 13, 1898",
     "explanation": "Spanish Governor-General Fermín Jáudenes arranged to surrender Manila exclusively to American troops to avoid yielding the capital to Filipino revolutionaries. Being barred from entering Intramuros deepened mistrust between Filipino and U.S. forces.",
-    "verified": false
+    "verified": false,
+    "difficulty": 3
   },
   {
     "id": "ch4-10",
@@ -595,7 +640,8 @@
     "year": 1898,
     "displayDate": "September 15, 1898",
     "explanation": "Opening at Barasoain Church under Congress President Pedro Paterno, delegates debated a constitutional charter authored chiefly by Felipe Calderón. The assembly ratified independence and laid the legal foundation for a republican state.",
-    "verified": false
+    "verified": false,
+    "difficulty": 2
   },
   {
     "id": "ch4-11",
@@ -608,7 +654,8 @@
     "year": 1898,
     "displayDate": "December 10, 1898",
     "explanation": "Signed on December 10, 1898, the Treaty of Paris ended the Spanish-American War while ignoring the functioning Filipino government in Malolos. Emissary Felipe Agoncillo protested formally in both Paris and Washington to no avail.",
-    "verified": false
+    "verified": false,
+    "difficulty": 2
   },
   {
     "id": "ch4-12",
@@ -621,7 +668,8 @@
     "year": 1899,
     "displayDate": "January 23, 1899",
     "explanation": "Proclaimed at Barasoain Church on January 23, 1899 under the Malolos Constitution, the First Philippine Republic established separation of powers and a bill of rights. Barely two weeks later, the outbreak of the Philippine-American War threatened its survival.",
-    "verified": false
+    "verified": false,
+    "difficulty": 1
   },
   {
     "id": "ch4-13",
@@ -634,7 +682,8 @@
     "year": 1899,
     "displayDate": "February 4, 1899",
     "explanation": "On the night of February 4, 1899, Private William Walter Grayson shot a Filipino patrolman along the San Juan bridge sector, triggering full-scale hostilities. Two days later, the U.S. Senate ratified the Treaty of Paris annexing the islands.",
-    "verified": false
+    "verified": false,
+    "difficulty": 2
   },
   {
     "id": "ch4-14",
@@ -647,7 +696,8 @@
     "year": 1899,
     "displayDate": "March 31, 1899",
     "explanation": "General Arthur MacArthur's division captured Malolos on March 31, 1899 as President Aguinaldo relocated the seat of government first to San Isidro and then Tarlac. Losing the capital forced the Republic to transition toward mobile warfare.",
-    "verified": false
+    "verified": false,
+    "difficulty": 3
   },
   {
     "id": "ch4-15",
@@ -660,7 +710,8 @@
     "year": 1899,
     "displayDate": "December 2, 1899",
     "explanation": "Fought in the Cordillera pass of Cervantes, Ilocos Sur on December 2, 1899, the battle cost the lives of General Gregorio del Pilar and most of his garrison after a flanking path was revealed. Their sacrifice bought President Aguinaldo critical days to evade capture.",
-    "verified": false
+    "verified": false,
+    "difficulty": 3
   },
   {
     "id": "ch4-16",
@@ -673,6 +724,7 @@
     "year": 1901,
     "displayDate": "March 23, 1901",
     "explanation": "Brigadier General Frederick Funston executed a deception operation using intercepted dispatches to capture Aguinaldo in Palanan, Isabela on March 23, 1901. Aguinaldo's subsequent oath of allegiance to the United States ended organized conventional resistance, though guerrilla leaders fought on.",
-    "verified": false
+    "verified": false,
+    "difficulty": 2
   }
 ]

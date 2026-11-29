@@ -1,6 +1,15 @@
-import type { ChapterId, HistoricalCard } from '../data/cards.schema'
+import type {
+  CardDifficulty,
+  ChapterId,
+  HistoricalCard,
+} from '../data/cards.schema'
 
-export type { CardCategory, ChapterId, HistoricalCard } from '../data/cards.schema'
+export type {
+  CardCategory,
+  CardDifficulty,
+  ChapterId,
+  HistoricalCard,
+} from '../data/cards.schema'
 
 export type EngineMode =
   | 'solo-daily'
@@ -85,6 +94,7 @@ export interface CreateGameOptions {
   mode: EngineMode
   dateKey?: string
   chapter?: ChapterId | null
+  difficultyFilter?: CardDifficulty | null
   playerName?: string
   aiSkill?: AiSkill
   players?: MultiplayerPlayerSeed[]
