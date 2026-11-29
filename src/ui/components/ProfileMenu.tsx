@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
 import { useRouter } from 'next/navigation'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
@@ -16,8 +17,16 @@ import {
 import { CHAPTERS, type ChapterId } from '../../data/cards.schema'
 import { useAuthStore } from '../../state/authStore'
 import { useLeaderboardStore } from '../../state/leaderboardStore'
-import { AuthModal } from './AuthModal'
-import { ProfileStatsModal } from './ProfileStatsModal'
+
+const AuthModal = dynamic(
+  () => import('./AuthModal').then((mod) => mod.AuthModal),
+  { ssr: false }
+)
+
+const ProfileStatsModal = dynamic(
+  () => import('./ProfileStatsModal').then((mod) => mod.ProfileStatsModal),
+  { ssr: false }
+)
 
 interface ProfileMenuProps {
   onSelectChapter?: (chapter: ChapterId) => void

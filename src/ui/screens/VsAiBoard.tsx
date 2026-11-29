@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useEffect, useState } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import {
   DndContext,
@@ -50,12 +51,21 @@ import {
 } from '../components/dndTimelineHelpers'
 import { EraRuler } from '../components/EraRuler'
 import { Hand } from '../components/Hand'
-import { HowToPlayModal } from '../components/HowToPlayModal'
-import { LeaderboardModal } from '../components/LeaderboardModal'
 import { Modal } from '../components/Modal'
 import { ProfileMenu } from '../components/ProfileMenu'
 import { InspectedCardBanner } from '../components/RevealPanel'
 import { Timeline } from '../components/Timeline'
+
+const HowToPlayModal = dynamic(
+  () => import('../components/HowToPlayModal').then((mod) => mod.HowToPlayModal),
+  { ssr: false }
+)
+
+const LeaderboardModal = dynamic(
+  () =>
+    import('../components/LeaderboardModal').then((mod) => mod.LeaderboardModal),
+  { ssr: false }
+)
 
 const SKILL_OPTIONS: Array<{ value: AiSkill; label: string; tag: string }> = [
   { value: 'easy', label: 'Easy', tag: 'Katipunero Bot' },
@@ -235,7 +245,7 @@ export const VsAiBoard: React.FC = () => {
                   >
                     <Link
                       href="/"
-                      className="min-h-[38px] inline-flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)]"
+                      className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)]"
                     >
                       <Calendar
                         className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]"
@@ -243,7 +253,7 @@ export const VsAiBoard: React.FC = () => {
                       />
                       <span>Daily / Chapters</span>
                     </Link>
-                    <span className="min-h-[38px] inline-flex items-center gap-1.5 rounded-full bg-[var(--sq-ink-primary)] px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-bg-canvas)] shadow-xs">
+                    <span className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full bg-[var(--sq-ink-primary)] px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-bg-canvas)] shadow-xs">
                       <Swords
                         className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]"
                         aria-hidden="true"
@@ -252,7 +262,7 @@ export const VsAiBoard: React.FC = () => {
                     </span>
                     <Link
                       href="/multiplayer"
-                      className="min-h-[38px] inline-flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)]"
+                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)]"
                     >
                       <Users
                         className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]"
@@ -345,7 +355,7 @@ export const VsAiBoard: React.FC = () => {
                         key={opt.value}
                         type="button"
                         onClick={() => setAiSkill(opt.value)}
-                        className={`min-h-[38px] cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
+                        className={`min-h-[44px] cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
                           active
                             ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)]'
                             : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
@@ -370,7 +380,7 @@ export const VsAiBoard: React.FC = () => {
                         type="button"
                         onClick={() => setChapterFilter(ch.chapter as ChapterId)}
                         title={`Chapter ${ch.chapter}: ${ch.title} (${ch.eraSpan})`}
-                        className={`min-h-[38px] cursor-pointer rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-semibold transition-colors ${
+                        className={`min-h-[44px] cursor-pointer rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-semibold transition-colors ${
                           active
                             ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
                             : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
@@ -384,7 +394,7 @@ export const VsAiBoard: React.FC = () => {
                     type="button"
                     onClick={() => setChapterFilter(null)}
                     title="Quick Blitz: 12 curated cards across all 4 chapters"
-                    className={`min-h-[38px] cursor-pointer rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-semibold transition-colors ${
+                    className={`min-h-[44px] cursor-pointer rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-semibold transition-colors ${
                       chapterFilter === null
                         ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
                         : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'

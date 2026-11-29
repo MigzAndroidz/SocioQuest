@@ -5,6 +5,17 @@
   color: var(--sq-ink-primary);
 }
 
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[role='button']:focus-visible,
+[role='option']:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--sq-accent-gold);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sq-motion-safe {
     animation-duration: 0.01ms !important;

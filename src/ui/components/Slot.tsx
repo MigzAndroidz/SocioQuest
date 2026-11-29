@@ -48,16 +48,14 @@ export const Slot: React.FC<SlotProps> = ({
         onClick={() => onSelect(slotIndex)}
         aria-label={label}
         title={label}
-        className={`relative z-10 inline-flex shrink-0 items-center justify-center rounded-full border transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
-          isCompacted
-            ? 'min-h-[36px] min-w-[36px] w-9 h-9'
-            : 'min-h-[44px] min-w-[44px]'
+        className={`relative z-10 inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
+          isCompacted ? 'h-11 w-11' : ''
         } ${
           disabled
             ? 'cursor-default border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)] text-[var(--sq-ink-muted)] opacity-55'
             : activeHighlight
               ? 'w-12 sm:w-14 scale-110 cursor-pointer border-[var(--sq-accent-gold)] bg-[var(--sq-accent-gold)] text-[var(--sq-accent-gold-ink)] shadow-[0_0_20px_var(--sq-track-glow)]'
-              : 'cursor-pointer border-[var(--sq-border-strong)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)] shadow-xs hover:w-11 hover:scale-105 hover:border-[var(--sq-accent-gold)] hover:bg-[var(--sq-accent-gold)] hover:text-[var(--sq-accent-gold-ink)]'
+              : 'cursor-pointer border-[var(--sq-border-strong)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)] shadow-xs hover:w-12 hover:scale-105 hover:border-[var(--sq-accent-gold)] hover:bg-[var(--sq-accent-gold)] hover:text-[var(--sq-accent-gold-ink)]'
         }`}
       >
         <Plus className={isCompacted ? 'h-3.5 w-3.5' : 'h-4 w-4'} aria-hidden="true" />
@@ -73,10 +71,10 @@ export const Slot: React.FC<SlotProps> = ({
       disabled={disabled}
       onClick={() => onSelect(slotIndex)}
       aria-label={label}
-      className={`relative z-10 inline-flex shrink-0 items-center gap-1 rounded-full border font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
+      className={`relative z-10 inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-1 rounded-full border font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
         isCompacted
-          ? 'min-h-[38px] px-2.5 py-1 text-[11px]'
-          : 'min-h-[44px] min-w-[44px] px-3.5 py-2 text-xs'
+          ? 'px-2.5 py-1.5 text-[11px]'
+          : 'px-3.5 py-2 text-xs'
       } ${
         disabled
           ? 'cursor-default border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)] text-[var(--sq-ink-muted)] opacity-55'

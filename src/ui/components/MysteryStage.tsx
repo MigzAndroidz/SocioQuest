@@ -85,7 +85,7 @@ export const MysteryStage: React.FC<MysteryStageProps> = ({
                   className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]"
                   aria-hidden="true"
                 />
-                <span>Summary &amp; Research Code</span>
+                <span>Match Summary</span>
               </button>
               {uiMode === 'chapter' && (
                 <button

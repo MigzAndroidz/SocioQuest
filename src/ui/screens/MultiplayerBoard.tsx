@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useEffect, useState } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import {
   DndContext,
@@ -53,13 +54,22 @@ import {
 } from '../components/dndTimelineHelpers'
 import { EraRuler } from '../components/EraRuler'
 import { Hand } from '../components/Hand'
-import { HowToPlayModal } from '../components/HowToPlayModal'
-import { LeaderboardModal } from '../components/LeaderboardModal'
 import { Modal } from '../components/Modal'
 import { ProfileMenu } from '../components/ProfileMenu'
 import { InspectedCardBanner } from '../components/RevealPanel'
 import { describeSlotPosition } from '../../state/soloPersistence'
 import { Timeline } from '../components/Timeline'
+
+const HowToPlayModal = dynamic(
+  () => import('../components/HowToPlayModal').then((mod) => mod.HowToPlayModal),
+  { ssr: false }
+)
+
+const LeaderboardModal = dynamic(
+  () =>
+    import('../components/LeaderboardModal').then((mod) => mod.LeaderboardModal),
+  { ssr: false }
+)
 
 function formatMs(ms: number): string {
   return `${(ms / 1000).toFixed(1)}s`
@@ -259,7 +269,7 @@ export const MultiplayerBoard: React.FC = () => {
               >
                 <Link
                   href="/"
-                  className="min-h-[38px] inline-flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]"
+                  className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]"
                 >
                   <Calendar
                     className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]"
@@ -269,7 +279,7 @@ export const MultiplayerBoard: React.FC = () => {
                 </Link>
                 <Link
                   href="/vs-ai"
-                  className="min-h-[38px] inline-flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]"
+                  className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]"
                 >
                   <Swords
                     className="h-3.5 w-3.5 text-[var(--sq-accent-crimson)]"
@@ -277,7 +287,7 @@ export const MultiplayerBoard: React.FC = () => {
                   />
                   <span>Vs AI</span>
                 </Link>
-                <span className="min-h-[38px] inline-flex items-center gap-1 rounded-full bg-[var(--sq-ink-primary)] px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-bg-canvas)] shadow-xs">
+                <span className="min-h-[44px] inline-flex items-center gap-1 rounded-full bg-[var(--sq-ink-primary)] px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-bg-canvas)] shadow-xs">
                   <Users
                     className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]"
                     aria-hidden="true"

@@ -47,7 +47,7 @@ export const CorrectFeedbackToast: React.FC<CorrectToastProps> = ({
               type="button"
               onClick={onDismiss}
               aria-label="Dismiss feedback"
-              className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center cursor-pointer rounded-full text-[var(--sq-ink-muted)] hover:bg-[var(--sq-bg-elevated)] hover:text-[var(--sq-ink-primary)]"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center cursor-pointer rounded-full text-[var(--sq-ink-muted)] hover:bg-[var(--sq-bg-elevated)] hover:text-[var(--sq-ink-primary)]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -147,7 +147,7 @@ export const InspectedCardBanner: React.FC<InspectedCardBannerProps> = ({
               type="button"
               onClick={onClose}
               aria-label="Close historical explanation"
-              className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center cursor-pointer rounded-full text-[var(--sq-ink-muted)] hover:bg-[var(--sq-bg-elevated)] hover:text-[var(--sq-ink-primary)]"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center cursor-pointer rounded-full text-[var(--sq-ink-muted)] hover:bg-[var(--sq-bg-elevated)] hover:text-[var(--sq-ink-primary)]"
             >
               <X className="h-3.5 w-3.5" />
             </button>

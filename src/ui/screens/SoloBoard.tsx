@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import {
   closestCenter,
@@ -41,14 +42,27 @@ import { ArchivalBackdrop } from '../components/ArchivalBackdrop'
 import { BrandLogo } from '../components/BrandLogo'
 import { EraRuler } from '../components/EraRuler'
 import { Hearts } from '../components/Hearts'
-import { HowToPlayModal } from '../components/HowToPlayModal'
-import { LeaderboardModal } from '../components/LeaderboardModal'
 import { MysteryStage } from '../components/MysteryStage'
 import { ProfileMenu } from '../components/ProfileMenu'
 import { InspectedCardBanner } from '../components/RevealPanel'
-import { Result } from '../components/Result'
 import { ScoreBar } from '../components/ScoreBar'
 import { Timeline } from '../components/Timeline'
+
+const HowToPlayModal = dynamic(
+  () => import('../components/HowToPlayModal').then((mod) => mod.HowToPlayModal),
+  { ssr: false }
+)
+
+const LeaderboardModal = dynamic(
+  () =>
+    import('../components/LeaderboardModal').then((mod) => mod.LeaderboardModal),
+  { ssr: false }
+)
+
+const Result = dynamic(
+  () => import('../components/Result').then((mod) => mod.Result),
+  { ssr: false }
+)
 
 const timelineCollisionDetection: CollisionDetection = (args) => {
   const pointerCollisions = pointerWithin(args)
@@ -350,7 +364,7 @@ export const SoloBoard: React.FC = () => {
                         setKeyboardSlotIndex(null)
                         selectDailyMode()
                       }}
-                      className={`min-h-[38px] inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
+                      className={`min-h-[44px] inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
                         uiMode === 'daily'
                           ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)] shadow-xs'
                           : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
@@ -369,7 +383,7 @@ export const SoloBoard: React.FC = () => {
                         onClick={() => setChapterMenuOpen((prev) => !prev)}
                         aria-expanded={chapterMenuOpen}
                         aria-haspopup="menu"
-                        className={`min-h-[38px] inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
+                        className={`min-h-[44px] inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
                           uiMode === 'chapter'
                             ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
                             : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
@@ -459,7 +473,7 @@ export const SoloBoard: React.FC = () => {
 
                     <Link
                       href="/vs-ai"
-                      className="min-h-[38px] inline-flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
                     >
                       <Swords
                         className="h-3.5 w-3.5 text-[var(--sq-accent-crimson)]"
@@ -470,7 +484,7 @@ export const SoloBoard: React.FC = () => {
 
                     <Link
                       href="/multiplayer"
-                      className="min-h-[38px] inline-flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
                     >
                       <Users
                         className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]"
@@ -617,7 +631,7 @@ export const SoloBoard: React.FC = () => {
                               setKeyboardSlotIndex(null)
                               setDifficultyFilter(opt.value)
                             }}
-                            className={`min-h-[40px] cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                            className={`min-h-[44px] cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
                               active
                                 ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)]'
                                 : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
