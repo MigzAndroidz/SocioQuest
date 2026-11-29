@@ -20,6 +20,7 @@ import {
   saveDailySnapshot,
   type DailyStats,
 } from './soloPersistence'
+import { useLeaderboardStore } from './leaderboardStore'
 
 const CARD_BY_ID = new Map<string, HistoricalCard>(
   NATIVE_CARDS.map((card) => [card.id, card])
@@ -326,6 +327,27 @@ export const useGameStore = create<SoloGameStore>((set, get) => ({
           dailyStats: recordDailyOutcome(prev.dailyStats, state.dateKey, won),
         }))
       }
+    }
+
+    if (isEnding) {
+      const score = nextGame.guessHistory.filter(Boolean).length
+      const maxScore = nextGame.totalMysteryCards
+      const accuracyPct =
+        maxScore > 0 ? Math.round((score / maxScore) * 100) : 0
+      void useLeaderboardStore.getState().recordEntry({
+        id:
+          state.uiMode === 'daily'
+            ? `daily-${state.dateKey}`
+            : `ch-${state.chapter}-${nextGame.id}`,
+        nickname: nextGame.players[0]?.name || 'Student',
+        mode: state.uiMode === 'daily' ? 'daily' : 'chapter',
+        chapter: state.uiMode === 'chapter' ? state.chapter : null,
+        score,
+        maxScore,
+        accuracyPct,
+        totalTimeMs: state.elapsedSeconds * 1000,
+        dateKey: state.uiMode === 'daily' ? state.dateKey : undefined,
+      })
     }
 
     if (isCorrect) {

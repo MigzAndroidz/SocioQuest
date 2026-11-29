@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import {
   Anchor,
+  Award,
   Check,
   ClipboardCheck,
   Copy,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react'
 import { CHAPTERS } from '../../data/cards.schema'
 import { buildEmojiGrid, SOLO_MAX_LIVES, type ChapterId, type TimelineEntry } from '../../engine'
+import { useLeaderboardStore } from '../../state/leaderboardStore'
 import {
   buildResearchCode,
   buildShareText,
@@ -56,6 +58,7 @@ export const Result: React.FC<ResultModalProps> = ({
   const [copiedShare, setCopiedShare] = useState(false)
   const [copiedCode, setCopiedCode] = useState(false)
   const [reviewTab, setReviewTab] = useState<'all' | 'missed'>('all')
+  const openLeaderboard = useLeaderboardStore((s) => s.openModal)
 
   const score = guessHistory.filter(Boolean).length
   const totalAttempted = guessHistory.length
@@ -403,14 +406,30 @@ export const Result: React.FC<ResultModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between gap-2 border-t border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-5 py-3 sm:px-6">
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-h-[44px] cursor-pointer rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold text-[var(--sq-ink-secondary)] transition-colors hover:bg-[var(--sq-bg-elevated)] hover:text-[var(--sq-ink-primary)]"
-          >
-            Inspect Timeline
-          </button>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-5 py-3 sm:px-6">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-[44px] cursor-pointer rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold text-[var(--sq-ink-secondary)] transition-colors hover:bg-[var(--sq-bg-elevated)] hover:text-[var(--sq-ink-primary)]"
+            >
+              Inspect Timeline
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                onClose()
+                openLeaderboard({
+                  mode: uiMode === 'daily' ? 'daily' : 'chapter',
+                  chapter: uiMode === 'chapter' ? chapter : 'all',
+                })
+              }}
+              className="min-h-[44px] inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-canvas)] px-3 py-2 text-xs font-semibold text-[var(--sq-ink-primary)] hover:border-[var(--sq-accent-gold)]"
+            >
+              <Award className="h-4 w-4 text-[var(--sq-accent-gold)]" aria-hidden="true" />
+              <span>Leaderboard</span>
+            </button>
+          </div>
 
           {uiMode === 'chapter' && (
             <button

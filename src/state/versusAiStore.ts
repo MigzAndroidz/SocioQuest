@@ -4,6 +4,7 @@ import { create } from 'zustand'
 import {
   applyMove,
   chooseAiMove,
+  computePlayerAccuracy,
   createGame,
   createRng,
   type AiSkill,
@@ -11,6 +12,7 @@ import {
   type GameState,
   type HistoricalCard,
 } from '../engine'
+import { useLeaderboardStore } from './leaderboardStore'
 
 export interface RaceMoveFeedback {
   moveNumber: number
@@ -184,6 +186,20 @@ export const useVersusAiStore = create<VersusAiStore>((set, get) => ({
         : `Wrong placement! ${activeCard.title} moved to ${activeCard.displayDate} and you drew 1 penalty card (${nextHumanHand.length} left).`,
     })
 
+    if (isFinished) {
+      const humanAfter = nextGame.players[0]
+      void useLeaderboardStore.getState().recordEntry({
+        id: `vsai-${nextGame.id}`,
+        nickname: humanAfter.name,
+        mode: 'versus-ai',
+        chapter: nextGame.chapter,
+        score: humanAfter.score,
+        maxScore: Math.max(1, humanAfter.score + humanAfter.mistakes),
+        accuracyPct: computePlayerAccuracy(humanAfter),
+        totalTimeMs: humanAfter.totalTimeMs,
+      })
+    }
+
     if (!isFinished && nextGame.currentTurnIndex === 1 && typeof window !== 'undefined') {
       clearAiTimer()
       const reduced =
@@ -242,6 +258,20 @@ export const useVersusAiStore = create<VersusAiStore>((set, get) => ({
         ? `${aiPlayer.name} placed ${outcome.card.title} correctly (${nextAiHand.length} cards left). Your turn!`
         : `${aiPlayer.name} missed ${outcome.card.title} and drew a penalty card (${nextAiHand.length} cards left). Your turn!`,
     })
+
+    if (isFinished) {
+      const humanAfter = nextGame.players[0]
+      void useLeaderboardStore.getState().recordEntry({
+        id: `vsai-${nextGame.id}`,
+        nickname: humanAfter.name,
+        mode: 'versus-ai',
+        chapter: nextGame.chapter,
+        score: humanAfter.score,
+        maxScore: Math.max(1, humanAfter.score + humanAfter.mistakes),
+        accuracyPct: computePlayerAccuracy(humanAfter),
+        totalTimeMs: humanAfter.totalTimeMs,
+      })
+    }
   },
 
   inspectCard: (card) =>

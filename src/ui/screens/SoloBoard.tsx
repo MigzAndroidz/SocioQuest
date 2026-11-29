@@ -17,6 +17,7 @@ import {
 } from '@dnd-kit/core'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
+  Award,
   BookOpen,
   Calendar,
   ChevronDown,
@@ -28,10 +29,12 @@ import {
   Sun,
   Swords,
   Trophy,
+  Users,
 } from 'lucide-react'
 import { CHAPTERS, type CardDifficulty } from '../../data/cards.schema'
 import { SOLO_MAX_LIVES } from '../../engine'
 import { useGameStore } from '../../state/gameStore'
+import { useLeaderboardStore } from '../../state/leaderboardStore'
 import { describeSlotPosition } from '../../state/soloPersistence'
 import { useThemeStore } from '../../state/themeStore'
 import { ArchivalBackdrop } from '../components/ArchivalBackdrop'
@@ -39,6 +42,7 @@ import { BrandLogo } from '../components/BrandLogo'
 import { EraRuler } from '../components/EraRuler'
 import { Hearts } from '../components/Hearts'
 import { HowToPlayModal } from '../components/HowToPlayModal'
+import { LeaderboardModal } from '../components/LeaderboardModal'
 import { MysteryStage } from '../components/MysteryStage'
 import { InspectedCardBanner } from '../components/RevealPanel'
 import { Result } from '../components/Result'
@@ -173,6 +177,8 @@ export const SoloBoard: React.FC = () => {
   } = useGameStore()
 
   const { theme, hydrateTheme, toggleTheme } = useThemeStore()
+  const openLeaderboard = useLeaderboardStore((s) => s.openModal)
+  const hydrateLeaderboard = useLeaderboardStore((s) => s.hydrateLocal)
 
   const [chapterMenuOpen, setChapterMenuOpen] = useState(false)
   const [keyboardSlotIndex, setKeyboardSlotIndex] = useState<number | null>(null)
@@ -186,8 +192,9 @@ export const SoloBoard: React.FC = () => {
 
   useEffect(() => {
     hydrateTheme()
+    hydrateLeaderboard()
     initClient()
-  }, [hydrateTheme, initClient])
+  }, [hydrateLeaderboard, hydrateTheme, initClient])
 
   useEffect(() => {
     if (!initialized) return
@@ -453,6 +460,17 @@ export const SoloBoard: React.FC = () => {
                       />
                       <span>Vs AI</span>
                     </Link>
+
+                    <Link
+                      href="/multiplayer"
+                      className="min-h-[38px] inline-flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+                    >
+                      <Users
+                        className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]"
+                        aria-hidden="true"
+                      />
+                      <span>Race</span>
+                    </Link>
                   </div>
                 </div>
 
@@ -481,6 +499,21 @@ export const SoloBoard: React.FC = () => {
                       <span className="hidden sm:inline">Results</span>
                     </button>
                   )}
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openLeaderboard({
+                        mode: uiMode === 'daily' ? 'daily' : 'chapter',
+                        chapter: uiMode === 'chapter' ? chapter : 'all',
+                      })
+                    }
+                    aria-label="Open Leaderboard"
+                    title="Leaderboard"
+                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-accent-gold)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+                  >
+                    <Award className="h-4 w-4" />
+                  </button>
 
                   <button
                     type="button"
@@ -651,6 +684,8 @@ export const SoloBoard: React.FC = () => {
         open={showHowToPlay}
         onClose={() => setShowHowToPlay(false)}
       />
+
+      <LeaderboardModal />
 
       <Result
         open={showResults}
