@@ -15,6 +15,12 @@ import {
 import { useAuthStore } from './authStore'
 import { useLeaderboardStore } from './leaderboardStore'
 import { recordRoundProgress } from './soloPersistence'
+import {
+  playPaperSlide,
+  playSuccessChime,
+  playWoodTap,
+  playWrongThud,
+} from '../utils/soundEffects'
 
 function recordVersusAiFinish(nextGame: GameState): void {
   const humanAfter = nextGame.players[0]
@@ -164,7 +170,10 @@ export const useVersusAiStore = create<VersusAiStore>((set, get) => ({
     get().initMatch({ chapterFilter })
   },
 
-  selectCard: (cardId) => set({ selectedCardId: cardId }),
+  selectCard: (cardId) => {
+    playPaperSlide()
+    set({ selectedCardId: cardId })
+  },
 
   placeSelectedCardAtSlot: (slotIndex) => {
     const state = get()
@@ -199,6 +208,13 @@ export const useVersusAiStore = create<VersusAiStore>((set, get) => ({
     const outcome = nextGame.lastOutcome!
     const nextHumanHand = nextGame.players[0].hand
     const isFinished = nextGame.status === 'finished'
+
+    playWoodTap()
+    if (outcome.isCorrect) {
+      playSuccessChime(nextGame.players[0]?.streak ?? 1)
+    } else {
+      playWrongThud()
+    }
 
     const feedback: RaceMoveFeedback = {
       moveNumber: outcome.moveNumber,

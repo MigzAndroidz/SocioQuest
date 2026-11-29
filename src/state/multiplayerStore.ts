@@ -26,6 +26,12 @@ import {
 import { useAuthStore } from './authStore'
 import { useLeaderboardStore } from './leaderboardStore'
 import { recordRoundProgress } from './soloPersistence'
+import {
+  playPaperSlide,
+  playSuccessChime,
+  playWoodTap,
+  playWrongThud,
+} from '../utils/soundEffects'
 
 interface MultiplayerStore {
   phase: 'lobby' | 'playing' | 'finished'
@@ -369,7 +375,10 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
     await activeTransport.broadcastState(fresh)
   },
 
-  selectCard: (cardId) => set({ selectedCardId: cardId }),
+  selectCard: (cardId) => {
+    playPaperSlide()
+    set({ selectedCardId: cardId })
+  },
 
   placeCardAtSlot: async (slotIndex) => {
     const state = get()
@@ -387,6 +396,8 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
     const card =
       me.hand.find((c) => c.id === state.selectedCardId) ?? me.hand[0]
     if (!card) return
+
+    playWoodTap()
 
     const intent: MoveIntent = {
       playerId: me.id,
@@ -423,6 +434,17 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
     const nextGame = adjudication.state
     const me = nextGame.players.find((p) => p.id === state.localPlayerId)
     const finished = nextGame.status === 'finished'
+
+    if (nextGame.lastOutcome) {
+      if (nextGame.lastOutcome.isCorrect) {
+        const mover = nextGame.players.find(
+          (p) => p.id === nextGame.lastOutcome?.playerId
+        )
+        playSuccessChime(mover?.streak ?? 1)
+      } else {
+        playWrongThud()
+      }
+    }
 
     set({
       game: nextGame,
@@ -462,6 +484,20 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
 
     const finished = nextState.status === 'finished'
     const now = Date.now()
+
+    if (
+      nextState.lastOutcome &&
+      nextState.lastOutcome.moveNumber !== state.game?.lastOutcome?.moveNumber
+    ) {
+      if (nextState.lastOutcome.isCorrect) {
+        const mover = nextState.players.find(
+          (p) => p.id === nextState.lastOutcome?.playerId
+        )
+        playSuccessChime(mover?.streak ?? 1)
+      } else {
+        playWrongThud()
+      }
+    }
 
     set({
       game: nextState,

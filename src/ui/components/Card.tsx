@@ -4,15 +4,9 @@ import React from 'react'
 import { useDraggable } from '@dnd-kit/core'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Anchor, Check, GripHorizontal, HelpCircle, X } from 'lucide-react'
-import type { CardCategory, HistoricalCard, TimelineEntry } from '../../engine'
+import type { HistoricalCard, TimelineEntry } from '../../engine'
 import { formatShortDate } from '../../state/soloPersistence'
-
-const CATEGORY_DOT_CLASS: Record<CardCategory, string> = {
-  'Colonial Policy': 'bg-[var(--sq-ink-primary)]',
-  'Uprising & Conflict': 'bg-[var(--sq-accent-crimson)]',
-  'Propaganda & Literature': 'bg-[var(--sq-accent-gold)]',
-  'Katipunan & Republic': 'bg-[var(--sq-accent-emerald)]',
-}
+import { CategoryIcon } from './CategoryIcon'
 
 interface PlacedTimelineCardProps {
   entry: TimelineEntry
@@ -74,15 +68,18 @@ export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
                 opacity: 1,
                 y: 0,
                 scale: 1,
-                x: [0, -8, 8, -5, 5, -2, 0],
+                x: [0, -10, 10, -7, 7, -3, 0],
               }
             : { opacity: 1, y: 0, scale: 1, x: 0 }
       }
       transition={{
-        layout: { type: 'spring', stiffness: 360, damping: 30 },
+        layout:
+          isNewlyPlaced && !wasCorrect
+            ? { delay: 0.14, type: 'spring', stiffness: 320, damping: 28 }
+            : { type: 'spring', stiffness: 360, damping: 30 },
         opacity: { duration: reducedMotion ? 0 : 0.2 },
         scale: { type: 'spring', stiffness: 380, damping: 26 },
-        x: { duration: reducedMotion ? 0 : 0.42, ease: 'easeInOut' },
+        x: { duration: reducedMotion ? 0 : 0.45, ease: 'easeInOut' },
       }}
       className="relative shrink-0 pt-3.5"
     >
@@ -101,17 +98,22 @@ export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
         </motion.span>
       )}
 
-      {/* Top-center Date Pill Badge (icon + date + accessible state) */}
+      {/* Top-center Date Pill Badge with crisp 3D flip reveal */}
       <motion.div
+        style={{ transformPerspective: 600, transformStyle: 'preserve-3d' }}
         initial={
           reducedMotion
             ? false
             : isNewlyPlaced
-              ? { rotateX: 85, opacity: 0 }
+              ? { rotateX: -95, opacity: 0, scale: 0.9 }
               : false
         }
-        animate={{ rotateX: 0, opacity: 1 }}
-        transition={{ duration: reducedMotion ? 0 : 0.28, ease: 'easeOut' }}
+        animate={{ rotateX: 0, opacity: 1, scale: 1 }}
+        transition={
+          reducedMotion
+            ? { duration: 0 }
+            : { type: 'spring', stiffness: 420, damping: 24 }
+        }
         className={`absolute left-1/2 top-0.5 z-20 -translate-x-1/2 inline-flex items-center gap-1 whitespace-nowrap rounded-full border tracking-tight shadow-sm ${pillClasses} ${
           isCompacted ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[11px] font-bold'
         }`}
@@ -133,8 +135,8 @@ export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
         aria-label={`${card.title}, ${card.displayDate}, ${statusText}. Click to inspect explanation.`}
         className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border text-left transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${cardSurfaceClasses} ${
           isCompacted
-            ? 'h-[114px] sm:h-[120px] w-[136px] sm:w-[154px] p-2.5 pt-3'
-            : 'h-[126px] w-[166px] sm:w-[190px] p-3 pt-3.5'
+            ? 'h-[114px] sm:h-[120px] w-[132px] sm:w-[154px] p-2.5 pt-3'
+            : 'h-[124px] w-[156px] sm:w-[190px] p-3 pt-3.5'
         } ${
           isSelected
             ? 'ring-2 ring-[var(--sq-accent-gold)] border-[var(--sq-accent-gold)]'
@@ -155,9 +157,7 @@ export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
           }`}
         >
           <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[var(--sq-ink-muted)] truncate">
-            <span
-              className={`h-1.5 w-1.5 shrink-0 rounded-full ${CATEGORY_DOT_CLASS[card.category]}`}
-            />
+            <CategoryIcon category={card.category} className="h-3 w-3 shrink-0" />
             <span className="truncate">{card.category}</span>
           </span>
           <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider text-[var(--sq-ink-muted)]">
@@ -240,9 +240,7 @@ export const DraggableMysteryCard: React.FC<DraggableMysteryCardProps> = ({
       >
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--sq-ink-muted)]">
-            <span
-              className={`h-2 w-2 rounded-full ${CATEGORY_DOT_CLASS[card.category]}`}
-            />
+            <CategoryIcon category={card.category} className="h-3.5 w-3.5 shrink-0" />
             {card.category}
           </span>
           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--sq-ink-muted)]">

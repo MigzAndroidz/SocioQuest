@@ -21,6 +21,7 @@ import {
   Clock,
   Copy,
   Crown,
+  Flame,
   HelpCircle,
   LogOut,
   Moon,
@@ -58,6 +59,7 @@ import { Modal } from '../components/Modal'
 import { ProfileMenu } from '../components/ProfileMenu'
 import { InspectedCardBanner } from '../components/RevealPanel'
 import { describeSlotPosition } from '../../state/soloPersistence'
+import { SoundToggleButton } from '../components/SoundToggleButton'
 import { Timeline } from '../components/Timeline'
 
 const HowToPlayModal = dynamic(
@@ -265,7 +267,7 @@ export const MultiplayerBoard: React.FC = () => {
 
               <nav
                 aria-label="Play Modes"
-                className="inline-flex flex-wrap items-center rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
+                className="inline-flex max-w-full flex-wrap items-center rounded-2xl sm:rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
               >
                 <Link
                   href="/"
@@ -322,6 +324,8 @@ export const MultiplayerBoard: React.FC = () => {
                 />
                 <span className="hidden sm:inline">Leaderboard</span>
               </button>
+
+              <SoundToggleButton />
 
               <button
                 type="button"
@@ -742,10 +746,12 @@ export const MultiplayerBoard: React.FC = () => {
                   return (
                     <div
                       key={p.id}
-                      className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs ${
-                        isTurn
-                          ? 'border-[var(--sq-accent-gold)] bg-[var(--sq-bg-surface)] ring-2 ring-[var(--sq-accent-gold)]/25'
-                          : 'border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)]/80'
+                      className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs transition-all ${
+                        p.streak >= 2
+                          ? 'border-[var(--sq-accent-emerald)]/70 bg-[var(--sq-bg-surface)] ring-2 ring-[var(--sq-accent-emerald)]/30 shadow-[0_0_16px_rgba(22,163,74,0.24)]'
+                          : isTurn
+                            ? 'border-[var(--sq-accent-gold)] bg-[var(--sq-bg-surface)] ring-2 ring-[var(--sq-accent-gold)]/25'
+                            : 'border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)]/80'
                       } ${p.forfeited ? 'opacity-50' : ''}`}
                     >
                       <div className="min-w-0">
@@ -754,6 +760,12 @@ export const MultiplayerBoard: React.FC = () => {
                             {p.name}
                             {p.id === me?.id ? ' (You)' : ''}
                           </span>
+                          {p.streak >= 2 && (
+                            <span className="inline-flex items-center gap-0.5 rounded-full bg-[var(--sq-accent-emerald)]/15 px-1.5 py-0.5 text-[10px] font-bold text-[var(--sq-accent-emerald)]">
+                              <Flame className="h-3 w-3" aria-hidden="true" />
+                              {p.streak}x
+                            </span>
+                          )}
                           {!p.connected && !p.forfeited && (
                             <WifiOff
                               className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-crimson)]"

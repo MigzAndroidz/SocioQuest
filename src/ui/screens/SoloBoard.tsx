@@ -46,6 +46,7 @@ import { MysteryStage } from '../components/MysteryStage'
 import { ProfileMenu } from '../components/ProfileMenu'
 import { InspectedCardBanner } from '../components/RevealPanel'
 import { ScoreBar } from '../components/ScoreBar'
+import { SoundToggleButton } from '../components/SoundToggleButton'
 import { Timeline } from '../components/Timeline'
 
 const HowToPlayModal = dynamic(
@@ -353,7 +354,7 @@ export const SoloBoard: React.FC = () => {
                   <BrandLogo onClick={() => selectDailyMode()} />
 
                   <div
-                    className="inline-flex items-center rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
+                    className="inline-flex max-w-full flex-wrap items-center rounded-2xl sm:rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
                     role="group"
                     aria-label="Game Mode Selector"
                   >
@@ -507,6 +508,7 @@ export const SoloBoard: React.FC = () => {
                     totalCount={game.totalMysteryCards}
                     correctCount={correctCount}
                     elapsedSeconds={elapsedSeconds}
+                    streak={game.players[0]?.streak ?? 0}
                   />
 
                   {roundFinished && (
@@ -535,6 +537,8 @@ export const SoloBoard: React.FC = () => {
                   >
                     <Award className="h-4 w-4" />
                   </button>
+
+                  <SoundToggleButton />
 
                   <button
                     type="button"
@@ -617,7 +621,7 @@ export const SoloBoard: React.FC = () => {
                 {uiMode === 'chapter' && (
                   <div className="flex flex-wrap items-center gap-1.5">
                     <div
-                      className="inline-flex items-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)] p-0.5"
+                      className="inline-flex max-w-full flex-wrap items-center rounded-2xl sm:rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)] p-0.5"
                       role="group"
                       aria-label="Chapter difficulty filter"
                     >

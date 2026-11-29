@@ -20,6 +20,7 @@ import {
   Bot,
   Calendar,
   CheckCircle2,
+  Flame,
   HelpCircle,
   Moon,
   RotateCcw,
@@ -54,6 +55,7 @@ import { Hand } from '../components/Hand'
 import { Modal } from '../components/Modal'
 import { ProfileMenu } from '../components/ProfileMenu'
 import { InspectedCardBanner } from '../components/RevealPanel'
+import { SoundToggleButton } from '../components/SoundToggleButton'
 import { Timeline } from '../components/Timeline'
 
 const HowToPlayModal = dynamic(
@@ -241,7 +243,7 @@ export const VsAiBoard: React.FC = () => {
 
                   <nav
                     aria-label="Play Modes"
-                    className="inline-flex items-center rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
+                    className="inline-flex max-w-full flex-wrap items-center rounded-2xl sm:rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
                   >
                     <Link
                       href="/"
@@ -305,6 +307,8 @@ export const VsAiBoard: React.FC = () => {
                   >
                     <Award className="h-4 w-4" />
                   </button>
+
+                  <SoundToggleButton />
 
                   <button
                     type="button"
@@ -434,9 +438,11 @@ export const VsAiBoard: React.FC = () => {
                 {/* Human Player Card */}
                 <div
                   className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition-all ${
-                    isHumanTurn
-                      ? 'border-[var(--sq-accent-gold)] bg-[var(--sq-bg-surface)] ring-2 ring-[var(--sq-accent-gold)]/25 shadow-xs'
-                      : 'border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)]/80'
+                    (human?.streak ?? 0) >= 2
+                      ? 'border-[var(--sq-accent-emerald)]/70 bg-[var(--sq-bg-surface)] ring-2 ring-[var(--sq-accent-emerald)]/30 shadow-[0_0_16px_rgba(22,163,74,0.24)]'
+                      : isHumanTurn
+                        ? 'border-[var(--sq-accent-gold)] bg-[var(--sq-bg-surface)] ring-2 ring-[var(--sq-accent-gold)]/25 shadow-xs'
+                        : 'border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)]/80'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -448,6 +454,12 @@ export const VsAiBoard: React.FC = () => {
                         <span className="truncate text-xs font-bold text-[var(--sq-ink-primary)]">
                           {human?.name ?? 'You'}
                         </span>
+                        {(human?.streak ?? 0) >= 2 && (
+                          <span className="inline-flex items-center gap-0.5 rounded-full bg-[var(--sq-accent-emerald)]/15 px-1.5 py-0.5 text-[10px] font-bold text-[var(--sq-accent-emerald)]">
+                            <Flame className="h-3 w-3" aria-hidden="true" />
+                            {human?.streak}x
+                          </span>
+                        )}
                         {isHumanTurn && (
                           <span className="rounded-full bg-[var(--sq-accent-gold)] px-2 py-0.5 text-[10px] font-bold text-[var(--sq-accent-gold-ink)]">
                             Your Turn

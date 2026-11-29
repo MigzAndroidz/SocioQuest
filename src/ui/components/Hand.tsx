@@ -2,14 +2,8 @@
 
 import React from 'react'
 import { Layers } from 'lucide-react'
-import type { CardCategory, HistoricalCard } from '../../engine'
-
-const CATEGORY_DOT_CLASS: Record<CardCategory, string> = {
-  'Colonial Policy': 'bg-[var(--sq-ink-primary)]',
-  'Uprising & Conflict': 'bg-[var(--sq-accent-crimson)]',
-  'Propaganda & Literature': 'bg-[var(--sq-accent-gold)]',
-  'Katipunan & Republic': 'bg-[var(--sq-accent-emerald)]',
-}
+import type { HistoricalCard } from '../../engine'
+import { CategoryIcon } from './CategoryIcon'
 
 interface HandProps {
   cards: readonly HistoricalCard[]
@@ -63,10 +57,8 @@ export const Hand: React.FC<HandProps> = ({
               }`}
             >
               <div className="flex items-center justify-between gap-1.5">
-                <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--sq-ink-muted)]">
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${CATEGORY_DOT_CLASS[card.category]}`}
-                  />
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--sq-ink-muted)]">
+                  <CategoryIcon category={card.category} className="h-3 w-3 shrink-0" />
                   Card {idx + 1}
                 </span>
                 {isSelected && (

@@ -23,6 +23,12 @@ import {
 } from './soloPersistence'
 import { useAuthStore } from './authStore'
 import { useLeaderboardStore } from './leaderboardStore'
+import {
+  playPaperSlide,
+  playSuccessChime,
+  playWoodTap,
+  playWrongThud,
+} from '../utils/soundEffects'
 
 const CARD_BY_ID = new Map<string, HistoricalCard>(
   NATIVE_CARDS.map((card) => [card.id, card])
@@ -330,6 +336,17 @@ export const useGameStore = create<SoloGameStore>((set, get) => ({
     const isCorrect = Boolean(outcome?.isCorrect)
     const isEnding = nextGame.status !== 'playing'
     const livesRemaining = nextGame.lives ?? SOLO_MAX_LIVES
+    const currentStreak = nextGame.players[0]?.streak ?? 0
+
+    playWoodTap()
+    if (isCorrect) {
+      playSuccessChime(currentStreak)
+      if (!isEnding && typeof window !== 'undefined') {
+        window.setTimeout(() => playPaperSlide(), 220)
+      }
+    } else {
+      playWrongThud()
+    }
 
     clearFeedbackTimers()
 
@@ -437,6 +454,9 @@ export const useGameStore = create<SoloGameStore>((set, get) => ({
     const state = get()
     if (!state.pendingNote) return
     const ending = state.pendingNote.isRoundEnding
+    if (!ending && state.game.activeCard) {
+      playPaperSlide()
+    }
     set({
       pendingNote: null,
       turnStartedAtMs: ending ? 0 : Date.now(),
