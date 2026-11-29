@@ -1,8 +1,10 @@
 'use client'
 
 import React, { useState } from 'react'
+import Link from 'next/link'
 import {
   Anchor,
+  ArrowRight,
   Award,
   Check,
   ClipboardCheck,
@@ -16,6 +18,7 @@ import {
 import { CHAPTERS } from '../../data/cards.schema'
 import { buildEmojiGrid, SOLO_MAX_LIVES, type ChapterId, type TimelineEntry } from '../../engine'
 import { useLeaderboardStore } from '../../state/leaderboardStore'
+import { useResearchStore } from '../../state/researchStore'
 import {
   buildResearchCode,
   buildShareText,
@@ -59,6 +62,7 @@ export const Result: React.FC<ResultModalProps> = ({
   const [copiedCode, setCopiedCode] = useState(false)
   const [reviewTab, setReviewTab] = useState<'all' | 'missed'>('all')
   const openLeaderboard = useLeaderboardStore((s) => s.openModal)
+  const sessionMode = useResearchStore((s) => s.sessionMode)
 
   const score = guessHistory.filter(Boolean).length
   const totalAttempted = guessHistory.length
@@ -429,6 +433,16 @@ export const Result: React.FC<ResultModalProps> = ({
               <Award className="h-4 w-4 text-[var(--sq-accent-gold)]" aria-hidden="true" />
               <span>Leaderboard</span>
             </button>
+            {sessionMode === 'research' && (
+              <Link
+                href="/study"
+                onClick={onClose}
+                className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[var(--sq-accent-emerald)] px-3.5 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+              >
+                <span>Continue Study (Post-Test)</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            )}
           </div>
 
           {uiMode === 'chapter' && (

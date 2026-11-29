@@ -24,6 +24,7 @@ import {
   type Unsubscribe,
 } from '../transport'
 import { useLeaderboardStore } from './leaderboardStore'
+import { useResearchStore } from './researchStore'
 
 interface MultiplayerStore {
   phase: 'lobby' | 'playing' | 'finished'
@@ -77,6 +78,8 @@ interface MultiplayerStore {
 let activeTransport: Transport<GameState> | null = null
 let unsubFns: Unsubscribe[] = []
 const recordedMatchIds = new Set<string>()
+let lastLoggedMoveKey: string | null = null
+let lastSessionGameId: string | null = null
 
 function cleanupTransportSubscriptions(): void {
   for (const unsub of unsubFns) {
@@ -85,7 +88,32 @@ function cleanupTransportSubscriptions(): void {
   unsubFns = []
 }
 
-function recordMultiplayerLeaderboard(game: GameState): void {
+function logLocalMultiplayerOutcome(
+  game: GameState,
+  localPlayerId: string | null
+): void {
+  if (!localPlayerId || !game.lastOutcome) return
+  if (game.lastOutcome.playerId !== localPlayerId) return
+
+  const moveKey = `${game.id}:${game.lastOutcome.moveNumber}`
+  if (moveKey === lastLoggedMoveKey) return
+  lastLoggedMoveKey = moveKey
+
+  useResearchStore.getState().recordMoveTelemetry({
+    mode: 'multiplayer',
+    chapter: game.chapter,
+    cardId: game.lastOutcome.card.id,
+    chosenSlot: game.lastOutcome.chosenSlotIndex,
+    trueSlot: game.lastOutcome.insertedSlotIndex,
+    isCorrect: game.lastOutcome.isCorrect,
+    responseTimeMs: game.lastOutcome.responseTimeMs,
+  })
+}
+
+function recordMultiplayerLeaderboard(
+  game: GameState,
+  localPlayerId: string | null
+): void {
   if (game.status !== 'finished' || recordedMatchIds.has(game.id)) return
   recordedMatchIds.add(game.id)
 
@@ -93,13 +121,28 @@ function recordMultiplayerLeaderboard(game: GameState): void {
   const top = ranked[0]
   if (!top) return
 
+  const research = useResearchStore.getState()
+  if (research.sessionMode === 'research') {
+    research.incrementRoundsPlayed()
+  }
+
   const leaderboard = useLeaderboardStore.getState()
   for (const player of ranked) {
     if (player.forfeited) continue
+    const isLocal = player.id === localPlayerId
+    const pCode =
+      isLocal && research.sessionMode === 'research'
+        ? (research.participantCode ?? undefined)
+        : undefined
+    const sCode =
+      isLocal && research.sessionMode === 'research'
+        ? (research.sectionCode ?? undefined)
+        : player.sectionCode
     void leaderboard.recordEntry({
       id: `mp-${game.id}-${player.id}`,
+      participantCode: pCode,
+      sectionCode: sCode,
       nickname: player.name,
-      sectionCode: player.sectionCode,
       mode: 'multiplayer',
       chapter: game.chapter,
       score: player.score,
@@ -326,6 +369,10 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
         p.name.toLowerCase() === state.localNickname.toLowerCase()
     )
 
+    lastSessionGameId = fresh.id
+    lastLoggedMoveKey = null
+    useResearchStore.getState().rotateGameSession()
+
     set({
       phase: 'playing',
       game: fresh,
@@ -396,6 +443,8 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
     const me = nextGame.players.find((p) => p.id === state.localPlayerId)
     const finished = nextGame.status === 'finished'
 
+    logLocalMultiplayerOutcome(nextGame, state.localPlayerId)
+
     set({
       game: nextGame,
       phase: finished ? 'finished' : 'playing',
@@ -414,7 +463,7 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
     })
 
     if (finished) {
-      recordMultiplayerLeaderboard(nextGame)
+      recordMultiplayerLeaderboard(nextGame, state.localPlayerId)
     }
 
     if (activeTransport) {
@@ -430,12 +479,20 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
         p.id === state.localPlayerId ||
         p.name.trim().toLowerCase() === state.localNickname.trim().toLowerCase()
     )
+    const resolvedPlayerId = me?.id ?? state.localPlayerId
+    if (nextState.id !== lastSessionGameId) {
+      lastSessionGameId = nextState.id
+      lastLoggedMoveKey = null
+      useResearchStore.getState().rotateGameSession()
+    }
+    logLocalMultiplayerOutcome(nextState, resolvedPlayerId)
+
     const finished = nextState.status === 'finished'
     const now = Date.now()
 
     set({
       game: nextState,
-      localPlayerId: me?.id ?? state.localPlayerId,
+      localPlayerId: resolvedPlayerId,
       isHost: me?.isHost ?? state.isHost,
       phase: finished ? 'finished' : 'playing',
       selectedCardId: me?.hand[0]?.id ?? null,
@@ -447,7 +504,7 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
     })
 
     if (finished) {
-      recordMultiplayerLeaderboard(nextState)
+      recordMultiplayerLeaderboard(nextState, resolvedPlayerId)
     }
   },
 
@@ -477,7 +534,7 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
           : '',
       })
       if (finished) {
-        recordMultiplayerLeaderboard(nextGame)
+        recordMultiplayerLeaderboard(nextGame, state.localPlayerId)
       }
       if (state.isHost && activeTransport) {
         await activeTransport.broadcastState(nextGame)

@@ -13,6 +13,7 @@ import {
 } from '@dnd-kit/core'
 import {
   AlertCircle,
+  ArrowRight,
   Award,
   Calendar,
   Check,
@@ -20,10 +21,12 @@ import {
   Clock,
   Copy,
   Crown,
+  FlaskConical,
   HelpCircle,
   LogOut,
   Moon,
   Play,
+  ShieldCheck,
   Sun,
   Swords,
   Timer,
@@ -41,6 +44,7 @@ import {
 } from '../../engine'
 import { useLeaderboardStore } from '../../state/leaderboardStore'
 import { useMultiplayerStore } from '../../state/multiplayerStore'
+import { useResearchStore } from '../../state/researchStore'
 import { formatShortDate } from '../../state/soloPersistence'
 import { useThemeStore } from '../../state/themeStore'
 import { ArchivalBackdrop } from '../components/ArchivalBackdrop'
@@ -55,6 +59,7 @@ import { Hand } from '../components/Hand'
 import { HowToPlayModal } from '../components/HowToPlayModal'
 import { LeaderboardModal } from '../components/LeaderboardModal'
 import { Modal } from '../components/Modal'
+import { ResearchSessionBar } from '../components/ResearchSessionBar'
 import { InspectedCardBanner } from '../components/RevealPanel'
 import { describeSlotPosition } from '../../state/soloPersistence'
 import { Timeline } from '../components/Timeline'
@@ -102,14 +107,27 @@ export const MultiplayerBoard: React.FC = () => {
   const { theme, hydrateTheme, toggleTheme } = useThemeStore()
   const openLeaderboard = useLeaderboardStore((s) => s.openModal)
   const hydrateLeaderboard = useLeaderboardStore((s) => s.hydrateLocal)
+  const sessionMode = useResearchStore((s) => s.sessionMode)
+  const researchCode = useResearchStore((s) => s.participantCode)
+  const researchSection = useResearchStore((s) => s.sectionCode)
 
-  const [hostNickname, setHostNickname] = useState('')
-  const [hostSection, setHostSection] = useState('')
+  const [hostNicknameDraft, setHostNicknameDraft] = useState<string | null>(null)
+  const [hostSectionDraft, setHostSectionDraft] = useState<string | null>(null)
   const [joinCodeInput, setJoinCodeInput] = useState('')
-  const [joinNickname, setJoinNickname] = useState('')
-  const [joinSection, setJoinSection] = useState('')
+  const [joinNicknameDraft, setJoinNicknameDraft] = useState<string | null>(null)
+  const [joinSectionDraft, setJoinSectionDraft] = useState<string | null>(null)
   const [copiedCode, setCopiedCode] = useState(false)
   const [keyboardSlotIndex, setKeyboardSlotIndex] = useState<number | null>(null)
+
+  const defaultResearchNick =
+    sessionMode === 'research' && researchCode ? researchCode : ''
+  const defaultResearchSec =
+    sessionMode === 'research' && researchSection ? researchSection : ''
+
+  const hostNickname = hostNicknameDraft ?? defaultResearchNick
+  const hostSection = hostSectionDraft ?? defaultResearchSec
+  const joinNickname = joinNicknameDraft ?? defaultResearchNick
+  const joinSection = joinSectionDraft ?? defaultResearchSec
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -318,6 +336,24 @@ export const MultiplayerBoard: React.FC = () => {
                 )}
               </button>
 
+              <Link
+                href="/study"
+                aria-label="Open Guided Study Flow"
+                title="Study Flow"
+                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-accent-crimson)] shadow-2xs hover:border-[var(--sq-accent-crimson)]"
+              >
+                <FlaskConical className="h-4 w-4" />
+              </Link>
+
+              <Link
+                href="/researcher"
+                aria-label="Open Researcher Dashboard"
+                title="Researcher Dashboard"
+                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)] shadow-2xs hover:border-[var(--sq-accent-gold)]"
+              >
+                <ShieldCheck className="h-4 w-4" />
+              </Link>
+
               <button
                 type="button"
                 onClick={() => setShowHowToPlay(true)}
@@ -328,6 +364,7 @@ export const MultiplayerBoard: React.FC = () => {
               </button>
             </div>
           </div>
+          <ResearchSessionBar />
         </header>
 
         {/* ================================================================= */}
@@ -476,7 +513,7 @@ export const MultiplayerBoard: React.FC = () => {
                         type="text"
                         maxLength={24}
                         value={hostNickname}
-                        onChange={(e) => setHostNickname(e.target.value)}
+                        onChange={(e) => setHostNicknameDraft(e.target.value)}
                         placeholder="e.g., Maria"
                         className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-canvas)] px-3 py-2 text-sm text-[var(--sq-ink-primary)]"
                       />
@@ -493,7 +530,7 @@ export const MultiplayerBoard: React.FC = () => {
                         type="text"
                         maxLength={16}
                         value={hostSection}
-                        onChange={(e) => setHostSection(e.target.value)}
+                        onChange={(e) => setHostSectionDraft(e.target.value)}
                         placeholder="e.g., BSED-1A"
                         className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-canvas)] px-3 py-2 text-sm text-[var(--sq-ink-primary)]"
                       />
@@ -586,7 +623,7 @@ export const MultiplayerBoard: React.FC = () => {
                         type="text"
                         maxLength={24}
                         value={joinNickname}
-                        onChange={(e) => setJoinNickname(e.target.value)}
+                        onChange={(e) => setJoinNicknameDraft(e.target.value)}
                         placeholder="e.g., Jose"
                         className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-canvas)] px-3 py-2 text-sm text-[var(--sq-ink-primary)]"
                       />
@@ -603,7 +640,7 @@ export const MultiplayerBoard: React.FC = () => {
                         type="text"
                         maxLength={16}
                         value={joinSection}
-                        onChange={(e) => setJoinSection(e.target.value)}
+                        onChange={(e) => setJoinSectionDraft(e.target.value)}
                         placeholder="e.g., BSED-1A"
                         className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-canvas)] px-3 py-2 text-sm text-[var(--sq-ink-primary)]"
                       />
@@ -883,17 +920,29 @@ export const MultiplayerBoard: React.FC = () => {
                 ))}
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setShowResults(false)
-                  openLeaderboard({ mode: 'multiplayer' })
-                }}
-                className="min-h-[44px] flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--sq-accent-gold)] px-4 py-2 text-sm font-bold text-[var(--sq-accent-gold-ink)]"
-              >
-                <Award className="h-4 w-4" />
-                <span>View Leaderboard</span>
-              </button>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowResults(false)
+                    openLeaderboard({ mode: 'multiplayer' })
+                  }}
+                  className="min-h-[44px] flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[var(--sq-accent-gold)] px-4 py-2 text-sm font-bold text-[var(--sq-accent-gold-ink)]"
+                >
+                  <Award className="h-4 w-4" />
+                  <span>View Leaderboard</span>
+                </button>
+                {sessionMode === 'research' && (
+                  <Link
+                    href="/study"
+                    onClick={() => setShowResults(false)}
+                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--sq-accent-emerald)] px-4 py-2 text-xs font-bold text-white hover:opacity-90"
+                  >
+                    <span>Continue Study (Post-Test)</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                )}
+              </div>
 
               <div className="max-h-52 space-y-2 overflow-y-auto pr-1">
                 {game.timeline.map((entry) => (

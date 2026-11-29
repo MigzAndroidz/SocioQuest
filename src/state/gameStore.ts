@@ -21,6 +21,7 @@ import {
   type DailyStats,
 } from './soloPersistence'
 import { useLeaderboardStore } from './leaderboardStore'
+import { useResearchStore } from './researchStore'
 
 const CARD_BY_ID = new Map<string, HistoricalCard>(
   NATIVE_CARDS.map((card) => [card.id, card])
@@ -122,6 +123,7 @@ interface SoloGameStore {
   difficultyFilter: CardDifficulty | null
   game: GameState
   elapsedSeconds: number
+  turnStartedAtMs: number
   newlyPlacedCardId: string | null
   correctToastCard: HistoricalCard | null
   pendingNote: PendingRevealNote | null
@@ -180,6 +182,7 @@ export const useGameStore = create<SoloGameStore>((set, get) => ({
   difficultyFilter: null,
   game: INITIAL_FALLBACK_GAME,
   elapsedSeconds: 0,
+  turnStartedAtMs: 0,
   newlyPlacedCardId: null,
   correctToastCard: null,
   pendingNote: null,
@@ -196,12 +199,14 @@ export const useGameStore = create<SoloGameStore>((set, get) => ({
     const todayKey = getLocalDateKey()
     const stats = loadDailyStats()
     const restored = hydrateDailyGame(todayKey)
+    useResearchStore.getState().rotateGameSession()
     set({
       initialized: true,
       dateKey: todayKey,
       uiMode: 'daily',
       game: restored.game,
       elapsedSeconds: restored.elapsedSeconds,
+      turnStartedAtMs: restored.roundFinished ? 0 : Date.now(),
       roundFinished: restored.roundFinished,
       showResults: restored.showResults,
       dailyStats: stats,
@@ -217,11 +222,13 @@ export const useGameStore = create<SoloGameStore>((set, get) => ({
     clearFeedbackTimers()
     const todayKey = getLocalDateKey()
     const restored = hydrateDailyGame(todayKey)
+    useResearchStore.getState().rotateGameSession()
     set({
       dateKey: todayKey,
       uiMode: 'daily',
       game: restored.game,
       elapsedSeconds: restored.elapsedSeconds,
+      turnStartedAtMs: restored.roundFinished ? 0 : Date.now(),
       roundFinished: restored.roundFinished,
       showResults: restored.showResults,
       newlyPlacedCardId: null,
@@ -248,12 +255,15 @@ export const useGameStore = create<SoloGameStore>((set, get) => ({
       nowMs: Date.now(),
     })
 
+    useResearchStore.getState().rotateGameSession()
+
     set({
       uiMode: 'chapter',
       chapter,
       difficultyFilter: nextFilter,
       game: freshGame,
       elapsedSeconds: 0,
+      turnStartedAtMs: Date.now(),
       newlyPlacedCardId: null,
       correctToastCard: null,
       pendingNote: null,
@@ -278,10 +288,12 @@ export const useGameStore = create<SoloGameStore>((set, get) => ({
       difficultyFilter,
       nowMs: Date.now(),
     })
+    useResearchStore.getState().rotateGameSession()
     set({
       uiMode: 'chapter',
       game: freshGame,
       elapsedSeconds: 0,
+      turnStartedAtMs: Date.now(),
       newlyPlacedCardId: null,
       correctToastCard: null,
       pendingNote: null,
@@ -304,18 +316,36 @@ export const useGameStore = create<SoloGameStore>((set, get) => ({
       return
     }
 
+    const nowMs = Date.now()
+    const responseTimeMs =
+      state.turnStartedAtMs > 0 ? Math.max(0, nowMs - state.turnStartedAtMs) : 0
+
     const nextGame = applyMove(state.game, {
       type: 'PLACE_CARD',
       playerId: state.game.players[0].id,
       cardId: activeCard.id,
       slotIndex,
-      nowMs: Date.now(),
+      nowMs,
+      responseTimeMs,
     })
 
     const outcome = nextGame.lastOutcome
     const isCorrect = Boolean(outcome?.isCorrect)
     const isEnding = nextGame.status !== 'playing'
     const livesRemaining = nextGame.lives ?? SOLO_MAX_LIVES
+
+    const research = useResearchStore.getState()
+    if (outcome) {
+      research.recordMoveTelemetry({
+        mode: state.uiMode,
+        chapter: state.uiMode === 'chapter' ? state.chapter : null,
+        cardId: activeCard.id,
+        chosenSlot: slotIndex,
+        trueSlot: outcome.insertedSlotIndex,
+        isCorrect: outcome.isCorrect,
+        responseTimeMs,
+      })
+    }
 
     clearFeedbackTimers()
 
@@ -330,16 +360,27 @@ export const useGameStore = create<SoloGameStore>((set, get) => ({
     }
 
     if (isEnding) {
+      research.incrementRoundsPlayed()
       const score = nextGame.guessHistory.filter(Boolean).length
       const maxScore = nextGame.totalMysteryCards
       const accuracyPct =
         maxScore > 0 ? Math.round((score / maxScore) * 100) : 0
+      const pCode =
+        research.sessionMode === 'research'
+          ? (research.participantCode ?? undefined)
+          : undefined
+      const sCode =
+        research.sessionMode === 'research'
+          ? (research.sectionCode ?? undefined)
+          : undefined
       void useLeaderboardStore.getState().recordEntry({
         id:
           state.uiMode === 'daily'
-            ? `daily-${state.dateKey}`
+            ? `${pCode ? `${pCode}-` : ''}daily-${state.dateKey}`
             : `ch-${state.chapter}-${nextGame.id}`,
-        nickname: nextGame.players[0]?.name || 'Student',
+        participantCode: pCode,
+        sectionCode: sCode,
+        nickname: pCode ?? (nextGame.players[0]?.name || 'Student'),
         mode: state.uiMode === 'daily' ? 'daily' : 'chapter',
         chapter: state.uiMode === 'chapter' ? state.chapter : null,
         score,
@@ -373,6 +414,7 @@ export const useGameStore = create<SoloGameStore>((set, get) => ({
 
       set({
         game: nextGame,
+        turnStartedAtMs: isEnding ? 0 : Date.now(),
         newlyPlacedCardId: activeCard.id,
         correctToastCard: activeCard,
         inspectedCard: null,
@@ -385,6 +427,7 @@ export const useGameStore = create<SoloGameStore>((set, get) => ({
     // Wrong placement: pause on Historical Note while card sits at true position
     set({
       game: nextGame,
+      turnStartedAtMs: 0,
       newlyPlacedCardId: activeCard.id,
       correctToastCard: null,
       inspectedCard: null,
@@ -402,6 +445,7 @@ export const useGameStore = create<SoloGameStore>((set, get) => ({
     const ending = state.pendingNote.isRoundEnding
     set({
       pendingNote: null,
+      turnStartedAtMs: ending ? 0 : Date.now(),
       roundFinished: ending,
       showResults: ending,
       announcement: ending

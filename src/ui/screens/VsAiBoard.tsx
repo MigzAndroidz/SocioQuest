@@ -14,6 +14,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
   AlertCircle,
+  ArrowRight,
   Award,
   BookOpen,
   Bot,
@@ -21,9 +22,11 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  FlaskConical,
   HelpCircle,
   Moon,
   RotateCcw,
+  ShieldCheck,
   Sun,
   Swords,
   Timer,
@@ -40,6 +43,7 @@ import {
   type TimelineEntry,
 } from '../../engine'
 import { useLeaderboardStore } from '../../state/leaderboardStore'
+import { useResearchStore } from '../../state/researchStore'
 import { describeSlotPosition, formatShortDate } from '../../state/soloPersistence'
 import { useThemeStore } from '../../state/themeStore'
 import { useVersusAiStore } from '../../state/versusAiStore'
@@ -55,6 +59,7 @@ import { Hand } from '../components/Hand'
 import { HowToPlayModal } from '../components/HowToPlayModal'
 import { LeaderboardModal } from '../components/LeaderboardModal'
 import { Modal } from '../components/Modal'
+import { ResearchSessionBar } from '../components/ResearchSessionBar'
 import { InspectedCardBanner } from '../components/RevealPanel'
 import { Timeline } from '../components/Timeline'
 
@@ -98,6 +103,7 @@ export const VsAiBoard: React.FC = () => {
   const { theme, hydrateTheme, toggleTheme } = useThemeStore()
   const openLeaderboard = useLeaderboardStore((s) => s.openModal)
   const hydrateLeaderboard = useLeaderboardStore((s) => s.hydrateLocal)
+  const sessionMode = useResearchStore((s) => s.sessionMode)
   const [keyboardSlotIndex, setKeyboardSlotIndex] = useState<number | null>(null)
   const [copiedCode, setCopiedCode] = useState(false)
 
@@ -331,6 +337,24 @@ export const VsAiBoard: React.FC = () => {
                     )}
                   </button>
 
+                  <Link
+                    href="/study"
+                    aria-label="Open Guided Study Flow"
+                    title="Study Flow"
+                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-accent-crimson)] shadow-2xs transition-colors hover:border-[var(--sq-accent-crimson)]"
+                  >
+                    <FlaskConical className="h-4 w-4" />
+                  </Link>
+
+                  <Link
+                    href="/researcher"
+                    aria-label="Open Researcher Dashboard"
+                    title="Researcher Dashboard"
+                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)] hover:text-[var(--sq-ink-primary)]"
+                  >
+                    <ShieldCheck className="h-4 w-4" />
+                  </Link>
+
                   <button
                     type="button"
                     onClick={() => setShowHowToPlay(true)}
@@ -341,6 +365,7 @@ export const VsAiBoard: React.FC = () => {
                   </button>
                 </div>
               </div>
+              <ResearchSessionBar />
             </header>
 
             {/* ============================================================= */}
@@ -818,6 +843,16 @@ export const VsAiBoard: React.FC = () => {
                 <Award className="h-4 w-4 text-[var(--sq-accent-gold)]" />
                 <span>Leaderboard</span>
               </button>
+              {sessionMode === 'research' && (
+                <Link
+                  href="/study"
+                  onClick={() => setShowResults(false)}
+                  className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[var(--sq-accent-emerald)] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90"
+                >
+                  <span>Post-Test</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              )}
             </div>
             <button
               type="button"
