@@ -39,6 +39,7 @@ import {
   rankRacePlayers,
   type TimelineEntry,
 } from '../../engine'
+import { useAuthStore } from '../../state/authStore'
 import { useLeaderboardStore } from '../../state/leaderboardStore'
 import { useMultiplayerStore } from '../../state/multiplayerStore'
 import { formatShortDate } from '../../state/soloPersistence'
@@ -55,6 +56,7 @@ import { Hand } from '../components/Hand'
 import { HowToPlayModal } from '../components/HowToPlayModal'
 import { LeaderboardModal } from '../components/LeaderboardModal'
 import { Modal } from '../components/Modal'
+import { ProfileMenu } from '../components/ProfileMenu'
 import { InspectedCardBanner } from '../components/RevealPanel'
 import { describeSlotPosition } from '../../state/soloPersistence'
 import { Timeline } from '../components/Timeline'
@@ -102,6 +104,7 @@ export const MultiplayerBoard: React.FC = () => {
   const { theme, hydrateTheme, toggleTheme } = useThemeStore()
   const openLeaderboard = useLeaderboardStore((s) => s.openModal)
   const hydrateLeaderboard = useLeaderboardStore((s) => s.hydrateLocal)
+  const authUser = useAuthStore((s) => s.user)
 
   const [hostNicknameDraft, setHostNicknameDraft] = useState<string | null>(null)
   const [hostSectionDraft, setHostSectionDraft] = useState<string | null>(null)
@@ -111,10 +114,10 @@ export const MultiplayerBoard: React.FC = () => {
   const [copiedCode, setCopiedCode] = useState(false)
   const [keyboardSlotIndex, setKeyboardSlotIndex] = useState<number | null>(null)
 
-  const hostNickname = hostNicknameDraft ?? ''
-  const hostSection = hostSectionDraft ?? ''
-  const joinNickname = joinNicknameDraft ?? ''
-  const joinSection = joinSectionDraft ?? ''
+  const hostNickname = hostNicknameDraft ?? authUser?.displayName ?? ''
+  const hostSection = hostSectionDraft ?? authUser?.sectionCode ?? ''
+  const joinNickname = joinNicknameDraft ?? authUser?.displayName ?? ''
+  const joinSection = joinSectionDraft ?? authUser?.sectionCode ?? ''
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -331,6 +334,8 @@ export const MultiplayerBoard: React.FC = () => {
               >
                 <HelpCircle className="h-4 w-4" />
               </button>
+
+              <ProfileMenu />
             </div>
           </div>
         </header>

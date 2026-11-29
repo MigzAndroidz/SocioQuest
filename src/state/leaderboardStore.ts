@@ -11,6 +11,9 @@ export interface LeaderboardEntry {
   nickname: string
   sectionCode?: string
   participantCode?: string
+  userId?: string
+  userEmail?: string
+  isVerified?: boolean
   mode: LeaderboardMode
   chapter: ChapterId | null
   score: number
@@ -53,14 +56,22 @@ export function filterAndRankLeaderboard(
   filters: {
     mode?: LeaderboardMode | 'all'
     chapter?: ChapterId | 'all'
+    section?: string | 'all'
   } = {}
 ): LeaderboardEntry[] {
   const mode = filters.mode ?? 'all'
   const chapter = filters.chapter ?? 'all'
+  const section = filters.section?.trim() || 'all'
 
   const filtered = entries.filter((entry) => {
     if (mode !== 'all' && entry.mode !== mode) return false
     if (chapter !== 'all' && entry.chapter !== chapter) return false
+    if (
+      section !== 'all' &&
+      (entry.sectionCode?.trim().toLowerCase() ?? '') !== section.toLowerCase()
+    ) {
+      return false
+    }
     return true
   })
 
@@ -71,6 +82,9 @@ interface SupabaseLeaderboardRow {
   id: string
   participant_code: string | null
   section_code: string | null
+  user_id?: string | null
+  user_email?: string | null
+  is_verified?: boolean | null
   nickname: string
   mode: LeaderboardMode
   chapter: ChapterId | null
@@ -89,14 +103,17 @@ interface LeaderboardStore {
   entries: LeaderboardEntry[]
   modeFilter: LeaderboardMode | 'all'
   chapterFilter: ChapterId | 'all'
+  sectionFilter: string | 'all'
 
   openModal: (initialFilters?: {
     mode?: LeaderboardMode | 'all'
     chapter?: ChapterId | 'all'
+    section?: string | 'all'
   }) => void
   closeModal: () => void
   setModeFilter: (mode: LeaderboardMode | 'all') => void
   setChapterFilter: (chapter: ChapterId | 'all') => void
+  setSectionFilter: (section: string | 'all') => void
   hydrateLocal: () => void
   refreshLeaderboard: () => Promise<void>
   recordEntry: (
@@ -111,12 +128,14 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => ({
   entries: [],
   modeFilter: 'all',
   chapterFilter: 'all',
+  sectionFilter: 'all',
 
   openModal: (initialFilters) => {
     set((prev) => ({
       open: true,
       modeFilter: initialFilters?.mode ?? prev.modeFilter,
       chapterFilter: initialFilters?.chapter ?? prev.chapterFilter,
+      sectionFilter: initialFilters?.section ?? prev.sectionFilter,
     }))
     void get().refreshLeaderboard()
   },
@@ -124,6 +143,7 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => ({
   closeModal: () => set({ open: false }),
   setModeFilter: (modeFilter) => set({ modeFilter }),
   setChapterFilter: (chapterFilter) => set({ chapterFilter }),
+  setSectionFilter: (sectionFilter) => set({ sectionFilter }),
 
   hydrateLocal: () => {
     const local = loadLocalLeaderboard()
@@ -148,27 +168,49 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => ({
 
     set({ loading: true, backendKind: 'supabase' })
     try {
-      const { data, error } = await client
+      const primary = await client
         .from('leaderboard_entries')
         .select(
-          'id, participant_code, section_code, nickname, mode, chapter, score, max_score, accuracy_pct, total_time_ms, date_key, created_at'
+          'id, participant_code, section_code, user_id, user_email, is_verified, nickname, mode, chapter, score, max_score, accuracy_pct, total_time_ms, date_key, created_at'
         )
         .order('score', { ascending: false })
         .order('accuracy_pct', { ascending: false })
         .order('total_time_ms', { ascending: true })
         .limit(80)
 
-      if (error || !data) {
+      let rawRows: SupabaseLeaderboardRow[] | null = primary.error
+        ? null
+        : (primary.data as SupabaseLeaderboardRow[] | null)
+
+      // Graceful fallback if migration 002 columns are not yet applied in Supabase
+      if (primary.error) {
+        const fallback = await client
+          .from('leaderboard_entries')
+          .select(
+            'id, participant_code, section_code, nickname, mode, chapter, score, max_score, accuracy_pct, total_time_ms, date_key, created_at'
+          )
+          .order('score', { ascending: false })
+          .order('accuracy_pct', { ascending: false })
+          .order('total_time_ms', { ascending: true })
+          .limit(80)
+
+        if (!fallback.error && fallback.data) {
+          rawRows = fallback.data as SupabaseLeaderboardRow[]
+        }
+      }
+
+      if (!rawRows) {
         set({ entries: sortLeaderboardEntries(local), loading: false })
         return
       }
 
-      const remote: LeaderboardEntry[] = (
-        data as SupabaseLeaderboardRow[]
-      ).map((row) => ({
+      const remote: LeaderboardEntry[] = rawRows.map((row) => ({
         id: row.id,
         participantCode: row.participant_code ?? undefined,
         sectionCode: row.section_code ?? undefined,
+        userId: row.user_id ?? undefined,
+        userEmail: row.user_email ?? undefined,
+        isVerified: Boolean(row.is_verified),
         nickname: row.nickname,
         mode: row.mode,
         chapter: row.chapter,
@@ -211,9 +253,12 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => ({
     if (!client) return
 
     try {
-      await client.from('leaderboard_entries').insert({
+      const insertRes = await client.from('leaderboard_entries').insert({
         participant_code: input.participantCode ?? null,
         section_code: input.sectionCode ?? null,
+        user_id: input.userId ?? null,
+        user_email: input.userEmail ?? null,
+        is_verified: Boolean(input.isVerified),
         nickname: input.nickname,
         mode: input.mode,
         chapter: input.chapter,
@@ -223,6 +268,21 @@ export const useLeaderboardStore = create<LeaderboardStore>((set, get) => ({
         total_time_ms: Math.round(input.totalTimeMs),
         date_key: input.dateKey ?? null,
       })
+
+      if (insertRes.error) {
+        await client.from('leaderboard_entries').insert({
+          participant_code: input.participantCode ?? null,
+          section_code: input.sectionCode ?? null,
+          nickname: input.nickname,
+          mode: input.mode,
+          chapter: input.chapter,
+          score: input.score,
+          max_score: input.maxScore,
+          accuracy_pct: input.accuracyPct,
+          total_time_ms: Math.round(input.totalTimeMs),
+          date_key: input.dateKey ?? null,
+        })
+      }
       void get().refreshLeaderboard()
     } catch {
       // Keep local fallback cleanly on network failure

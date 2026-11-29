@@ -31,7 +31,7 @@ import {
   Trophy,
   Users,
 } from 'lucide-react'
-import { CHAPTERS, type CardDifficulty } from '../../data/cards.schema'
+import { CHAPTERS, type CardDifficulty, type ChapterId } from '../../data/cards.schema'
 import { SOLO_MAX_LIVES } from '../../engine'
 import { useGameStore } from '../../state/gameStore'
 import { useLeaderboardStore } from '../../state/leaderboardStore'
@@ -44,6 +44,7 @@ import { Hearts } from '../components/Hearts'
 import { HowToPlayModal } from '../components/HowToPlayModal'
 import { LeaderboardModal } from '../components/LeaderboardModal'
 import { MysteryStage } from '../components/MysteryStage'
+import { ProfileMenu } from '../components/ProfileMenu'
 import { InspectedCardBanner } from '../components/RevealPanel'
 import { Result } from '../components/Result'
 import { ScoreBar } from '../components/ScoreBar'
@@ -194,7 +195,13 @@ export const SoloBoard: React.FC = () => {
     hydrateTheme()
     hydrateLeaderboard()
     initClient()
-  }, [hydrateLeaderboard, hydrateTheme, initClient])
+    if (typeof window !== 'undefined') {
+      const chParam = Number(new URLSearchParams(window.location.search).get('chapter'))
+      if (chParam >= 1 && chParam <= 4) {
+        selectChapterMode(chParam as ChapterId)
+      }
+    }
+  }, [hydrateLeaderboard, hydrateTheme, initClient, selectChapterMode])
 
   useEffect(() => {
     if (!initialized) return
@@ -546,6 +553,8 @@ export const SoloBoard: React.FC = () => {
                   >
                     <HelpCircle className="h-4 w-4" />
                   </button>
+
+                  <ProfileMenu onSelectChapter={(ch) => selectChapterMode(ch)} />
                 </div>
               </div>
             </header>

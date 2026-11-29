@@ -262,3 +262,326 @@ export function saveDailySnapshot(
     // Ignore quota errors
   }
 }
+
+// ============================================================================
+// CHAPTER MASTERY, OVERALL STATS & GUEST-TO-ACCOUNT MERGE HELPERS
+// ============================================================================
+
+export interface ChapterMasteryEntry {
+  chapter: ChapterId
+  completed: boolean
+  attempts: number
+  bestScore: number
+  maxScore: number
+  bestAccuracyPct: number
+  lastPlayedAt: string | null
+}
+
+export type ChapterMasteryMap = Partial<Record<ChapterId, ChapterMasteryEntry>>
+
+export interface PlayerProgressStats {
+  dailyStats: DailyStats
+  chapterMastery: ChapterMasteryMap
+  overallCorrect: number
+  overallAttempted: number
+}
+
+interface StoredProgressMeta {
+  chapterMastery: ChapterMasteryMap
+  overallCorrect: number
+  overallAttempted: number
+  unsyncedCorrect: number
+  unsyncedAttempted: number
+  unsyncedDailyGames: number
+  unsyncedDailyWins: number
+}
+
+const PROGRESS_META_KEY = 'socioquest_player_progress_v1'
+
+const DEFAULT_PROGRESS_META: StoredProgressMeta = {
+  chapterMastery: {},
+  overallCorrect: 0,
+  overallAttempted: 0,
+  unsyncedCorrect: 0,
+  unsyncedAttempted: 0,
+  unsyncedDailyGames: 0,
+  unsyncedDailyWins: 0,
+}
+
+function loadProgressMeta(): StoredProgressMeta {
+  if (typeof window === 'undefined') return DEFAULT_PROGRESS_META
+  try {
+    const raw = window.localStorage.getItem(PROGRESS_META_KEY)
+    if (!raw) return DEFAULT_PROGRESS_META
+    const parsed = JSON.parse(raw) as Partial<StoredProgressMeta>
+    return {
+      chapterMastery: parsed.chapterMastery ?? {},
+      overallCorrect:
+        typeof parsed.overallCorrect === 'number' ? parsed.overallCorrect : 0,
+      overallAttempted:
+        typeof parsed.overallAttempted === 'number' ? parsed.overallAttempted : 0,
+      unsyncedCorrect:
+        typeof parsed.unsyncedCorrect === 'number' ? parsed.unsyncedCorrect : 0,
+      unsyncedAttempted:
+        typeof parsed.unsyncedAttempted === 'number' ? parsed.unsyncedAttempted : 0,
+      unsyncedDailyGames:
+        typeof parsed.unsyncedDailyGames === 'number' ? parsed.unsyncedDailyGames : 0,
+      unsyncedDailyWins:
+        typeof parsed.unsyncedDailyWins === 'number' ? parsed.unsyncedDailyWins : 0,
+    }
+  } catch {
+    return DEFAULT_PROGRESS_META
+  }
+}
+
+function saveProgressMeta(meta: StoredProgressMeta): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(PROGRESS_META_KEY, JSON.stringify(meta))
+  } catch {
+    // Ignore quota errors
+  }
+}
+
+export function loadPlayerProgress(): PlayerProgressStats {
+  const meta = loadProgressMeta()
+  return {
+    dailyStats: loadDailyStats(),
+    chapterMastery: meta.chapterMastery,
+    overallCorrect: meta.overallCorrect,
+    overallAttempted: meta.overallAttempted,
+  }
+}
+
+export function savePlayerProgress(progress: PlayerProgressStats): void {
+  if (typeof window === 'undefined') return
+  try {
+    window.localStorage.setItem(
+      DAILY_STATS_KEY,
+      JSON.stringify(progress.dailyStats)
+    )
+  } catch {
+    // Ignore quota errors
+  }
+  saveProgressMeta({
+    chapterMastery: progress.chapterMastery,
+    overallCorrect: progress.overallCorrect,
+    overallAttempted: progress.overallAttempted,
+    unsyncedCorrect: 0,
+    unsyncedAttempted: 0,
+    unsyncedDailyGames: 0,
+    unsyncedDailyWins: 0,
+  })
+}
+
+export function recordRoundProgress(params: {
+  chapter: ChapterId | null
+  correctCount: number
+  attemptedCount: number
+  maxScore: number
+  completed: boolean
+  isGuest: boolean
+  dailyOutcome?: { won: boolean }
+}): PlayerProgressStats {
+  const meta = loadProgressMeta()
+  const nextCorrect = meta.overallCorrect + Math.max(0, params.correctCount)
+  const nextAttempted =
+    meta.overallAttempted + Math.max(0, params.attemptedCount)
+
+  const accuracyPct =
+    params.maxScore > 0
+      ? Math.round((params.correctCount / params.maxScore) * 100)
+      : params.attemptedCount > 0
+        ? Math.round((params.correctCount / params.attemptedCount) * 100)
+        : 0
+
+  const nextMastery: ChapterMasteryMap = { ...meta.chapterMastery }
+  if (params.chapter) {
+    const prev = nextMastery[params.chapter]
+    nextMastery[params.chapter] = {
+      chapter: params.chapter,
+      completed: Boolean(prev?.completed || params.completed),
+      attempts: (prev?.attempts ?? 0) + 1,
+      bestScore: Math.max(prev?.bestScore ?? 0, params.correctCount),
+      maxScore: Math.max(prev?.maxScore ?? 0, params.maxScore),
+      bestAccuracyPct: Math.max(prev?.bestAccuracyPct ?? 0, accuracyPct),
+      lastPlayedAt: new Date().toISOString(),
+    }
+  }
+
+  saveProgressMeta({
+    chapterMastery: nextMastery,
+    overallCorrect: nextCorrect,
+    overallAttempted: nextAttempted,
+    unsyncedCorrect: params.isGuest
+      ? meta.unsyncedCorrect + Math.max(0, params.correctCount)
+      : meta.unsyncedCorrect,
+    unsyncedAttempted: params.isGuest
+      ? meta.unsyncedAttempted + Math.max(0, params.attemptedCount)
+      : meta.unsyncedAttempted,
+    unsyncedDailyGames:
+      params.isGuest && params.dailyOutcome
+        ? meta.unsyncedDailyGames + 1
+        : meta.unsyncedDailyGames,
+    unsyncedDailyWins:
+      params.isGuest && params.dailyOutcome?.won
+        ? meta.unsyncedDailyWins + 1
+        : meta.unsyncedDailyWins,
+  })
+
+  return {
+    dailyStats: loadDailyStats(),
+    chapterMastery: nextMastery,
+    overallCorrect: nextCorrect,
+    overallAttempted: nextAttempted,
+  }
+}
+
+export function getUnsyncedGuestDeltas(): {
+  correct: number
+  attempted: number
+  dailyGames: number
+  dailyWins: number
+} {
+  const meta = loadProgressMeta()
+  return {
+    correct: meta.unsyncedCorrect,
+    attempted: meta.unsyncedAttempted,
+    dailyGames: meta.unsyncedDailyGames,
+    dailyWins: meta.unsyncedDailyWins,
+  }
+}
+
+export function clearUnsyncedGuestDeltas(): void {
+  const meta = loadProgressMeta()
+  saveProgressMeta({
+    ...meta,
+    unsyncedCorrect: 0,
+    unsyncedAttempted: 0,
+    unsyncedDailyGames: 0,
+    unsyncedDailyWins: 0,
+  })
+}
+
+export function mergeDailyStats(
+  local: DailyStats,
+  cloud: DailyStats,
+  unsyncedDelta: { dailyGames?: number; dailyWins?: number } = {}
+): DailyStats {
+  if (!local.lastCompletedDate && local.gamesPlayed === 0) return cloud
+  if (!cloud.lastCompletedDate && cloud.gamesPlayed === 0) return local
+
+  const localDate = local.lastCompletedDate ?? ''
+  const cloudDate = cloud.lastCompletedDate ?? ''
+
+  let currentStreak = cloud.currentStreak
+  if (localDate === cloudDate) {
+    currentStreak = Math.max(local.currentStreak, cloud.currentStreak)
+  } else if (localDate > cloudDate) {
+    if (
+      local.lastWonDate === localDate &&
+      cloud.lastWonDate &&
+      getYesterdayDateKey(localDate) === cloud.lastWonDate
+    ) {
+      currentStreak = Math.max(local.currentStreak, cloud.currentStreak + 1)
+    } else {
+      currentStreak = local.currentStreak
+    }
+  }
+
+  const extraGames = unsyncedDelta.dailyGames ?? 0
+  const extraWins = unsyncedDelta.dailyWins ?? 0
+
+  const gamesPlayed =
+    extraGames > 0
+      ? Math.max(local.gamesPlayed, cloud.gamesPlayed + extraGames)
+      : Math.max(local.gamesPlayed, cloud.gamesPlayed)
+
+  const gamesWon =
+    extraWins > 0
+      ? Math.max(local.gamesWon, cloud.gamesWon + extraWins)
+      : Math.max(local.gamesWon, cloud.gamesWon)
+
+  const lastCompletedDate =
+    localDate >= cloudDate ? local.lastCompletedDate : cloud.lastCompletedDate
+
+  const localWon = local.lastWonDate ?? ''
+  const cloudWon = cloud.lastWonDate ?? ''
+  const lastWonDate =
+    localWon >= cloudWon ? local.lastWonDate : cloud.lastWonDate
+
+  return {
+    gamesPlayed,
+    gamesWon,
+    currentStreak,
+    maxStreak: Math.max(local.maxStreak, cloud.maxStreak, currentStreak),
+    lastCompletedDate,
+    lastWonDate,
+  }
+}
+
+export function mergePlayerProgress(
+  local: PlayerProgressStats,
+  cloud: PlayerProgressStats,
+  unsyncedDelta: {
+    correct?: number
+    attempted?: number
+    dailyGames?: number
+    dailyWins?: number
+  } = {}
+): PlayerProgressStats {
+  const mergedDaily = mergeDailyStats(
+    local.dailyStats,
+    cloud.dailyStats,
+    unsyncedDelta
+  )
+
+  const mergedMastery: ChapterMasteryMap = {}
+  for (const ch of [1, 2, 3, 4] as const) {
+    const l = local.chapterMastery[ch]
+    const c = cloud.chapterMastery[ch]
+    if (!l && !c) continue
+    if (!l) {
+      mergedMastery[ch] = c
+      continue
+    }
+    if (!c) {
+      mergedMastery[ch] = l
+      continue
+    }
+    const lDate = l.lastPlayedAt ?? ''
+    const cDate = c.lastPlayedAt ?? ''
+    mergedMastery[ch] = {
+      chapter: ch,
+      completed: Boolean(l.completed || c.completed),
+      attempts: Math.max(l.attempts, c.attempts),
+      bestScore: Math.max(l.bestScore, c.bestScore),
+      maxScore: Math.max(l.maxScore, c.maxScore),
+      bestAccuracyPct: Math.max(l.bestAccuracyPct, c.bestAccuracyPct),
+      lastPlayedAt: lDate >= cDate ? l.lastPlayedAt : c.lastPlayedAt,
+    }
+  }
+
+  const overallCorrect =
+    (unsyncedDelta.correct ?? 0) > 0
+      ? Math.max(
+          local.overallCorrect,
+          cloud.overallCorrect + (unsyncedDelta.correct ?? 0)
+        )
+      : Math.max(local.overallCorrect, cloud.overallCorrect)
+
+  const overallAttempted =
+    (unsyncedDelta.attempted ?? 0) > 0
+      ? Math.max(
+          local.overallAttempted,
+          cloud.overallAttempted + (unsyncedDelta.attempted ?? 0)
+        )
+      : Math.max(local.overallAttempted, cloud.overallAttempted)
+
+  return {
+    dailyStats: mergedDaily,
+    chapterMastery: mergedMastery,
+    overallCorrect,
+    overallAttempted,
+  }
+}

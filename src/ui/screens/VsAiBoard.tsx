@@ -53,6 +53,7 @@ import { Hand } from '../components/Hand'
 import { HowToPlayModal } from '../components/HowToPlayModal'
 import { LeaderboardModal } from '../components/LeaderboardModal'
 import { Modal } from '../components/Modal'
+import { ProfileMenu } from '../components/ProfileMenu'
 import { InspectedCardBanner } from '../components/RevealPanel'
 import { Timeline } from '../components/Timeline'
 
@@ -320,6 +321,8 @@ export const VsAiBoard: React.FC = () => {
                   >
                     <HelpCircle className="h-4 w-4" />
                   </button>
+
+                  <ProfileMenu />
                 </div>
               </div>
             </header>

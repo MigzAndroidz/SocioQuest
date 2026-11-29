@@ -23,7 +23,9 @@ import {
   type TransportStatus,
   type Unsubscribe,
 } from '../transport'
+import { useAuthStore } from './authStore'
 import { useLeaderboardStore } from './leaderboardStore'
+import { recordRoundProgress } from './soloPersistence'
 
 interface MultiplayerStore {
   phase: 'lobby' | 'playing' | 'finished'
@@ -85,7 +87,10 @@ function cleanupTransportSubscriptions(): void {
   unsubFns = []
 }
 
-function recordMultiplayerLeaderboard(game: GameState): void {
+function recordMultiplayerLeaderboard(
+  game: GameState,
+  localPlayerId?: string | null
+): void {
   if (game.status !== 'finished' || recordedMatchIds.has(game.id)) return
   recordedMatchIds.add(game.id)
 
@@ -93,13 +98,36 @@ function recordMultiplayerLeaderboard(game: GameState): void {
   const top = ranked[0]
   if (!top) return
 
+  const authState = useAuthStore.getState()
+  const authUser = authState.user
+
+  const localPlayer = ranked.find((p) => p.id === localPlayerId) ?? ranked[0]
+  if (localPlayer && !localPlayer.forfeited) {
+    const attempted = localPlayer.score + localPlayer.mistakes
+    const nextProgress = recordRoundProgress({
+      chapter: game.chapter,
+      correctCount: localPlayer.score,
+      attemptedCount: attempted,
+      maxScore: Math.max(1, attempted),
+      completed: game.winnerId === localPlayer.id,
+      isGuest: !authUser,
+    })
+    void authState.syncProgressToAccount(nextProgress)
+  }
+
   const leaderboard = useLeaderboardStore.getState()
   for (const player of ranked) {
     if (player.forfeited) continue
+    const isLocal = Boolean(localPlayerId && player.id === localPlayerId)
     void leaderboard.recordEntry({
       id: `mp-${game.id}-${player.id}`,
-      sectionCode: player.sectionCode,
-      nickname: player.name,
+      sectionCode:
+        (isLocal ? authUser?.sectionCode : undefined) ?? player.sectionCode,
+      nickname:
+        (isLocal ? authUser?.displayName : undefined) ?? player.name,
+      userId: isLocal ? authUser?.id : undefined,
+      userEmail: isLocal ? authUser?.email : undefined,
+      isVerified: Boolean(isLocal && authUser?.isVerified),
       mode: 'multiplayer',
       chapter: game.chapter,
       score: player.score,
@@ -414,7 +442,7 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
     })
 
     if (finished) {
-      recordMultiplayerLeaderboard(nextGame)
+      recordMultiplayerLeaderboard(nextGame, state.localPlayerId)
     }
 
     if (activeTransport) {
@@ -449,7 +477,7 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
     })
 
     if (finished) {
-      recordMultiplayerLeaderboard(nextState)
+      recordMultiplayerLeaderboard(nextState, resolvedPlayerId)
     }
   },
 
@@ -479,7 +507,7 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
           : '',
       })
       if (finished) {
-        recordMultiplayerLeaderboard(nextGame)
+        recordMultiplayerLeaderboard(nextGame, state.localPlayerId)
       }
       if (state.isHost && activeTransport) {
         await activeTransport.broadcastState(nextGame)

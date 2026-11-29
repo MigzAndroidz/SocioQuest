@@ -12,7 +12,43 @@ import {
   type GameState,
   type HistoricalCard,
 } from '../engine'
+import { useAuthStore } from './authStore'
 import { useLeaderboardStore } from './leaderboardStore'
+import { recordRoundProgress } from './soloPersistence'
+
+function recordVersusAiFinish(nextGame: GameState): void {
+  const humanAfter = nextGame.players[0]
+  if (!humanAfter) return
+
+  const authState = useAuthStore.getState()
+  const authUser = authState.user
+  const attempted = humanAfter.score + humanAfter.mistakes
+
+  const nextProgress = recordRoundProgress({
+    chapter: nextGame.chapter,
+    correctCount: humanAfter.score,
+    attemptedCount: attempted,
+    maxScore: Math.max(1, attempted),
+    completed: nextGame.winnerId === humanAfter.id,
+    isGuest: !authUser,
+  })
+  void authState.syncProgressToAccount(nextProgress)
+
+  void useLeaderboardStore.getState().recordEntry({
+    id: `vsai-${nextGame.id}`,
+    nickname: authUser?.displayName || humanAfter.name,
+    sectionCode: authUser?.sectionCode ?? undefined,
+    userId: authUser?.id,
+    userEmail: authUser?.email,
+    isVerified: Boolean(authUser?.isVerified),
+    mode: 'versus-ai',
+    chapter: nextGame.chapter,
+    score: humanAfter.score,
+    maxScore: Math.max(1, attempted),
+    accuracyPct: computePlayerAccuracy(humanAfter),
+    totalTimeMs: humanAfter.totalTimeMs,
+  })
+}
 
 export interface RaceMoveFeedback {
   moveNumber: number
@@ -188,17 +224,7 @@ export const useVersusAiStore = create<VersusAiStore>((set, get) => ({
     })
 
     if (isFinished) {
-      const humanAfter = nextGame.players[0]
-      void useLeaderboardStore.getState().recordEntry({
-        id: `vsai-${nextGame.id}`,
-        nickname: humanAfter.name,
-        mode: 'versus-ai',
-        chapter: nextGame.chapter,
-        score: humanAfter.score,
-        maxScore: Math.max(1, humanAfter.score + humanAfter.mistakes),
-        accuracyPct: computePlayerAccuracy(humanAfter),
-        totalTimeMs: humanAfter.totalTimeMs,
-      })
+      recordVersusAiFinish(nextGame)
     }
 
     if (!isFinished && nextGame.currentTurnIndex === 1 && typeof window !== 'undefined') {
@@ -261,17 +287,7 @@ export const useVersusAiStore = create<VersusAiStore>((set, get) => ({
     })
 
     if (isFinished) {
-      const humanAfter = nextGame.players[0]
-      void useLeaderboardStore.getState().recordEntry({
-        id: `vsai-${nextGame.id}`,
-        nickname: humanAfter.name,
-        mode: 'versus-ai',
-        chapter: nextGame.chapter,
-        score: humanAfter.score,
-        maxScore: Math.max(1, humanAfter.score + humanAfter.mistakes),
-        accuracyPct: computePlayerAccuracy(humanAfter),
-        totalTimeMs: humanAfter.totalTimeMs,
-      })
+      recordVersusAiFinish(nextGame)
     }
   },
 

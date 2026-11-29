@@ -37,6 +37,8 @@ export function serializeCsv(
 
 export interface GradebookRow {
   studentIdentifier: string
+  userEmail: string
+  verifiedAccount: boolean
   sectionCode: string
   chapter: string
   mode: LeaderboardMode
@@ -106,6 +108,8 @@ export function buildGradebookRows(
     return {
       studentIdentifier:
         entry.participantCode?.trim() || entry.nickname.trim() || 'Student',
+      userEmail: entry.userEmail?.trim() || '',
+      verifiedAccount: Boolean(entry.isVerified),
       sectionCode: entry.sectionCode?.trim() || '',
       chapter: chapterLabel,
       mode: entry.mode,
@@ -141,6 +145,8 @@ export function generateGradebookCsv(
 ): string {
   const headers = [
     'studentIdentifier',
+    'userEmail',
+    'verifiedAccount',
     'sectionCode',
     'chapter',
     'mode',
@@ -154,6 +160,8 @@ export function generateGradebookCsv(
 
   const rows = buildGradebookRows(entries, options).map((r) => [
     r.studentIdentifier,
+    r.userEmail,
+    r.verifiedAccount ? 'Yes' : 'No',
     r.sectionCode,
     r.chapter,
     r.mode,

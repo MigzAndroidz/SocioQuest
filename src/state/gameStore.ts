@@ -17,9 +17,11 @@ import {
   loadDailySnapshot,
   loadDailyStats,
   recordDailyOutcome,
+  recordRoundProgress,
   saveDailySnapshot,
   type DailyStats,
 } from './soloPersistence'
+import { useAuthStore } from './authStore'
 import { useLeaderboardStore } from './leaderboardStore'
 
 const CARD_BY_ID = new Map<string, HistoricalCard>(
@@ -149,6 +151,7 @@ interface SoloGameStore {
   setShowHowToPlay: (open: boolean) => void
   setShowResults: (open: boolean) => void
   setAnnouncement: (message: string) => void
+  syncDailyStatsFromStorage: () => void
 }
 
 let toastTimerId: number | null = null
@@ -345,12 +348,33 @@ export const useGameStore = create<SoloGameStore>((set, get) => ({
       const maxScore = nextGame.totalMysteryCards
       const accuracyPct =
         maxScore > 0 ? Math.round((score / maxScore) * 100) : 0
+      const authState = useAuthStore.getState()
+      const authUser = authState.user
+
+      const nextProgress = recordRoundProgress({
+        chapter: state.uiMode === 'chapter' ? state.chapter : null,
+        correctCount: score,
+        attemptedCount: nextGame.guessHistory.length,
+        maxScore,
+        completed: nextGame.status === 'won',
+        isGuest: !authUser,
+        dailyOutcome:
+          state.uiMode === 'daily'
+            ? { won: nextGame.status === 'won' }
+            : undefined,
+      })
+      void authState.syncProgressToAccount(nextProgress)
+
       void useLeaderboardStore.getState().recordEntry({
         id:
           state.uiMode === 'daily'
-            ? `daily-${state.dateKey}`
+            ? `${authUser ? `${authUser.id}-` : ''}daily-${state.dateKey}`
             : `ch-${state.chapter}-${nextGame.id}`,
-        nickname: nextGame.players[0]?.name || 'Student',
+        nickname: authUser?.displayName || nextGame.players[0]?.name || 'Student',
+        sectionCode: authUser?.sectionCode ?? undefined,
+        userId: authUser?.id,
+        userEmail: authUser?.email,
+        isVerified: Boolean(authUser?.isVerified),
         mode: state.uiMode === 'daily' ? 'daily' : 'chapter',
         chapter: state.uiMode === 'chapter' ? state.chapter : null,
         score,
@@ -451,4 +475,5 @@ export const useGameStore = create<SoloGameStore>((set, get) => ({
   setShowHowToPlay: (open) => set({ showHowToPlay: open }),
   setShowResults: (open) => set({ showResults: open }),
   setAnnouncement: (announcement) => set({ announcement }),
+  syncDailyStatsFromStorage: () => set({ dailyStats: loadDailyStats() }),
 }))

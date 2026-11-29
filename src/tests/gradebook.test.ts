@@ -24,11 +24,13 @@ describe('Gradebook — CSV Export & Scoring', () => {
     expect(verifyGradebookPasscode('wrong')).toBe(false)
   })
 
-  it('builds ranked rows and formats gradebook.csv cleanly', () => {
+  it('builds ranked rows and formats gradebook.csv cleanly with verified accounts', () => {
     const entries: LeaderboardEntry[] = [
       {
         id: '1',
-        nickname: 'Maria',
+        nickname: 'Maria Clara',
+        userEmail: 'maria@univ.edu.ph',
+        isVerified: true,
         sectionCode: 'BSED-1A',
         mode: 'chapter',
         chapter: 1,
@@ -57,16 +59,18 @@ describe('Gradebook — CSV Export & Scoring', () => {
     const rows = buildGradebookRows(entries)
     expect(rows).toHaveLength(2)
     expect(rows[0].leaderboardRank).toBe(1)
+    expect(rows[0].verifiedAccount).toBe(true)
     expect(rows[0].computedPercentageGrade).toBe(100)
     expect(rows[1].leaderboardRank).toBe(2)
+    expect(rows[1].verifiedAccount).toBe(false)
     expect(rows[1].computedPercentageGrade).toBe(81.87)
 
     const csv = generateGradebookCsv(entries)
     const lines = csv.split('\n')
     expect(lines[0]).toBe(
-      'studentIdentifier,sectionCode,chapter,mode,score,maxScore,accuracyPct,completionTimeSec,leaderboardRank,computedPercentageGrade'
+      'studentIdentifier,userEmail,verifiedAccount,sectionCode,chapter,mode,score,maxScore,accuracyPct,completionTimeSec,leaderboardRank,computedPercentageGrade'
     )
-    expect(lines[1]).toBe('Maria,BSED-1A,Ch.1,chapter,11,11,100,40,1,100')
-    expect(lines[2]).toBe('Jose,BSED-1A,Ch.1,chapter,9,11,82,55,2,81.87')
+    expect(lines[1]).toBe('Maria Clara,maria@univ.edu.ph,Yes,BSED-1A,Ch.1,chapter,11,11,100,40,1,100')
+    expect(lines[2]).toBe('Jose,,No,BSED-1A,Ch.1,chapter,9,11,82,55,2,81.87')
   })
 })

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react'
 import {
   Award,
+  BadgeCheck,
   Download,
   GraduationCap,
   KeyRound,
@@ -276,8 +277,24 @@ export default function GradebookPage() {
                       ) : (
                         rows.map((row, idx) => (
                           <tr key={`${row.studentIdentifier}-${idx}`} className="hover:bg-[var(--sq-bg-elevated)]/40">
-                            <td className="px-3 py-2 font-semibold text-[var(--sq-ink-primary)]">
-                              {row.studentIdentifier}
+                            <td className="px-3 py-2">
+                              <div className="flex items-center gap-1.5 font-semibold text-[var(--sq-ink-primary)]">
+                                <span>{row.studentIdentifier}</span>
+                                {row.verifiedAccount && (
+                                  <span
+                                    title="Verified Student Account"
+                                    aria-label="Verified Student Account"
+                                    className="inline-flex items-center text-[var(--sq-accent-emerald)]"
+                                  >
+                                    <BadgeCheck className="h-3.5 w-3.5" />
+                                  </span>
+                                )}
+                              </div>
+                              {row.userEmail && (
+                                <p className="text-[10.5px] text-[var(--sq-ink-muted)]">
+                                  {row.userEmail}
+                                </p>
+                              )}
                             </td>
                             <td className="px-3 py-2">{row.sectionCode || '—'}</td>
                             <td className="px-3 py-2 capitalize">{row.mode}</td>

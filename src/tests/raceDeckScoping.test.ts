@@ -5,7 +5,6 @@ import {
   createGame,
   createRng,
   getCanonicalSlotIndex,
-  NATIVE_CARDS,
 } from '../engine'
 
 describe('Race Deck Scoping & Draw Pile Capping', () => {

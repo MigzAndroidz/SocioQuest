@@ -1,8 +1,9 @@
 'use client'
 
-import React from 'react'
-import { Award, Cloud, HardDrive, RefreshCw, Timer, X } from 'lucide-react'
+import React, { useMemo } from 'react'
+import { Award, BadgeCheck, Cloud, HardDrive, RefreshCw, Timer, Users, X } from 'lucide-react'
 import { CHAPTERS, type ChapterId } from '../../data/cards.schema'
+import { useAuthStore } from '../../state/authStore'
 import {
   filterAndRankLeaderboard,
   useLeaderboardStore,
@@ -31,15 +32,32 @@ export const LeaderboardModal: React.FC = () => {
     entries,
     modeFilter,
     chapterFilter,
+    sectionFilter,
     closeModal,
     setModeFilter,
     setChapterFilter,
+    setSectionFilter,
     refreshLeaderboard,
   } = useLeaderboardStore()
+  const authUser = useAuthStore((s) => s.user)
+  const authSection = authUser?.sectionCode
+
+  const availableSections = useMemo(() => {
+    const set = new Set<string>()
+    if (authSection) {
+      set.add(authSection.trim())
+    }
+    for (const entry of entries) {
+      const s = entry.sectionCode?.trim()
+      if (s) set.add(s)
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b))
+  }, [authSection, entries])
 
   const ranked = filterAndRankLeaderboard(entries, {
     mode: modeFilter,
     chapter: chapterFilter,
+    section: sectionFilter,
   })
 
   return (
@@ -155,6 +173,44 @@ export const LeaderboardModal: React.FC = () => {
               </button>
             ))}
           </div>
+
+          {availableSections.length > 0 && (
+            <div
+              className="flex flex-wrap items-center gap-1.5"
+              role="group"
+              aria-label="Filter leaderboard by class league"
+            >
+              <span className="inline-flex items-center gap-1 text-[10.5px] font-bold uppercase tracking-wider text-[var(--sq-ink-muted)] mr-1">
+                <Users className="h-3 w-3 text-[var(--sq-accent-gold)]" aria-hidden="true" />
+                League:
+              </span>
+              <button
+                type="button"
+                onClick={() => setSectionFilter('all')}
+                className={`min-h-[30px] cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                  sectionFilter === 'all'
+                    ? 'bg-[var(--sq-accent-gold)] text-[var(--sq-accent-gold-ink)]'
+                    : 'border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)]'
+                }`}
+              >
+                Global
+              </button>
+              {availableSections.map((sec) => (
+                <button
+                  key={sec}
+                  type="button"
+                  onClick={() => setSectionFilter(sec)}
+                  className={`min-h-[30px] cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                    sectionFilter.toLowerCase() === sec.toLowerCase()
+                      ? 'bg-[var(--sq-accent-gold)] text-[var(--sq-accent-gold-ink)]'
+                      : 'border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)]'
+                  }`}
+                >
+                  {sec}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Rankings List */}
@@ -194,6 +250,15 @@ export const LeaderboardModal: React.FC = () => {
                         <span className="truncate text-sm font-bold text-[var(--sq-ink-primary)]">
                           {entry.nickname}
                         </span>
+                        {entry.isVerified && (
+                          <span
+                            title="Verified Student Account"
+                            aria-label="Verified Student Account"
+                            className="inline-flex shrink-0 items-center text-[var(--sq-accent-emerald)]"
+                          >
+                            <BadgeCheck className="h-4 w-4" />
+                          </span>
+                        )}
                         {entry.sectionCode && (
                           <span className="rounded-full bg-[var(--sq-bg-elevated)] px-2 py-0.5 text-[10px] font-semibold text-[var(--sq-ink-muted)]">
                             {entry.sectionCode}
@@ -202,7 +267,7 @@ export const LeaderboardModal: React.FC = () => {
                       </div>
                       <p className="text-[11px] text-[var(--sq-ink-muted)]">
                         {MODE_LABELS[entry.mode]}
-                        {entry.chapter ? ` · Ch.${entry.chapter}` : ' · All Era'}
+                        {entry.chapter ? ` · Ch.${entry.chapter}` : ' · Quick Blitz'}
                       </p>
                     </div>
                   </div>
