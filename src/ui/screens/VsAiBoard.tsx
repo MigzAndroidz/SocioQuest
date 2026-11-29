@@ -359,17 +359,6 @@ export const VsAiBoard: React.FC = () => {
                   role="group"
                   aria-label="Chapter Deck Scope"
                 >
-                  <button
-                    type="button"
-                    onClick={() => setChapterFilter(null)}
-                    className={`min-h-[38px] cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-                      chapterFilter === null
-                        ? 'bg-[var(--sq-accent-crimson)] text-white'
-                        : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
-                    }`}
-                  >
-                    All Era
-                  </button>
                   {CHAPTERS.map((ch) => {
                     const active = chapterFilter === ch.chapter
                     return (
@@ -377,17 +366,54 @@ export const VsAiBoard: React.FC = () => {
                         key={ch.chapter}
                         type="button"
                         onClick={() => setChapterFilter(ch.chapter as ChapterId)}
-                        className={`min-h-[38px] cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                        title={`Chapter ${ch.chapter}: ${ch.title} (${ch.eraSpan})`}
+                        className={`min-h-[38px] cursor-pointer rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-semibold transition-colors ${
                           active
-                            ? 'bg-[var(--sq-accent-crimson)] text-white'
+                            ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
                             : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
                         }`}
                       >
-                        Ch.{ch.chapter}
+                        Ch. {ch.chapter}
                       </button>
                     )
                   })}
+                  <button
+                    type="button"
+                    onClick={() => setChapterFilter(null)}
+                    title="Quick Blitz: 12 curated cards across all 4 chapters"
+                    className={`min-h-[38px] cursor-pointer rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-semibold transition-colors ${
+                      chapterFilter === null
+                        ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
+                        : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
+                    }`}
+                  >
+                    Quick Blitz (12 Cards)
+                  </button>
                 </div>
+              </div>
+
+              {/* Active Chapter / Mode Description Banner */}
+              <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--sq-ink-muted)]">
+                <p className="truncate">
+                  {chapterFilter ? (
+                    <>
+                      <span className="font-bold text-[var(--sq-accent-crimson)]">
+                        Chapter {chapterFilter}: {CHAPTERS.find((c) => c.chapter === chapterFilter)?.title}
+                      </span>{' '}
+                      ({CHAPTERS.find((c) => c.chapter === chapterFilter)?.eraSpan}) · 4-card Paunahan Race
+                    </>
+                  ) : (
+                    <>
+                      <span className="font-bold text-[var(--sq-accent-gold)]">
+                        Quick Blitz (12 Cards)
+                      </span>{' '}
+                      · 3 events per chapter across 1869–1901 · 4-card Paunahan Race
+                    </>
+                  )}
+                </p>
+                <span className="shrink-0 font-medium text-[11px] text-[var(--sq-ink-muted)]">
+                  {game.drawPile.length} penalty {game.drawPile.length === 1 ? 'card' : 'cards'} in pile
+                </span>
               </div>
 
               {/* 2-Player Scoreboard */}

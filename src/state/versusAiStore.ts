@@ -66,6 +66,7 @@ function clearAiTimer(): void {
 
 const INITIAL_VS_AI_GAME = createGame({
   mode: 'versus-ai',
+  chapter: 1,
   aiSkill: 'medium',
   seed: 'initial-vs-ai',
   nowMs: 0,
@@ -74,7 +75,7 @@ const INITIAL_VS_AI_GAME = createGame({
 export const useVersusAiStore = create<VersusAiStore>((set, get) => ({
   initialized: false,
   aiSkill: 'medium',
-  chapterFilter: null,
+  chapterFilter: 1,
   game: INITIAL_VS_AI_GAME,
   selectedCardId: INITIAL_VS_AI_GAME.players[0]?.hand[0]?.id ?? null,
   turnStartedAtMs: 0,

@@ -26,6 +26,7 @@ export function createVersusAiGameState(options: CreateGameOptions): GameState {
   const prepared = buildRaceDeck(rng, {
     chapter: options.chapter ?? null,
     cards: cardsPool,
+    playerCount: 2,
   })
 
   const humanHand = prepared.cards.slice(0, VERSUS_AI_HAND_SIZE)
@@ -121,10 +122,28 @@ export function applyVersusAiMoveStep(
   let penaltyCardDrawn: typeof resolution.card | null = null
   let nextDrawPile = state.drawPile
 
-  if (!resolution.isCorrect && state.drawPile.length > 0) {
-    const [drawn, ...rest] = state.drawPile
-    penaltyCardDrawn = drawn ?? null
-    nextDrawPile = rest
+  if (!resolution.isCorrect) {
+    if (state.drawPile.length > 0) {
+      const [drawn, ...rest] = state.drawPile
+      penaltyCardDrawn = drawn ?? null
+      nextDrawPile = rest
+    } else {
+      // Find an unused reserve card from NATIVE_CARDS so a mistake never empties the hand
+      const usedIds = new Set([
+        ...state.timeline.map((t) => t.card.id),
+        ...state.players.flatMap((p) => p.hand.map((c) => c.id)),
+      ])
+      const candidate =
+        (state.chapter
+          ? NATIVE_CARDS.filter((c) => c.chapter === state.chapter)
+          : NATIVE_CARDS
+        ).find((c) => !usedIds.has(c.id)) ??
+        NATIVE_CARDS.find((c) => !usedIds.has(c.id))
+
+      if (candidate) {
+        penaltyCardDrawn = candidate
+      }
+    }
   }
 
   const nextHand = penaltyCardDrawn
@@ -146,7 +165,7 @@ export function applyVersusAiMoveStep(
       : p
   )
 
-  const hasWon = nextHand.length === 0
+  const hasWon = Boolean(resolution.isCorrect && nextHand.length === 0)
   const outcome: MoveOutcome = {
     moveNumber: state.moveLog.length + 1,
     playerId: activePlayer.id,

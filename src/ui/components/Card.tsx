@@ -18,6 +18,7 @@ interface PlacedTimelineCardProps {
   entry: TimelineEntry
   isNewlyPlaced?: boolean
   isSelected?: boolean
+  isCompacted?: boolean
   ownerLabel?: string
   onSelect?: (card: HistoricalCard) => void
   cardRef?: (el: HTMLDivElement | null) => void
@@ -27,6 +28,7 @@ export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
   entry,
   isNewlyPlaced = false,
   isSelected = false,
+  isCompacted = false,
   ownerLabel,
   onSelect,
   cardRef,
@@ -110,7 +112,9 @@ export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
         }
         animate={{ rotateX: 0, opacity: 1 }}
         transition={{ duration: reducedMotion ? 0 : 0.28, ease: 'easeOut' }}
-        className={`absolute left-1/2 top-0.5 z-20 -translate-x-1/2 inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-bold tracking-tight shadow-sm ${pillClasses}`}
+        className={`absolute left-1/2 top-0.5 z-20 -translate-x-1/2 inline-flex items-center gap-1 whitespace-nowrap rounded-full border tracking-tight shadow-sm ${pillClasses} ${
+          isCompacted ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[11px] font-bold'
+        }`}
       >
         {isSeed ? (
           <Anchor className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -127,24 +131,36 @@ export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
         type="button"
         onClick={() => onSelect?.(card)}
         aria-label={`${card.title}, ${card.displayDate}, ${statusText}. Click to inspect explanation.`}
-        className={`group relative flex h-[126px] w-[166px] sm:w-[190px] cursor-pointer flex-col justify-between rounded-xl border p-3 pt-3.5 text-left transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${cardSurfaceClasses} ${
+        className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border text-left transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${cardSurfaceClasses} ${
+          isCompacted
+            ? 'h-[114px] sm:h-[120px] w-[136px] sm:w-[154px] p-2.5 pt-3'
+            : 'h-[126px] w-[166px] sm:w-[190px] p-3 pt-3.5'
+        } ${
           isSelected
             ? 'ring-2 ring-[var(--sq-accent-gold)] border-[var(--sq-accent-gold)]'
             : ''
         }`}
       >
-        <h3 className="text-[13px] font-semibold leading-snug text-[var(--sq-ink-primary)] line-clamp-3">
+        <h3
+          className={`font-semibold leading-snug text-[var(--sq-ink-primary)] line-clamp-3 ${
+            isCompacted ? 'text-xs' : 'text-[13px]'
+          }`}
+        >
           {card.title}
         </h3>
 
-        <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-[var(--sq-border-subtle)] pt-2">
-          <span className="inline-flex items-center gap-1.5 text-[10.5px] font-medium text-[var(--sq-ink-muted)] truncate">
+        <div
+          className={`flex items-center justify-between gap-1 border-t border-[var(--sq-border-subtle)] ${
+            isCompacted ? 'mt-1 pt-1.5' : 'mt-2 pt-2'
+          }`}
+        >
+          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[var(--sq-ink-muted)] truncate">
             <span
               className={`h-1.5 w-1.5 shrink-0 rounded-full ${CATEGORY_DOT_CLASS[card.category]}`}
             />
             <span className="truncate">{card.category}</span>
           </span>
-          <span className="shrink-0 text-[9.5px] font-bold uppercase tracking-wider text-[var(--sq-ink-muted)]">
+          <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider text-[var(--sq-ink-muted)]">
             {isSeed ? 'Seed' : ownerLabel ?? (wasCorrect ? 'OK' : 'Miss')}
           </span>
         </div>

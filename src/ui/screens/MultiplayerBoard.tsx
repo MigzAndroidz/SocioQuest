@@ -393,7 +393,7 @@ export const MultiplayerBoard: React.FC = () => {
                   </span>
                 </div>
 
-                {/* Participants List */}
+                {/* Connected Racers List */}
                 <div className="mt-4 space-y-2">
                   <p className="text-xs font-bold uppercase tracking-wider text-[var(--sq-ink-muted)]">
                     Connected Racers ({connectedCount} / 4)
@@ -429,6 +429,54 @@ export const MultiplayerBoard: React.FC = () => {
                         )}
                       </div>
                     ))}
+                  </div>
+                </div>
+
+                {/* Match Deck Scope Info / Host Selector */}
+                <div className="mt-4 rounded-xl border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)] p-3 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="font-bold text-[var(--sq-ink-primary)]">
+                        Match Deck Scope:
+                      </span>{' '}
+                      <span className="text-[var(--sq-ink-secondary)]">
+                        {chapterFilter
+                          ? `Chapter ${chapterFilter}: ${
+                              CHAPTERS.find((c) => c.chapter === chapterFilter)?.title
+                            } (${CHAPTERS.find((c) => c.chapter === chapterFilter)?.eraSpan})`
+                          : 'Quick Blitz (12 Cards across Chapters 1–4)'}
+                      </span>
+                    </div>
+
+                    {isHost && (
+                      <div className="flex flex-wrap gap-1">
+                        {CHAPTERS.map((ch) => (
+                          <button
+                            key={ch.chapter}
+                            type="button"
+                            onClick={() => setChapterFilter(ch.chapter as ChapterId)}
+                            className={`min-h-[32px] cursor-pointer rounded-lg px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                              chapterFilter === ch.chapter
+                                ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
+                                : 'border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
+                            }`}
+                          >
+                            Ch. {ch.chapter}
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={() => setChapterFilter(null)}
+                          className={`min-h-[32px] cursor-pointer rounded-lg px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                            chapterFilter === null
+                              ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
+                              : 'border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
+                          }`}
+                        >
+                          Quick Blitz
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
 
@@ -505,35 +553,44 @@ export const MultiplayerBoard: React.FC = () => {
                     </div>
                     <div>
                       <span className="block font-semibold text-[var(--sq-ink-secondary)]">
-                        Deck Scope
+                        Chapter Deck Scope
                       </span>
                       <div className="mt-1.5 flex flex-wrap gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setChapterFilter(null)}
-                          className={`min-h-[36px] cursor-pointer rounded-full px-3 py-1 text-xs font-semibold ${
-                            chapterFilter === null
-                              ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)]'
-                              : 'border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)] text-[var(--sq-ink-secondary)]'
-                          }`}
-                        >
-                          All Era
-                        </button>
                         {CHAPTERS.map((ch) => (
                           <button
                             key={ch.chapter}
                             type="button"
                             onClick={() => setChapterFilter(ch.chapter as ChapterId)}
-                            className={`min-h-[36px] cursor-pointer rounded-full px-2.5 py-1 text-xs font-semibold ${
+                            title={`${ch.title} (${ch.eraSpan})`}
+                            className={`min-h-[36px] cursor-pointer rounded-full px-3 py-1 text-xs font-semibold ${
                               chapterFilter === ch.chapter
-                                ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)]'
-                                : 'border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)] text-[var(--sq-ink-secondary)]'
+                                ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)] shadow-xs'
+                                : 'border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)] text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
                             }`}
                           >
-                            Ch.{ch.chapter}
+                            Ch. {ch.chapter}
                           </button>
                         ))}
+                        <button
+                          type="button"
+                          onClick={() => setChapterFilter(null)}
+                          title="Quick Blitz: 12 curated cards across Chapters 1–4"
+                          className={`min-h-[36px] cursor-pointer rounded-full px-3 py-1 text-xs font-semibold ${
+                            chapterFilter === null
+                              ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)] shadow-xs'
+                              : 'border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)] text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
+                          }`}
+                        >
+                          Quick Blitz (12 Cards)
+                        </button>
                       </div>
+                      <p className="mt-1.5 text-[11px] text-[var(--sq-ink-muted)]">
+                        {chapterFilter
+                          ? `${CHAPTERS.find((c) => c.chapter === chapterFilter)?.title} (${
+                              CHAPTERS.find((c) => c.chapter === chapterFilter)?.eraSpan
+                            }) · 4-card Paunahan Race`
+                          : 'Quick Blitz: 12 curated cards across Chapters 1–4 · 4-card Paunahan Race'}
+                      </p>
                     </div>
                     <button
                       type="button"

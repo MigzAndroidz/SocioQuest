@@ -119,7 +119,7 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
   localNickname: '',
   localSectionCode: '',
   isHost: false,
-  chapterFilter: null,
+  chapterFilter: 1,
   participants: [],
   game: null,
   selectedCardId: null,

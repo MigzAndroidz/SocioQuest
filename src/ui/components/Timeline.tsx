@@ -1,7 +1,7 @@
 'use client'
 
-import React, { useEffect, useRef } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import React, { useEffect, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight, LayoutGrid, MoveHorizontal } from 'lucide-react'
 import type { HistoricalCard, TimelineEntry } from '../../engine'
 import { describeSlotPosition } from '../../state/soloPersistence'
 import { PlacedTimelineCard } from './Card'
@@ -28,12 +28,15 @@ export const Timeline: React.FC<TimelineProps> = ({
   onPlaceAtSlot,
   onSelectCard,
 }) => {
+  const [isWrapView, setIsWrapView] = useState(false)
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const cardRefs = useRef<Map<string, HTMLDivElement>>(new Map())
   const slotRefs = useRef<Map<number, HTMLButtonElement>>(new Map())
 
+  const isCompacted = timeline.length >= 5
+
   useEffect(() => {
-    if (!newlyPlacedCardId) return
+    if (!newlyPlacedCardId || isWrapView) return
     const timer = window.setTimeout(() => {
       const target = cardRefs.current.get(newlyPlacedCardId)
       target?.scrollIntoView({
@@ -41,9 +44,9 @@ export const Timeline: React.FC<TimelineProps> = ({
         inline: 'center',
         block: 'nearest',
       })
-    }, 80)
+    }, 90)
     return () => window.clearTimeout(timer)
-  }, [newlyPlacedCardId, timeline.length])
+  }, [newlyPlacedCardId, timeline.length, isWrapView])
 
   useEffect(() => {
     if (keyboardSlotIndex === null) return
@@ -60,46 +63,91 @@ export const Timeline: React.FC<TimelineProps> = ({
   }
 
   return (
-    <div className="relative w-full max-w-full">
-      {/* Desktop horizontal track scroll helpers */}
-      <div className="pointer-events-none mx-auto hidden max-w-6xl justify-end gap-1.5 px-6 sm:flex">
-        <button
-          type="button"
-          onClick={() => scrollBy(-260)}
-          aria-label="Scroll timeline left"
-          className="pointer-events-auto inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-muted)] transition-colors hover:border-[var(--sq-accent-gold)] hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
-        >
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          onClick={() => scrollBy(260)}
-          aria-label="Scroll timeline right"
-          className="pointer-events-auto inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-muted)] transition-colors hover:border-[var(--sq-accent-gold)] hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
-        >
-          <ChevronRight className="h-4 w-4" />
-        </button>
+    <div className="relative mx-auto w-full max-w-6xl px-3 sm:px-4 md:px-6">
+      {/* Top toolbar: Status count & view mode toggle controls */}
+      <div className="mb-1 flex items-center justify-between gap-2 px-1 text-xs">
+        <div className="flex items-center gap-1.5 text-[var(--sq-ink-muted)]">
+          <span className="font-semibold text-[var(--sq-ink-primary)]">
+            Timeline Track
+          </span>
+          <span>·</span>
+          <span>
+            {timeline.length} {timeline.length === 1 ? 'card' : 'cards'}
+          </span>
+          {isCompacted && (
+            <span className="rounded-full bg-[var(--sq-bg-elevated)] px-2 py-0.5 text-[10px] font-semibold text-[var(--sq-accent-gold)]">
+              Compact View
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          {/* Wrap / Full View Toggle button */}
+          <button
+            type="button"
+            onClick={() => setIsWrapView((prev) => !prev)}
+            aria-label={
+              isWrapView
+                ? 'Switch to horizontal scroll track'
+                : 'Switch to wrapped multi-line view'
+            }
+            title={isWrapView ? 'Horizontal Scroll Track' : 'Wrap / Full View'}
+            className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-3 py-1 text-xs font-semibold text-[var(--sq-ink-secondary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)] hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+          >
+            {isWrapView ? (
+              <>
+                <MoveHorizontal
+                  className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]"
+                  aria-hidden="true"
+                />
+                <span className="hidden sm:inline">Scroll View</span>
+              </>
+            ) : (
+              <>
+                <LayoutGrid
+                  className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]"
+                  aria-hidden="true"
+                />
+                <span className="hidden sm:inline">Wrap View</span>
+              </>
+            )}
+          </button>
+
+          {/* Desktop horizontal track scroll arrows (hidden in wrap mode) */}
+          {!isWrapView && (
+            <div className="hidden items-center gap-1 sm:flex">
+              <button
+                type="button"
+                onClick={() => scrollBy(-260)}
+                aria-label="Scroll timeline left"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-muted)] transition-colors hover:border-[var(--sq-accent-gold)] hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollBy(260)}
+                aria-label="Scroll timeline right"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-muted)] transition-colors hover:border-[var(--sq-accent-gold)] hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Horizontal scroll container — never overflows outer page */}
-      <div
-        ref={scrollRef}
-        className="timeline-scroll relative w-full overflow-x-auto overscroll-x-contain py-1.5 sm:py-2"
-      >
-        <div className="relative mx-auto flex w-max min-w-full items-center justify-center px-4 py-3 sm:px-10 sm:py-4">
-          <div className="relative flex items-center gap-2 sm:gap-2.5">
-            {/* Glowing horizontal track line */}
-            <div
-              aria-hidden="true"
-              className="sq-timeline-line pointer-events-none absolute left-4 right-4 top-[calc(50%+6px)] h-[2px] -translate-y-1/2"
-            />
-
+      {isWrapView ? (
+        /* Wrapped multi-line full view (no horizontal scrolling required) */
+        <div className="relative mx-auto rounded-2xl border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)]/60 p-3 sm:p-5 shadow-xs">
+          <div className="relative flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
             <Slot
               slotIndex={0}
               variant="earlier"
               label={describeSlotPosition(timeline, 0)}
               disabled={!canPlace}
               isHighlighted={keyboardSlotIndex === 0}
+              isCompacted={isCompacted}
               onSelect={onPlaceAtSlot}
               slotRef={(el) => {
                 if (el) slotRefs.current.set(0, el)
@@ -113,6 +161,7 @@ export const Timeline: React.FC<TimelineProps> = ({
                   entry={entry}
                   isNewlyPlaced={entry.card.id === newlyPlacedCardId}
                   isSelected={inspectedCardId === entry.card.id}
+                  isCompacted={isCompacted}
                   ownerLabel={getOwnerLabel?.(entry)}
                   onSelect={onSelectCard}
                   cardRef={(el) => {
@@ -128,6 +177,7 @@ export const Timeline: React.FC<TimelineProps> = ({
                     label={describeSlotPosition(timeline, idx + 1)}
                     disabled={!canPlace}
                     isHighlighted={keyboardSlotIndex === idx + 1}
+                    isCompacted={isCompacted}
                     onSelect={onPlaceAtSlot}
                     slotRef={(el) => {
                       if (el) slotRefs.current.set(idx + 1, el)
@@ -144,6 +194,7 @@ export const Timeline: React.FC<TimelineProps> = ({
               label={describeSlotPosition(timeline, timeline.length)}
               disabled={!canPlace}
               isHighlighted={keyboardSlotIndex === timeline.length}
+              isCompacted={isCompacted}
               onSelect={onPlaceAtSlot}
               slotRef={(el) => {
                 if (el) slotRefs.current.set(timeline.length, el)
@@ -152,7 +203,84 @@ export const Timeline: React.FC<TimelineProps> = ({
             />
           </div>
         </div>
-      </div>
+      ) : (
+        /* Horizontal scroll track with glowing line and smooth auto-scroll */
+        <div
+          ref={scrollRef}
+          className="timeline-scroll relative w-full overflow-x-auto overscroll-x-contain rounded-2xl py-1.5 sm:py-2"
+        >
+          <div className="relative mx-auto flex w-max min-w-full items-center justify-center px-6 py-3 sm:px-12 sm:py-4">
+            <div className="relative flex items-center gap-2 sm:gap-2.5">
+              {/* Glowing horizontal track line */}
+              <div
+                aria-hidden="true"
+                className="sq-timeline-line pointer-events-none absolute left-4 right-4 top-[calc(50%+6px)] h-[2px] -translate-y-1/2"
+              />
+
+              <Slot
+                slotIndex={0}
+                variant="earlier"
+                label={describeSlotPosition(timeline, 0)}
+                disabled={!canPlace}
+                isHighlighted={keyboardSlotIndex === 0}
+                isCompacted={isCompacted}
+                onSelect={onPlaceAtSlot}
+                slotRef={(el) => {
+                  if (el) slotRefs.current.set(0, el)
+                  else slotRefs.current.delete(0)
+                }}
+              />
+
+              {timeline.map((entry, idx) => (
+                <React.Fragment key={entry.card.id}>
+                  <PlacedTimelineCard
+                    entry={entry}
+                    isNewlyPlaced={entry.card.id === newlyPlacedCardId}
+                    isSelected={inspectedCardId === entry.card.id}
+                    isCompacted={isCompacted}
+                    ownerLabel={getOwnerLabel?.(entry)}
+                    onSelect={onSelectCard}
+                    cardRef={(el) => {
+                      if (el) cardRefs.current.set(entry.card.id, el)
+                      else cardRefs.current.delete(entry.card.id)
+                    }}
+                  />
+
+                  {idx < timeline.length - 1 && (
+                    <Slot
+                      slotIndex={idx + 1}
+                      variant="between"
+                      label={describeSlotPosition(timeline, idx + 1)}
+                      disabled={!canPlace}
+                      isHighlighted={keyboardSlotIndex === idx + 1}
+                      isCompacted={isCompacted}
+                      onSelect={onPlaceAtSlot}
+                      slotRef={(el) => {
+                        if (el) slotRefs.current.set(idx + 1, el)
+                        else slotRefs.current.delete(idx + 1)
+                      }}
+                    />
+                  )}
+                </React.Fragment>
+              ))}
+
+              <Slot
+                slotIndex={timeline.length}
+                variant="later"
+                label={describeSlotPosition(timeline, timeline.length)}
+                disabled={!canPlace}
+                isHighlighted={keyboardSlotIndex === timeline.length}
+                isCompacted={isCompacted}
+                onSelect={onPlaceAtSlot}
+                slotRef={(el) => {
+                  if (el) slotRefs.current.set(timeline.length, el)
+                  else slotRefs.current.delete(timeline.length)
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
