@@ -48,6 +48,7 @@ export function createSoloGameState(options: CreateGameOptions): GameState {
     streak: 0,
     bestStreak: 0,
     mistakes: 0,
+    totalTimeMs: 0,
     connected: true,
     disconnectedAt: null,
     forfeited: false,
@@ -109,6 +110,7 @@ export function applySoloMoveStep(
     streak: nextStreak,
     bestStreak: Math.max(player.bestStreak, nextStreak),
     mistakes: resolution.isCorrect ? player.mistakes : player.mistakes + 1,
+    totalTimeMs: player.totalTimeMs + resolution.responseTimeMs,
   }
 
   const nextGuessHistory = [...state.guessHistory, resolution.isCorrect]
@@ -132,6 +134,7 @@ export function applySoloMoveStep(
     isCorrect: resolution.isCorrect,
     penaltyCardDrawn: null,
     livesAfterMove: nextLives,
+    responseTimeMs: resolution.responseTimeMs,
   }
 
   return {

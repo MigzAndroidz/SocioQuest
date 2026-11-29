@@ -40,6 +40,7 @@ export interface PlayerState {
   streak: number
   bestStreak: number
   mistakes: number
+  totalTimeMs: number
   connected: boolean
   disconnectedAt: number | null
   forfeited: boolean
@@ -55,6 +56,7 @@ export interface MoveOutcome {
   isCorrect: boolean
   penaltyCardDrawn: HistoricalCard | null
   livesAfterMove: number | null
+  responseTimeMs: number
   timedOut?: boolean
 }
 
@@ -109,6 +111,7 @@ export interface MoveAction {
   cardId: string
   slotIndex: number
   nowMs?: number
+  responseTimeMs?: number
 }
 
 export interface PlacementResolution {
@@ -118,4 +121,5 @@ export interface PlacementResolution {
   isCorrect: boolean
   nextTimeline: TimelineEntry[]
   nowMs: number
+  responseTimeMs: number
 }

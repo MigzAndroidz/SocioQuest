@@ -74,6 +74,7 @@ export function createMultiplayerGameState(
       streak: 0,
       bestStreak: 0,
       mistakes: 0,
+      totalTimeMs: 0,
       connected: true,
       disconnectedAt: null,
       forfeited: false,
@@ -155,6 +156,7 @@ export function applyMultiplayerMoveStep(
           streak: nextStreak,
           bestStreak: Math.max(p.bestStreak, nextStreak),
           mistakes: resolution.isCorrect ? p.mistakes : p.mistakes + 1,
+          totalTimeMs: p.totalTimeMs + resolution.responseTimeMs,
         }
       : p
   )
@@ -170,6 +172,7 @@ export function applyMultiplayerMoveStep(
     isCorrect: resolution.isCorrect,
     penaltyCardDrawn,
     livesAfterMove: null,
+    responseTimeMs: resolution.responseTimeMs,
   }
 
   const nextTurnIndex = hasWon

@@ -12,9 +12,9 @@ import type {
 export const VERSUS_AI_HAND_SIZE = 4
 
 export const AI_OPPONENT_NAMES: Record<AiSkill, string> = {
-  easy: 'Katipunero Bot (Easy)',
-  medium: 'Ilustrado Bot (Medium)',
-  hard: 'Archivist Bot (Hard)',
+  easy: 'Katipunero Bot',
+  medium: 'Ilustrado Scholar',
+  hard: 'Archivist Supremo',
 }
 
 export function createVersusAiGameState(options: CreateGameOptions): GameState {
@@ -46,6 +46,7 @@ export function createVersusAiGameState(options: CreateGameOptions): GameState {
     streak: 0,
     bestStreak: 0,
     mistakes: 0,
+    totalTimeMs: 0,
     connected: true,
     disconnectedAt: null,
     forfeited: false,
@@ -62,6 +63,7 @@ export function createVersusAiGameState(options: CreateGameOptions): GameState {
     streak: 0,
     bestStreak: 0,
     mistakes: 0,
+    totalTimeMs: 0,
     connected: true,
     disconnectedAt: null,
     forfeited: false,
@@ -139,6 +141,7 @@ export function applyVersusAiMoveStep(
           streak: nextStreak,
           bestStreak: Math.max(p.bestStreak, nextStreak),
           mistakes: resolution.isCorrect ? p.mistakes : p.mistakes + 1,
+          totalTimeMs: p.totalTimeMs + resolution.responseTimeMs,
         }
       : p
   )
@@ -154,6 +157,7 @@ export function applyVersusAiMoveStep(
     isCorrect: resolution.isCorrect,
     penaltyCardDrawn,
     livesAfterMove: null,
+    responseTimeMs: resolution.responseTimeMs,
   }
 
   return {

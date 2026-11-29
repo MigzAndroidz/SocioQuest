@@ -13,6 +13,7 @@ import type {
   GameState,
   HistoricalCard,
   MoveAction,
+  PlayerState,
   TimelineEntry,
 } from './types'
 
@@ -180,13 +181,22 @@ export function applyMove(state: GameState, action: MoveAction): GameState {
       action.slotIndex
     )
 
+  const nowMs = action.nowMs ?? state.updatedAt + 1
+  const responseTimeMs =
+    action.responseTimeMs !== undefined
+      ? Math.max(0, action.responseTimeMs)
+      : action.nowMs !== undefined
+        ? Math.max(0, action.nowMs - state.updatedAt)
+        : 0
+
   const resolution = {
     card: cardToPlace,
     chosenSlotIndex: action.slotIndex,
     insertedSlotIndex,
     isCorrect,
     nextTimeline,
-    nowMs: action.nowMs ?? state.updatedAt + 1,
+    nowMs,
+    responseTimeMs,
   }
 
   switch (state.mode) {
@@ -206,4 +216,44 @@ export function applyMove(state: GameState, action: MoveAction): GameState {
 
 export function buildEmojiGrid(guessHistory: readonly boolean[]): string {
   return guessHistory.map((ok) => (ok ? '🟩' : '🟥')).join('')
+}
+
+export function computePlayerAccuracy(player: Pick<PlayerState, 'score' | 'mistakes'>): number {
+  const attempts = player.score + player.mistakes
+  if (attempts <= 0) return 0
+  return Math.round((player.score / attempts) * 100)
+}
+
+/**
+ * Ranks players in a Timeline Race match: non-forfeited first, fewest cards
+ * remaining first, then score desc, accuracy desc, and totalTimeMs asc.
+ */
+export function rankRacePlayers(players: readonly PlayerState[]): PlayerState[] {
+  return [...players].sort((a, b) => {
+    if (a.forfeited !== b.forfeited) return a.forfeited ? 1 : -1
+    if (a.hand.length !== b.hand.length) return a.hand.length - b.hand.length
+    if (b.score !== a.score) return b.score - a.score
+    const accDiff = computePlayerAccuracy(b) - computePlayerAccuracy(a)
+    if (accDiff !== 0) return accDiff
+    return a.totalTimeMs - b.totalTimeMs
+  })
+}
+
+export interface LeaderboardSortable {
+  score: number
+  accuracyPct: number
+  totalTimeMs: number
+}
+
+/**
+ * Sorts leaderboard records per faculty spec: score desc, accuracy desc, totalTimeMs asc.
+ */
+export function sortLeaderboardEntries<T extends LeaderboardSortable>(
+  entries: readonly T[]
+): T[] {
+  return [...entries].sort((a, b) => {
+    if (b.score !== a.score) return b.score - a.score
+    if (b.accuracyPct !== a.accuracyPct) return b.accuracyPct - a.accuracyPct
+    return a.totalTimeMs - b.totalTimeMs
+  })
 }
