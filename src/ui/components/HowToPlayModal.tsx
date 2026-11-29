@@ -113,8 +113,8 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
           <div className="flex items-center gap-2.5 rounded-xl bg-[var(--sq-bg-elevated)] px-3.5 py-2.5 text-xs text-[var(--sq-ink-secondary)]">
             <BookOpen className="h-4 w-4 shrink-0 text-[var(--sq-accent-gold)]" />
             <span>
-              Capstone Study <span className="font-semibold">URDO-RF-2026-001</span> ·
-              First-Year Social Studies Philippine Revolution Timeline
+              Philippine Revolution Timeline Card Game (1869–1901) ·
+              First-Year Social Studies Educational History Archive
             </span>
           </div>
         </div>

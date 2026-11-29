@@ -13,7 +13,6 @@ import {
   type HistoricalCard,
 } from '../engine'
 import { useLeaderboardStore } from './leaderboardStore'
-import { useResearchStore } from './researchStore'
 
 export interface RaceMoveFeedback {
   moveNumber: number
@@ -104,8 +103,6 @@ export const useVersusAiStore = create<VersusAiStore>((set, get) => ({
       nowMs,
     })
 
-    useResearchStore.getState().rotateGameSession()
-
     set({
       initialized: true,
       aiSkill,
@@ -166,17 +163,6 @@ export const useVersusAiStore = create<VersusAiStore>((set, get) => ({
     const nextHumanHand = nextGame.players[0].hand
     const isFinished = nextGame.status === 'finished'
 
-    const research = useResearchStore.getState()
-    research.recordMoveTelemetry({
-      mode: 'versus-ai',
-      chapter: nextGame.chapter,
-      cardId: activeCard.id,
-      chosenSlot: slotIndex,
-      trueSlot: outcome.insertedSlotIndex,
-      isCorrect: outcome.isCorrect,
-      responseTimeMs,
-    })
-
     const feedback: RaceMoveFeedback = {
       moveNumber: outcome.moveNumber,
       playerId: human.id,
@@ -201,21 +187,10 @@ export const useVersusAiStore = create<VersusAiStore>((set, get) => ({
     })
 
     if (isFinished) {
-      research.incrementRoundsPlayed()
       const humanAfter = nextGame.players[0]
-      const pCode =
-        research.sessionMode === 'research'
-          ? (research.participantCode ?? undefined)
-          : undefined
-      const sCode =
-        research.sessionMode === 'research'
-          ? (research.sectionCode ?? undefined)
-          : undefined
       void useLeaderboardStore.getState().recordEntry({
         id: `vsai-${nextGame.id}`,
-        participantCode: pCode,
-        sectionCode: sCode,
-        nickname: pCode ?? humanAfter.name,
+        nickname: humanAfter.name,
         mode: 'versus-ai',
         chapter: nextGame.chapter,
         score: humanAfter.score,
@@ -285,22 +260,10 @@ export const useVersusAiStore = create<VersusAiStore>((set, get) => ({
     })
 
     if (isFinished) {
-      const research = useResearchStore.getState()
-      research.incrementRoundsPlayed()
       const humanAfter = nextGame.players[0]
-      const pCode =
-        research.sessionMode === 'research'
-          ? (research.participantCode ?? undefined)
-          : undefined
-      const sCode =
-        research.sessionMode === 'research'
-          ? (research.sectionCode ?? undefined)
-          : undefined
       void useLeaderboardStore.getState().recordEntry({
         id: `vsai-${nextGame.id}`,
-        participantCode: pCode,
-        sectionCode: sCode,
-        nickname: pCode ?? humanAfter.name,
+        nickname: humanAfter.name,
         mode: 'versus-ai',
         chapter: nextGame.chapter,
         score: humanAfter.score,

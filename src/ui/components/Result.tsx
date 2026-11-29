@@ -1,14 +1,10 @@
 'use client'
 
 import React, { useState } from 'react'
-import Link from 'next/link'
 import {
   Anchor,
-  ArrowRight,
   Award,
   Check,
-  ClipboardCheck,
-  Copy,
   Flame,
   RotateCcw,
   Share2,
@@ -18,9 +14,7 @@ import {
 import { CHAPTERS } from '../../data/cards.schema'
 import { buildEmojiGrid, SOLO_MAX_LIVES, type ChapterId, type TimelineEntry } from '../../engine'
 import { useLeaderboardStore } from '../../state/leaderboardStore'
-import { useResearchStore } from '../../state/researchStore'
 import {
-  buildResearchCode,
   buildShareText,
   formatDuration,
   formatShortDate,
@@ -59,10 +53,8 @@ export const Result: React.FC<ResultModalProps> = ({
   onReplayChapter,
 }) => {
   const [copiedShare, setCopiedShare] = useState(false)
-  const [copiedCode, setCopiedCode] = useState(false)
   const [reviewTab, setReviewTab] = useState<'all' | 'missed'>('all')
   const openLeaderboard = useLeaderboardStore((s) => s.openModal)
-  const sessionMode = useResearchStore((s) => s.sessionMode)
 
   const score = guessHistory.filter(Boolean).length
   const totalAttempted = guessHistory.length
@@ -86,16 +78,6 @@ export const Result: React.FC<ResultModalProps> = ({
     guessHistory,
   })
 
-  const researchCode = buildResearchCode({
-    uiMode,
-    chapter,
-    dateKey,
-    score,
-    totalCards: totalMysteryCards,
-    livesRemaining,
-    elapsedSeconds,
-  })
-
   const handleCopyShare = async () => {
     try {
       await navigator.clipboard.writeText(shareText)
@@ -103,16 +85,6 @@ export const Result: React.FC<ResultModalProps> = ({
       window.setTimeout(() => setCopiedShare(false), 2000)
     } catch {
       setCopiedShare(false)
-    }
-  }
-
-  const handleCopyResearchCode = async () => {
-    try {
-      await navigator.clipboard.writeText(researchCode)
-      setCopiedCode(true)
-      window.setTimeout(() => setCopiedCode(false), 2200)
-    } catch {
-      setCopiedCode(false)
     }
   }
 
@@ -279,39 +251,6 @@ export const Result: React.FC<ResultModalProps> = ({
                   </>
                 )}
               </button>
-
-              <button
-                type="button"
-                onClick={handleCopyResearchCode}
-                className="min-h-[44px] flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--sq-accent-gold)] bg-[var(--sq-accent-gold)]/15 px-4 py-2.5 text-sm font-semibold text-[var(--sq-ink-primary)] transition-colors hover:bg-[var(--sq-accent-gold)]/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
-              >
-                {copiedCode ? (
-                  <>
-                    <ClipboardCheck
-                      className="h-4 w-4 text-[var(--sq-accent-emerald)]"
-                      aria-hidden="true"
-                    />
-                    <span>Copied Research Code!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy
-                      className="h-4 w-4 text-[var(--sq-accent-gold)]"
-                      aria-hidden="true"
-                    />
-                    <span>Copy Research Code</span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            <div className="rounded-lg border border-dashed border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] px-3 py-2 text-center">
-              <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--sq-ink-muted)]">
-                URDO-RF-2026-001 Survey Telemetry
-              </p>
-              <code className="mt-0.5 block select-all break-all font-mono text-[11.5px] font-medium text-[var(--sq-ink-primary)]">
-                {researchCode}
-              </code>
             </div>
           </div>
 
@@ -433,16 +372,6 @@ export const Result: React.FC<ResultModalProps> = ({
               <Award className="h-4 w-4 text-[var(--sq-accent-gold)]" aria-hidden="true" />
               <span>Leaderboard</span>
             </button>
-            {sessionMode === 'research' && (
-              <Link
-                href="/study"
-                onClick={onClose}
-                className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[var(--sq-accent-emerald)] px-3.5 py-2 text-xs font-semibold text-white transition-opacity hover:opacity-90"
-              >
-                <span>Continue Study (Post-Test)</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            )}
           </div>
 
           {uiMode === 'chapter' && (

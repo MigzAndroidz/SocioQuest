@@ -14,19 +14,14 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
   AlertCircle,
-  ArrowRight,
   Award,
   BookOpen,
   Bot,
   Calendar,
-  Check,
   CheckCircle2,
-  Copy,
-  FlaskConical,
   HelpCircle,
   Moon,
   RotateCcw,
-  ShieldCheck,
   Sun,
   Swords,
   Timer,
@@ -43,7 +38,6 @@ import {
   type TimelineEntry,
 } from '../../engine'
 import { useLeaderboardStore } from '../../state/leaderboardStore'
-import { useResearchStore } from '../../state/researchStore'
 import { describeSlotPosition, formatShortDate } from '../../state/soloPersistence'
 import { useThemeStore } from '../../state/themeStore'
 import { useVersusAiStore } from '../../state/versusAiStore'
@@ -59,7 +53,6 @@ import { Hand } from '../components/Hand'
 import { HowToPlayModal } from '../components/HowToPlayModal'
 import { LeaderboardModal } from '../components/LeaderboardModal'
 import { Modal } from '../components/Modal'
-import { ResearchSessionBar } from '../components/ResearchSessionBar'
 import { InspectedCardBanner } from '../components/RevealPanel'
 import { Timeline } from '../components/Timeline'
 
@@ -103,9 +96,7 @@ export const VsAiBoard: React.FC = () => {
   const { theme, hydrateTheme, toggleTheme } = useThemeStore()
   const openLeaderboard = useLeaderboardStore((s) => s.openModal)
   const hydrateLeaderboard = useLeaderboardStore((s) => s.hydrateLocal)
-  const sessionMode = useResearchStore((s) => s.sessionMode)
   const [keyboardSlotIndex, setKeyboardSlotIndex] = useState<number | null>(null)
-  const [copiedCode, setCopiedCode] = useState(false)
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -206,22 +197,6 @@ export const VsAiBoard: React.FC = () => {
 
   const standings = rankRacePlayers(game.players)
   const humanWon = game.winnerId === human?.id
-  const humanAcc = human ? computePlayerAccuracy(human) : 0
-  const researchCode = `SQ-RESULT | Mode:VS-AI-${aiSkill.toUpperCase()}-${
-    chapterFilter ? `CH${chapterFilter}` : 'ALL'
-  } | Winner:${humanWon ? 'HUMAN' : 'AI'} | Score:${human?.score ?? 0} | Accuracy:${humanAcc}% | TimeMs:${
-    human?.totalTimeMs ?? 0
-  }`
-
-  const handleCopyCode = async () => {
-    try {
-      await navigator.clipboard.writeText(researchCode)
-      setCopiedCode(true)
-      window.setTimeout(() => setCopiedCode(false), 2000)
-    } catch {
-      setCopiedCode(false)
-    }
-  }
 
   return (
     <div className="relative min-h-dvh w-full max-w-full overflow-x-clip">
@@ -337,24 +312,6 @@ export const VsAiBoard: React.FC = () => {
                     )}
                   </button>
 
-                  <Link
-                    href="/study"
-                    aria-label="Open Guided Study Flow"
-                    title="Study Flow"
-                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-accent-crimson)] shadow-2xs transition-colors hover:border-[var(--sq-accent-crimson)]"
-                  >
-                    <FlaskConical className="h-4 w-4" />
-                  </Link>
-
-                  <Link
-                    href="/researcher"
-                    aria-label="Open Researcher Dashboard"
-                    title="Researcher Dashboard"
-                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)] hover:text-[var(--sq-ink-primary)]"
-                  >
-                    <ShieldCheck className="h-4 w-4" />
-                  </Link>
-
                   <button
                     type="button"
                     onClick={() => setShowHowToPlay(true)}
@@ -365,7 +322,6 @@ export const VsAiBoard: React.FC = () => {
                   </button>
                 </div>
               </div>
-              <ResearchSessionBar />
             </header>
 
             {/* ============================================================= */}
@@ -761,30 +717,6 @@ export const VsAiBoard: React.FC = () => {
               ))}
             </div>
 
-            {/* Research Telemetry Copy */}
-            <div className="space-y-2">
-              <button
-                type="button"
-                onClick={handleCopyCode}
-                className="min-h-[44px] flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[var(--sq-accent-gold)] bg-[var(--sq-accent-gold)]/15 px-4 py-2.5 text-sm font-semibold text-[var(--sq-ink-primary)] hover:bg-[var(--sq-accent-gold)]/25"
-              >
-                {copiedCode ? (
-                  <>
-                    <Check className="h-4 w-4 text-[var(--sq-accent-emerald)]" />
-                    <span>Copied Race Telemetry!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-4 w-4 text-[var(--sq-accent-gold)]" />
-                    <span>Copy Research Code</span>
-                  </>
-                )}
-              </button>
-              <code className="block select-all break-all rounded-lg border border-dashed border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] px-3 py-2 text-center font-mono text-[11px] text-[var(--sq-ink-primary)]">
-                {researchCode}
-              </code>
-            </div>
-
             {/* Chronological Timeline Review */}
             <div>
               <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--sq-ink-muted)]">
@@ -843,16 +775,6 @@ export const VsAiBoard: React.FC = () => {
                 <Award className="h-4 w-4 text-[var(--sq-accent-gold)]" />
                 <span>Leaderboard</span>
               </button>
-              {sessionMode === 'research' && (
-                <Link
-                  href="/study"
-                  onClick={() => setShowResults(false)}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl bg-[var(--sq-accent-emerald)] px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90"
-                >
-                  <span>Post-Test</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              )}
             </div>
             <button
               type="button"

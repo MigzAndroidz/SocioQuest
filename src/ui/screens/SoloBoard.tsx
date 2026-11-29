@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import {
   closestCenter,
   DndContext,
@@ -23,11 +22,9 @@ import {
   Calendar,
   ChevronDown,
   Flame,
-  FlaskConical,
   HelpCircle,
   Moon,
   RotateCcw,
-  ShieldCheck,
   Sparkles,
   Sun,
   Swords,
@@ -38,7 +35,6 @@ import { CHAPTERS, type CardDifficulty } from '../../data/cards.schema'
 import { SOLO_MAX_LIVES } from '../../engine'
 import { useGameStore } from '../../state/gameStore'
 import { useLeaderboardStore } from '../../state/leaderboardStore'
-import { useResearchStore } from '../../state/researchStore'
 import { describeSlotPosition } from '../../state/soloPersistence'
 import { useThemeStore } from '../../state/themeStore'
 import { ArchivalBackdrop } from '../components/ArchivalBackdrop'
@@ -47,14 +43,11 @@ import { EraRuler } from '../components/EraRuler'
 import { Hearts } from '../components/Hearts'
 import { HowToPlayModal } from '../components/HowToPlayModal'
 import { LeaderboardModal } from '../components/LeaderboardModal'
-import { Modal } from '../components/Modal'
 import { MysteryStage } from '../components/MysteryStage'
-import { ResearchSessionBar } from '../components/ResearchSessionBar'
 import { InspectedCardBanner } from '../components/RevealPanel'
 import { Result } from '../components/Result'
 import { ScoreBar } from '../components/ScoreBar'
 import { Timeline } from '../components/Timeline'
-import { ConsentScreen } from './ConsentScreen'
 
 const timelineCollisionDetection: CollisionDetection = (args) => {
   const pointerCollisions = pointerWithin(args)
@@ -150,7 +143,6 @@ const DIFFICULTY_OPTIONS: Array<{
 ]
 
 export const SoloBoard: React.FC = () => {
-  const router = useRouter()
   const reducedMotion = useReducedMotion()
   const {
     initialized,
@@ -187,10 +179,6 @@ export const SoloBoard: React.FC = () => {
   const { theme, hydrateTheme, toggleTheme } = useThemeStore()
   const openLeaderboard = useLeaderboardStore((s) => s.openModal)
   const hydrateLeaderboard = useLeaderboardStore((s) => s.hydrateLocal)
-  const researchInitialized = useResearchStore((s) => s.initialized)
-  const sessionMode = useResearchStore((s) => s.sessionMode)
-  const hydrateResearchSession = useResearchStore((s) => s.hydrateSession)
-  const enterDemoMode = useResearchStore((s) => s.enterDemoMode)
 
   const [chapterMenuOpen, setChapterMenuOpen] = useState(false)
   const [keyboardSlotIndex, setKeyboardSlotIndex] = useState<number | null>(null)
@@ -205,19 +193,16 @@ export const SoloBoard: React.FC = () => {
   useEffect(() => {
     hydrateTheme()
     hydrateLeaderboard()
-    hydrateResearchSession()
     initClient()
-  }, [hydrateLeaderboard, hydrateResearchSession, hydrateTheme, initClient])
-
-  const showConsentGate = researchInitialized && sessionMode === 'unset'
+  }, [hydrateLeaderboard, hydrateTheme, initClient])
 
   useEffect(() => {
-    if (!initialized || showConsentGate) return
+    if (!initialized) return
     const id = window.setInterval(() => {
       tickTimer()
     }, 1000)
     return () => window.clearInterval(id)
-  }, [initialized, showConsentGate, tickTimer])
+  }, [initialized, tickTimer])
 
   useEffect(() => {
     if (!chapterMenuOpen) return
@@ -552,24 +537,6 @@ export const SoloBoard: React.FC = () => {
                     )}
                   </button>
 
-                  <Link
-                    href="/study"
-                    aria-label="Open Guided Study Flow"
-                    title="Study Flow (Consent, Pre/Post Test, Survey)"
-                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-accent-crimson)] shadow-2xs transition-colors hover:border-[var(--sq-accent-crimson)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
-                  >
-                    <FlaskConical className="h-4 w-4" />
-                  </Link>
-
-                  <Link
-                    href="/researcher"
-                    aria-label="Open Researcher Dashboard"
-                    title="Researcher & Instructor CSV Dashboard"
-                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)] hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
-                  >
-                    <ShieldCheck className="h-4 w-4" />
-                  </Link>
-
                   <button
                     type="button"
                     onClick={() => setShowHowToPlay(true)}
@@ -581,7 +548,6 @@ export const SoloBoard: React.FC = () => {
                   </button>
                 </div>
               </div>
-              <ResearchSessionBar />
             </header>
 
             {/* =============================================================== */}
@@ -720,22 +686,6 @@ export const SoloBoard: React.FC = () => {
       />
 
       <LeaderboardModal />
-
-      <Modal
-        open={showConsentGate}
-        labelledBy="consent-screen-title"
-        maxWidthClass="max-w-2xl"
-        onClose={() => enterDemoMode()}
-      >
-        <ConsentScreen
-          variant="modal"
-          onConsentAccepted={({ startFullStudy }) => {
-            if (startFullStudy) {
-              router.push('/study')
-            }
-          }}
-        />
-      </Modal>
 
       <Result
         open={showResults}

@@ -19,7 +19,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: 'SocioQuest — Philippine Revolution Timeline Game',
   description:
-    'A minimalist educational timeline puzzle game for learning the Philippine Revolution (1869–1901). Capstone Research URDO-RF-2026-001.',
+    'A minimalist educational timeline puzzle game for learning the Philippine Revolution (1869–1901).',
   icons: {
     icon: '/assets/branding/archival-seal.svg',
   },
