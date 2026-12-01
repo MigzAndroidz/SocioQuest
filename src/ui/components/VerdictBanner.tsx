@@ -20,7 +20,7 @@ function headlineFor(
   player2Name: string
 ): string {
   if (type === 'both-correct') {
-    return `Both Correct! ${fasterPlayerName} +50 Speed Bonus ⚡`
+        return `Both Correct! +50 Speed Bonus ⚡`
   }
   if (type === 'player1-only') return `${player1Name} Only!`
   if (type === 'player2-only') return `${player2Name} Only!`

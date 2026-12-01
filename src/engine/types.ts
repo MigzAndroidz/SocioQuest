@@ -48,7 +48,7 @@ export interface PlayerState {
   forfeited: boolean
 }
 
-export type MultiplayerRoundPhase = 'picking' | 'reveal'
+export type MultiplayerRoundPhase = 'picking' | 'unsealing' | 'reveal'
 
 export interface DuelSubmission {
   slotIndex: number | null
@@ -58,6 +58,8 @@ export interface DuelSubmission {
   pointsEarned: number
   gotSpeedBonus: boolean
   timedOut?: boolean
+  /** SHA-256 of round:player:slot:nonce. Safe to broadcast; the slot is not. */
+  commitHash?: string
 }
 
 export interface DuelRoundSummary {
@@ -118,10 +120,14 @@ export interface GameState {
   roundNumber?: number
   totalRounds?: number
   roundStartedAt?: number
+  /** Host waits until this instant after the last lock before asking for opens. */
+  unsealNotBefore?: number | null
   revealExpiresAt?: number | null
   submissions?: Record<string, DuelSubmission>
   lastRoundSummary?: DuelRoundSummary | null
   lastTimeout?: TimeoutNotice | null
+  /** Same-card duel hides picks. Paunahan is the turn-based 4-card hand race. */
+  multiplayerVariant?: 'same-card' | 'paunahan'
   createdAt: number
   updatedAt: number
 }
@@ -141,6 +147,7 @@ export interface CreateGameOptions {
   playerName?: string
   aiSkill?: AiSkill
   players?: MultiplayerPlayerSeed[]
+  multiplayerVariant?: 'same-card' | 'paunahan'
   seed?: string
   nowMs?: number
   cards?: readonly HistoricalCard[]

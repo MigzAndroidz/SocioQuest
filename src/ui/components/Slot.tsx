@@ -15,6 +15,8 @@ export interface SlotProps {
   isMyPending?: boolean
   /** Revealed lock, shown only after the round enters `reveal`. */
   isLocked?: boolean
+  /** Short name shown on a revealed pick. */
+  markerLabel?: string
   /** Gold ✓ drawn only on the local player's pending slot. */
   showPrivateCheck?: boolean
   onSelect: (slotIndex: number) => void
@@ -29,6 +31,7 @@ export const Slot: React.FC<SlotProps> = ({
   isHighlighted = false,
   isMyPending = false,
   isLocked = false,
+  markerLabel,
   showPrivateCheck = false,
   onSelect,
   slotRef,
@@ -87,6 +90,11 @@ export const Slot: React.FC<SlotProps> = ({
       >
         {privateBadge}
         <Plus className="h-5 w-5" aria-hidden="true" />
+        {markerLabel && (
+          <span className="absolute -bottom-4 left-1/2 max-w-[4.5rem] -translate-x-1/2 truncate text-[9px] font-bold uppercase tracking-wide text-[var(--sq-ink-secondary)]">
+            {markerLabel}
+          </span>
+        )}
       </button>
     )
   }
@@ -111,6 +119,11 @@ export const Slot: React.FC<SlotProps> = ({
     >
       {privateBadge}
       <span>{variant === 'earlier' ? '< Earlier' : 'Later >'}</span>
+      {markerLabel && (
+        <span className="absolute -bottom-4 left-1/2 max-w-[5rem] -translate-x-1/2 truncate text-[9px] font-bold uppercase tracking-wide text-[var(--sq-ink-secondary)]">
+          {markerLabel}
+        </span>
+      )}
     </button>
   )
 }

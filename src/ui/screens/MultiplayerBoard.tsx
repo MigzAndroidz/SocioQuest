@@ -24,7 +24,6 @@ import {
   Crown,
   Flame,
   Home,
-  Lock,
   LogOut,
   Play,
   Swords,
@@ -94,9 +93,11 @@ export const MultiplayerBoard: React.FC = () => {
     localNickname,
     isHost,
     chapterFilter,
+    matchVariant,
     participants,
     game,
     localLockedSlotIndex,
+    undoUntilMs,
     newlyPlacedCardId,
     inspectedCard,
     lastMoveRejection,
@@ -107,11 +108,14 @@ export const MultiplayerBoard: React.FC = () => {
     showHowToPlay,
     announcement,
     setChapterFilter,
+    setMatchVariant,
     createRoom,
     joinRoom,
     leaveRoom,
     startMatch,
     placeCardAtSlot,
+    lockPick,
+    undoPick,
     advanceToNextRound,
     tickClock,
     inspectCard,
@@ -163,19 +167,25 @@ export const MultiplayerBoard: React.FC = () => {
       p.id === localPlayerId ||
       p.name.trim().toLowerCase() === localNickname.trim().toLowerCase()
   )
+  const isPaunahan = game?.multiplayerVariant === 'paunahan'
   const roundPhase = game?.roundPhase ?? 'picking'
   const mySubmission = me && game?.submissions ? game.submissions[me.id] : undefined
   const hasLockedIn = Boolean(mySubmission?.hasLockedIn)
   const activeCard = game?.activeCard ?? null
-  const canPlace = Boolean(
-    game &&
-      game.status === 'playing' &&
-      roundPhase === 'picking' &&
-      activeCard &&
-      me &&
-      !me.forfeited &&
-      !hasLockedIn
+  const myTurn = Boolean(
+    isPaunahan && me && game && game.players[game.currentTurnIndex]?.id === me.id
   )
+  const canPlace = isPaunahan
+    ? Boolean(game && game.status === 'playing' && myTurn && me && me.hand.length > 0)
+    : Boolean(
+        game &&
+          game.status === 'playing' &&
+          roundPhase === 'picking' &&
+          activeCard &&
+          me &&
+          !me.forfeited &&
+          !hasLockedIn
+      )
 
   const handlePlaceAtSlot = useCallback(
     (slotIndex: number) => {
@@ -232,22 +242,29 @@ export const MultiplayerBoard: React.FC = () => {
     (slotIndex: number) => {
       if (roundPhase === 'reveal' && game?.lastRoundSummary) {
         const trueSlot = game.lastRoundSummary.trueSlotIndex
-        const revealed = Object.values(
-          game.lastRoundSummary.submissions
-        ).some(
-          (sub) =>
-            sub.slotIndex !== null &&
-            revealedMarkerSlot(sub.slotIndex, trueSlot) === slotIndex
-        )
-        return { isLocked: revealed, isMyPending: false, showPrivateCheck: false }
+        const names = Object.entries(game.lastRoundSummary.submissions)
+          .filter(
+            ([, sub]) =>
+              sub.slotIndex !== null &&
+              revealedMarkerSlot(sub.slotIndex, trueSlot) === slotIndex
+          )
+          .map(([playerId]) => {
+            const player = game.players.find((entry) => entry.id === playerId)
+            return player?.name.split(' ')[0] ?? 'Player'
+          })
+        return {
+          isLocked: names.length > 0,
+          isMyPending: false,
+          showPrivateCheck: false,
+          markerLabel: names.join(' · ') || undefined,
+        }
       }
       const mine =
-        roundPhase === 'picking' &&
-        hasLockedIn &&
+        (roundPhase === 'picking' || roundPhase === 'unsealing') &&
         localLockedSlotIndex === slotIndex
       return { isMyPending: mine, showPrivateCheck: mine, isLocked: false }
     },
-    [game, hasLockedIn, localLockedSlotIndex, roundPhase]
+    [game, localLockedSlotIndex, roundPhase]
   )
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -601,6 +618,40 @@ export const MultiplayerBoard: React.FC = () => {
                         placeholder="e.g., BSED-1A"
                         className="mt-1 min-h-[44px] w-full rounded-xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-canvas)] px-3 py-2 text-sm text-[var(--sq-ink-primary)]"
                       />
+                    </div>
+                    <div>
+                      <span className="block font-semibold text-[var(--sq-ink-secondary)]">
+                        Match
+                      </span>
+                      <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Match type">
+                        <button
+                          type="button"
+                          onClick={() => setMatchVariant('same-card')}
+                          className={`min-h-[44px] cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                            matchVariant === 'same-card'
+                              ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)]'
+                              : 'border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)] text-[var(--sq-ink-secondary)]'
+                          }`}
+                        >
+                          Same-Card Duel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setMatchVariant('paunahan')}
+                          className={`min-h-[44px] cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold ${
+                            matchVariant === 'paunahan'
+                              ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)]'
+                              : 'border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)] text-[var(--sq-ink-secondary)]'
+                          }`}
+                        >
+                          Paunahan Race
+                        </button>
+                      </div>
+                      <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--sq-ink-muted)]">
+                        {matchVariant === 'same-card'
+                          ? 'Both players place the same card. Picks stay hidden until both lock in.'
+                          : 'Take turns. Empty your 4-card hand first.'}
+                      </p>
                     </div>
                     <div>
                       <span className="block font-semibold text-[var(--sq-ink-secondary)]">
@@ -969,6 +1020,9 @@ export const MultiplayerBoard: React.FC = () => {
                     cardTitle={game.lastRoundSummary.card.title}
                     onComplete={handleVerdictComplete}
                   />
+                  <p className="mx-auto max-w-2xl rounded-xl border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-4 py-3 text-sm leading-relaxed text-[var(--sq-ink-secondary)]">
+                    {game.lastRoundSummary.card.explanation}
+                  </p>
                   <div className="mx-auto flex max-w-2xl justify-end">
                     {isHost && (
                       <button
@@ -1016,13 +1070,48 @@ export const MultiplayerBoard: React.FC = () => {
                       })}
                   </div>
                 </div>
+              ) : isPaunahan ? (
+                <div className="space-y-2.5">
+                  <p className="text-center text-xs font-semibold text-[var(--sq-ink-secondary)]">
+                    {myTurn
+                      ? 'Your turn. Place the top card of your hand.'
+                      : `Waiting for ${game.players[game.currentTurnIndex]?.name ?? 'the other player'}.`}
+                  </p>
+                  {myTurn && me?.hand[0] && (
+                    <SharedMysteryCard
+                      card={me.hand[0]}
+                      disabled={!canPlace}
+                      keyboardActive={keyboardSlotIndex !== null}
+                      onToggleKeyboardPicker={handleToggleKeyboardPicker}
+                    />
+                  )}
+                </div>
               ) : activeCard ? (
                 <div className="space-y-2.5">
-                  {hasLockedIn && (
-                    <div className="mx-auto flex w-full max-w-[var(--sq-card-max)] items-center justify-center gap-2 rounded-xl border border-[var(--sq-accent-emerald)]/50 bg-[var(--sq-bg-surface)] px-4 py-2.5 text-center text-xs font-bold text-[var(--sq-accent-emerald)] shadow-xs">
-                      <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Locked In ✓. Waiting for the other players.</span>
+                  {hasLockedIn ? (
+                    <div className="mx-auto flex w-full max-w-[var(--sq-mystery-card)] flex-col items-center gap-2">
+                      <p className="text-center text-xs font-bold text-[var(--sq-accent-emerald)]">
+                        Locked In ✓
+                      </p>
+                      {undoUntilMs && roundPhase === 'picking' && (
+                        <button
+                          type="button"
+                          onClick={() => void undoPick()}
+                          className="min-h-[44px] cursor-pointer rounded-xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-surface)] px-4 text-xs font-semibold text-[var(--sq-ink-primary)]"
+                        >
+                          Undo lock
+                        </button>
+                      )}
                     </div>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={localLockedSlotIndex === null}
+                      onClick={() => void lockPick()}
+                      className="mx-auto flex min-h-[48px] w-full max-w-[var(--sq-mystery-card)] cursor-pointer items-center justify-center rounded-xl bg-[var(--sq-ink-primary)] px-4 text-sm font-semibold text-[var(--sq-bg-canvas)] disabled:cursor-not-allowed disabled:opacity-45"
+                    >
+                      Lock In
+                    </button>
                   )}
                   <SharedMysteryCard
                     card={activeCard}
