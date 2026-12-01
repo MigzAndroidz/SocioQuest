@@ -14,6 +14,8 @@ interface PlacedTimelineCardProps {
   isSelected?: boolean
   isCompacted?: boolean
   ownerLabel?: string
+  correctToastText?: string
+  missedToastText?: string
   onSelect?: (card: HistoricalCard) => void
   cardRef?: (el: HTMLDivElement | null) => void
 }
@@ -24,6 +26,8 @@ export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
   isSelected = false,
   isCompacted = false,
   ownerLabel,
+  correctToastText = '+1 Correct',
+  missedToastText = '-1 ♥ Wrong',
   onSelect,
   cardRef,
 }) => {
@@ -94,7 +98,7 @@ export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
               : 'bg-[var(--sq-accent-crimson)]'
           }`}
         >
-          {wasCorrect ? '+1 Correct' : '-1 ♥ Wrong'}
+          {wasCorrect ? correctToastText : missedToastText}
         </motion.span>
       )}
 

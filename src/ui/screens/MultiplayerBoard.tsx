@@ -416,7 +416,8 @@ export const MultiplayerBoard: React.FC = () => {
                 <button
                   type="button"
                   onClick={clearError}
-                  className="cursor-pointer rounded-full p-1 hover:bg-[var(--sq-bg-elevated)]"
+                  aria-label="Dismiss error"
+                  className="min-h-[44px] min-w-[44px] inline-flex cursor-pointer items-center justify-center rounded-full p-1 hover:bg-[var(--sq-bg-elevated)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -440,7 +441,7 @@ export const MultiplayerBoard: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => void handleCopyRoomCode()}
-                        className="min-h-[40px] inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] px-3 py-1 text-xs font-semibold text-[var(--sq-ink-primary)] hover:border-[var(--sq-accent-gold)]"
+                        className="min-h-[44px] inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] px-3 py-1 text-xs font-semibold text-[var(--sq-ink-primary)] hover:border-[var(--sq-accent-gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
                       >
                         {copiedCode ? (
                           <Check className="h-3.5 w-3.5 text-[var(--sq-accent-emerald)]" />
@@ -519,13 +520,13 @@ export const MultiplayerBoard: React.FC = () => {
                     </div>
 
                     {isHost && (
-                      <div className="flex flex-wrap gap-1">
+                      <div className="flex flex-wrap gap-1.5">
                         {CHAPTERS.map((ch) => (
                           <button
                             key={ch.chapter}
                             type="button"
                             onClick={() => setChapterFilter(ch.chapter as ChapterId)}
-                            className={`min-h-[32px] cursor-pointer rounded-lg px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                            className={`min-h-[44px] cursor-pointer rounded-lg px-3 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
                               chapterFilter === ch.chapter
                                 ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
                                 : 'border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
@@ -537,7 +538,7 @@ export const MultiplayerBoard: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setChapterFilter(null)}
-                          className={`min-h-[32px] cursor-pointer rounded-lg px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                          className={`min-h-[44px] cursor-pointer rounded-lg px-3 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
                             chapterFilter === null
                               ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
                               : 'border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
@@ -632,7 +633,7 @@ export const MultiplayerBoard: React.FC = () => {
                             type="button"
                             onClick={() => setChapterFilter(ch.chapter as ChapterId)}
                             title={`${ch.title} (${ch.eraSpan})`}
-                            className={`min-h-[36px] cursor-pointer rounded-full px-3 py-1 text-xs font-semibold ${
+                            className={`min-h-[44px] cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
                               chapterFilter === ch.chapter
                                 ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)] shadow-xs'
                                 : 'border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)] text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
@@ -645,11 +646,11 @@ export const MultiplayerBoard: React.FC = () => {
                           type="button"
                           onClick={() => setChapterFilter(null)}
                           title="Quick Blitz: 12 curated cards across Chapters 1–4"
-                          className={`min-h-[36px] cursor-pointer rounded-full px-3 py-1 text-xs font-semibold ${
+                          className={`min-h-[44px] cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
                             chapterFilter === null
                               ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)] shadow-xs'
                               : 'border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)] text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
-                          }`}
+                            }`}
                         >
                           Quick Blitz (12 Cards)
                         </button>
@@ -908,6 +909,8 @@ export const MultiplayerBoard: React.FC = () => {
                 keyboardSlotIndex={keyboardSlotIndex}
                 getSlotLock={getSlotLock}
                 getOwnerLabel={getOwnerLabel}
+                correctToastText="Correct"
+                missedToastText="Missed"
                 onPlaceAtSlot={handlePlaceAtSlot}
                 onSelectCard={(c) => inspectCard(c)}
               />
@@ -976,7 +979,12 @@ export const MultiplayerBoard: React.FC = () => {
                           game.lastRoundSummary?.submissions[player.id]?.isCorrect
                       )?.name ?? game.players[0]?.name
                     }
-                    player2Name={game.players[1]?.name}
+                    player2Name={
+                      game.players.find(
+                        (player) =>
+                          game.lastRoundSummary?.submissions[player.id]?.isCorrect
+                      )?.name ?? game.players[1]?.name
+                    }
                     displayDate={game.lastRoundSummary.card.displayDate}
                     cardTitle={game.lastRoundSummary.card.title}
                     onComplete={handleVerdictComplete}

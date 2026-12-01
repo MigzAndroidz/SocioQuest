@@ -18,6 +18,8 @@ interface TimelineProps {
     slotIndex: number
   ) => Pick<SlotProps, 'isMyPending' | 'isLocked' | 'showPrivateCheck'>
   getOwnerLabel?: (entry: TimelineEntry) => string | undefined
+  correctToastText?: string
+  missedToastText?: string
   onPlaceAtSlot: (slotIndex: number) => void
   onSelectCard: (card: HistoricalCard) => void
 }
@@ -31,6 +33,8 @@ export const Timeline: React.FC<TimelineProps> = ({
   trackLabel = 'Timeline Track',
   getSlotLock,
   getOwnerLabel,
+  correctToastText,
+  missedToastText,
   onPlaceAtSlot,
   onSelectCard,
 }) => {
@@ -177,6 +181,8 @@ export const Timeline: React.FC<TimelineProps> = ({
                   isSelected={inspectedCardId === entry.card.id}
                   isCompacted={isCompacted}
                   ownerLabel={getOwnerLabel?.(entry)}
+                  correctToastText={correctToastText}
+                  missedToastText={missedToastText}
                   onSelect={onSelectCard}
                   cardRef={(el) => {
                     if (el) cardRefs.current.set(entry.card.id, el)
@@ -262,6 +268,8 @@ export const Timeline: React.FC<TimelineProps> = ({
                     isSelected={inspectedCardId === entry.card.id}
                     isCompacted={isCompacted}
                     ownerLabel={getOwnerLabel?.(entry)}
+                    correctToastText={correctToastText}
+                    missedToastText={missedToastText}
                     onSelect={onSelectCard}
                     cardRef={(el) => {
                       if (el) cardRefs.current.set(entry.card.id, el)

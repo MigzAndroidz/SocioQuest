@@ -5,6 +5,7 @@ const PRECACHE_URLS = [
   '/',
   '/play',
   '/vs-ai',
+  '/multiplayer',
   '/images/socioquest-logo.png',
   '/assets/branding/archival-seal.svg',
   '/assets/branding/compass-watermark.svg',
