@@ -4,6 +4,7 @@ import {
   applyDuelRoundTimeout,
   BASE_CORRECT_POINTS,
   buildDuelVerdictBanner,
+  getDuelVerdictType,
   createMultiplayerGameState,
   DUEL_REVEAL_DURATION_MS,
   DUEL_ROUND_DURATION_MS,
@@ -376,6 +377,9 @@ describe('Multiplayer Simultaneous Shared-Card Duel Engine', () => {
     expect(state.lastRoundSummary?.verdictBanner).toBe(
       'Both Correct! +50 Speed Bonus ⚡'
     )
+    expect(
+      getDuelVerdictType(state.players, state.lastRoundSummary!.submissions)
+    ).toBe('both-correct')
     expect(state.lastRoundSummary?.fastestCorrectPlayerId).toBe('p2')
     expect(state.timeline[state.lastRoundSummary!.trueSlotIndex].card.id).toBe(
       firstCard.id
@@ -427,6 +431,9 @@ describe('Multiplayer Simultaneous Shared-Card Duel Engine', () => {
       responseTimeMs: 1_200,
     })
     expect(state.lastRoundSummary?.verdictBanner).toBe('Player 1 Only!')
+    expect(getDuelVerdictType(state.players, state.lastRoundSummary!.submissions)).toBe(
+      'player1-only'
+    )
     expect(buildDuelVerdictBanner(state.players, state.lastRoundSummary!.submissions)).toBe(
       'Player 1 Only!'
     )
@@ -439,6 +446,9 @@ describe('Multiplayer Simultaneous Shared-Card Duel Engine', () => {
     expect(state.submissions?.p1?.slotIndex).toBeNull()
     expect(state.submissions?.p2?.pointsEarned).toBe(0)
     expect(state.lastRoundSummary?.verdictBanner).toBe('Both Missed')
+    expect(getDuelVerdictType(state.players, state.lastRoundSummary!.submissions)).toBe(
+      'both-missed'
+    )
     expect(state.timeline.some((entry) => entry.card.id === missedCard.id)).toBe(true)
   })
 })

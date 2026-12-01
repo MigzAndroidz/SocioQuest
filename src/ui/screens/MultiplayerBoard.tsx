@@ -42,6 +42,7 @@ import {
 import { CHAPTERS, type ChapterId } from '../../data/cards.schema'
 import {
   computePlayerAccuracy,
+  getDuelVerdictType,
   rankDuelPlayers,
   type TimelineEntry,
 } from '../../engine'
@@ -52,7 +53,8 @@ import { formatShortDate } from '../../state/soloPersistence'
 import { useThemeStore } from '../../state/themeStore'
 import { ArchivalBackdrop } from '../components/ArchivalBackdrop'
 import { BrandLogo } from '../components/BrandLogo'
-import { DraggableMysteryCard } from '../components/Card'
+import { SharedMysteryCard } from '../components/SharedMysteryCard'
+import { VerdictBanner } from '../components/VerdictBanner'
 import {
   timelineCollisionDetection,
   timelineKeyboardCoordinates,
@@ -78,6 +80,11 @@ const LeaderboardModal = dynamic(
 
 function formatMs(ms: number): string {
   return `${(ms / 1000).toFixed(1)}s`
+}
+
+/** After the card is inserted, shift picks that sat at or after the true slot. */
+function revealedMarkerSlot(chosen: number, trueSlot: number): number {
+  return chosen > trueSlot ? chosen + 1 : chosen
 }
 
 export const MultiplayerBoard: React.FC = () => {
@@ -218,6 +225,33 @@ export const MultiplayerBoard: React.FC = () => {
       `Keyboard slot mode: ${describeSlotPosition(game.timeline, mid)}`
     )
   }
+
+  const handleVerdictComplete = useCallback(() => {
+    if (!isHost) return
+    void advanceToNextRound()
+  }, [advanceToNextRound, isHost])
+
+  const getSlotLock = useCallback(
+    (slotIndex: number) => {
+      if (roundPhase === 'reveal' && game?.lastRoundSummary) {
+        const trueSlot = game.lastRoundSummary.trueSlotIndex
+        const revealed = Object.values(
+          game.lastRoundSummary.submissions
+        ).some(
+          (sub) =>
+            sub.slotIndex !== null &&
+            revealedMarkerSlot(sub.slotIndex, trueSlot) === slotIndex
+        )
+        return { isLocked: revealed, isMyPending: false, showPrivateCheck: false }
+      }
+      const mine =
+        roundPhase === 'picking' &&
+        hasLockedIn &&
+        localLockedSlotIndex === slotIndex
+      return { isMyPending: mine, showPrivateCheck: mine, isLocked: false }
+    },
+    [game, hasLockedIn, localLockedSlotIndex, roundPhase]
+  )
 
   const handleDragEnd = (event: DragEndEvent) => {
     if (!canPlace || !event.over) return
@@ -849,12 +883,12 @@ export const MultiplayerBoard: React.FC = () => {
                             </span>
                           )
                         ) : isLocked ? (
-                          <span className="inline-flex items-center rounded-full bg-[var(--sq-accent-emerald)]/15 px-2 py-0.5 text-[10px] font-bold text-[var(--sq-accent-emerald)]">
+                          <span className="text-[10px] font-bold text-[var(--sq-accent-emerald)]">
                             Locked In ✓
                           </span>
                         ) : (
-                          <span className="inline-block rounded-full bg-[var(--sq-bg-elevated)] px-2 py-0.5 text-[10px] font-semibold text-[var(--sq-ink-muted)]">
-                            Thinking…
+                          <span className="animate-pulse text-[10px] font-semibold text-[var(--sq-ink-muted)]">
+                            Thinking...
                           </span>
                         )}
                       </div>
@@ -871,13 +905,8 @@ export const MultiplayerBoard: React.FC = () => {
                 newlyPlacedCardId={newlyPlacedCardId}
                 inspectedCardId={inspectedCard?.id ?? null}
                 trackLabel="Shared Timeline"
-                keyboardSlotIndex={
-                  keyboardSlotIndex !== null
-                    ? keyboardSlotIndex
-                    : hasLockedIn && roundPhase === 'picking'
-                      ? localLockedSlotIndex
-                      : null
-                }
+                keyboardSlotIndex={keyboardSlotIndex}
+                getSlotLock={getSlotLock}
                 getOwnerLabel={getOwnerLabel}
                 onPlaceAtSlot={handlePlaceAtSlot}
                 onSelectCard={(c) => inspectCard(c)}
@@ -929,29 +958,35 @@ export const MultiplayerBoard: React.FC = () => {
                   </div>
                 </div>
               ) : roundPhase === 'reveal' && game.lastRoundSummary ? (
-                /* Archival parchment verdict. The card is already in its true slot. */
-                <div className="sq-parchment-wear mx-auto max-w-2xl rounded-2xl border-2 border-[var(--sq-accent-gold)]/70 p-4">
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div>
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--sq-accent-gold)]">
-                        Round {game.lastRoundSummary.roundNumber} Verdict ·{' '}
-                        {game.lastRoundSummary.card.displayDate}
-                      </p>
-                      <h3 className="font-archival-serif text-lg sm:text-xl font-bold text-[var(--sq-ink-primary)]">
-                        {game.lastRoundSummary.verdictBanner}
-                      </h3>
-                      <p className="mt-1 text-sm font-semibold text-[var(--sq-ink-primary)]">
-                        {game.lastRoundSummary.card.title}
-                      </p>
-                      <p className="mt-1 text-xs leading-relaxed text-[var(--sq-ink-secondary)]">
-                        {game.lastRoundSummary.card.explanation}
-                      </p>
-                    </div>
+                <div className="space-y-3">
+                  <VerdictBanner
+                    type={getDuelVerdictType(
+                      game.players,
+                      game.lastRoundSummary.submissions
+                    )}
+                    fasterPlayerName={
+                      game.players.find(
+                        (player) =>
+                          player.id === game.lastRoundSummary?.fastestCorrectPlayerId
+                      )?.name
+                    }
+                    player1Name={
+                      game.players.find(
+                        (player) =>
+                          game.lastRoundSummary?.submissions[player.id]?.isCorrect
+                      )?.name ?? game.players[0]?.name
+                    }
+                    player2Name={game.players[1]?.name}
+                    displayDate={game.lastRoundSummary.card.displayDate}
+                    cardTitle={game.lastRoundSummary.card.title}
+                    onComplete={handleVerdictComplete}
+                  />
+                  <div className="mx-auto flex max-w-2xl justify-end">
                     {isHost && (
                       <button
                         type="button"
                         onClick={() => void advanceToNextRound()}
-                        className="min-h-[44px] shrink-0 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--sq-ink-primary)] px-4 py-2 text-xs font-semibold text-[var(--sq-bg-canvas)] hover:opacity-90"
+                        className="min-h-[44px] inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--sq-ink-primary)] px-4 py-2 text-xs font-semibold text-[var(--sq-bg-canvas)] hover:opacity-90"
                       >
                         <span>
                           {game.drawPile.length === 0 ? 'Final Standings' : 'Next Card'}
@@ -1001,7 +1036,7 @@ export const MultiplayerBoard: React.FC = () => {
                       <span>Locked In ✓. Waiting for the other players.</span>
                     </div>
                   )}
-                  <DraggableMysteryCard
+                  <SharedMysteryCard
                     card={activeCard}
                     disabled={!canPlace}
                     keyboardActive={keyboardSlotIndex !== null}

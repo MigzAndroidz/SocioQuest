@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight, LayoutGrid, MoveHorizontal } from 'lucide-re
 import type { HistoricalCard, TimelineEntry } from '../../engine'
 import { describeSlotPosition } from '../../state/soloPersistence'
 import { PlacedTimelineCard } from './Card'
-import { Slot } from './Slot'
+import { Slot, type SlotProps } from './Slot'
 
 interface TimelineProps {
   timeline: readonly TimelineEntry[]
@@ -14,6 +14,9 @@ interface TimelineProps {
   inspectedCardId: string | null
   keyboardSlotIndex: number | null
   trackLabel?: string
+  getSlotLock?: (
+    slotIndex: number
+  ) => Pick<SlotProps, 'isMyPending' | 'isLocked' | 'showPrivateCheck'>
   getOwnerLabel?: (entry: TimelineEntry) => string | undefined
   onPlaceAtSlot: (slotIndex: number) => void
   onSelectCard: (card: HistoricalCard) => void
@@ -26,6 +29,7 @@ export const Timeline: React.FC<TimelineProps> = ({
   inspectedCardId,
   keyboardSlotIndex,
   trackLabel = 'Timeline Track',
+  getSlotLock,
   getOwnerLabel,
   onPlaceAtSlot,
   onSelectCard,
@@ -36,6 +40,7 @@ export const Timeline: React.FC<TimelineProps> = ({
   const slotRefs = useRef<Map<number, HTMLButtonElement>>(new Map())
 
   const isCompacted = timeline.length >= 5
+  const lockFor = (slotIndex: number) => getSlotLock?.(slotIndex)
 
   useEffect(() => {
     if (!newlyPlacedCardId || isWrapView) return
@@ -154,6 +159,9 @@ export const Timeline: React.FC<TimelineProps> = ({
               disabled={!canPlace}
               isHighlighted={keyboardSlotIndex === 0}
               isCompacted={isCompacted}
+              isMyPending={lockFor(0)?.isMyPending}
+              isLocked={lockFor(0)?.isLocked}
+              showPrivateCheck={lockFor(0)?.showPrivateCheck}
               onSelect={onPlaceAtSlot}
               slotRef={(el) => {
                 if (el) slotRefs.current.set(0, el)
@@ -184,6 +192,9 @@ export const Timeline: React.FC<TimelineProps> = ({
                     disabled={!canPlace}
                     isHighlighted={keyboardSlotIndex === idx + 1}
                     isCompacted={isCompacted}
+                    isMyPending={lockFor(idx + 1)?.isMyPending}
+                    isLocked={lockFor(idx + 1)?.isLocked}
+                    showPrivateCheck={lockFor(idx + 1)?.showPrivateCheck}
                     onSelect={onPlaceAtSlot}
                     slotRef={(el) => {
                       if (el) slotRefs.current.set(idx + 1, el)
@@ -201,6 +212,9 @@ export const Timeline: React.FC<TimelineProps> = ({
               disabled={!canPlace}
               isHighlighted={keyboardSlotIndex === timeline.length}
               isCompacted={isCompacted}
+              isMyPending={lockFor(timeline.length)?.isMyPending}
+              isLocked={lockFor(timeline.length)?.isLocked}
+              showPrivateCheck={lockFor(timeline.length)?.showPrivateCheck}
               onSelect={onPlaceAtSlot}
               slotRef={(el) => {
                 if (el) slotRefs.current.set(timeline.length, el)
@@ -230,6 +244,9 @@ export const Timeline: React.FC<TimelineProps> = ({
                 disabled={!canPlace}
                 isHighlighted={keyboardSlotIndex === 0}
                 isCompacted={isCompacted}
+                isMyPending={lockFor(0)?.isMyPending}
+                isLocked={lockFor(0)?.isLocked}
+                showPrivateCheck={lockFor(0)?.showPrivateCheck}
                 onSelect={onPlaceAtSlot}
                 slotRef={(el) => {
                   if (el) slotRefs.current.set(0, el)
@@ -260,6 +277,9 @@ export const Timeline: React.FC<TimelineProps> = ({
                       disabled={!canPlace}
                       isHighlighted={keyboardSlotIndex === idx + 1}
                       isCompacted={isCompacted}
+                      isMyPending={lockFor(idx + 1)?.isMyPending}
+                      isLocked={lockFor(idx + 1)?.isLocked}
+                      showPrivateCheck={lockFor(idx + 1)?.showPrivateCheck}
                       onSelect={onPlaceAtSlot}
                       slotRef={(el) => {
                         if (el) slotRefs.current.set(idx + 1, el)
@@ -277,6 +297,9 @@ export const Timeline: React.FC<TimelineProps> = ({
                 disabled={!canPlace}
                 isHighlighted={keyboardSlotIndex === timeline.length}
                 isCompacted={isCompacted}
+                isMyPending={lockFor(timeline.length)?.isMyPending}
+                isLocked={lockFor(timeline.length)?.isLocked}
+                showPrivateCheck={lockFor(timeline.length)?.showPrivateCheck}
                 onSelect={onPlaceAtSlot}
                 slotRef={(el) => {
                   if (el) slotRefs.current.set(timeline.length, el)

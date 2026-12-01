@@ -89,6 +89,31 @@ function selectSpeedBonusWinner(
   return ranked[0] ?? null
 }
 
+export type DuelVerdictType =
+  | 'both-correct'
+  | 'player1-only'
+  | 'player2-only'
+  | 'both-missed'
+
+/**
+ * Maps a resolved round onto the parchment verdict banner.
+ * Seat 0 is Player 1 and seat 1 is Player 2. Any later lone winner
+ * still uses `player1-only` so the banner can show that player's name.
+ */
+export function getDuelVerdictType(
+  players: readonly PlayerState[],
+  submissions: Record<string, DuelSubmission>
+): DuelVerdictType {
+  const active = players.filter(
+    (player) => !player.forfeited && submissions[player.id]
+  )
+  const correct = active.filter((player) => submissions[player.id]?.isCorrect)
+  if (correct.length === 0) return 'both-missed'
+  if (correct.length >= 2) return 'both-correct'
+  const seat = active.findIndex((player) => player.id === correct[0]?.id)
+  return seat === 1 ? 'player2-only' : 'player1-only'
+}
+
 /**
  * Archival verdict copy shown after every simultaneous round.
  * Two or more correct players: "Both Correct! +50 Speed Bonus ⚡".
