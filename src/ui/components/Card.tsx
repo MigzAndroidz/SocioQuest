@@ -4,30 +4,10 @@ import React from 'react'
 import { useDraggable } from '@dnd-kit/core'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Anchor, Check, GripHorizontal, HelpCircle, X } from 'lucide-react'
-import type { CardCategory, HistoricalCard, TimelineEntry } from '../../engine'
+import type { HistoricalCard, TimelineEntry } from '../../engine'
 import { formatShortDate } from '../../state/soloPersistence'
+import { formatCardStatusBadge } from './cardBadgeHelpers'
 import { CategoryIcon } from './CategoryIcon'
-
-const SHORT_CATEGORY_LABELS: Record<CardCategory, string> = {
-  'Colonial Policy': 'Policy',
-  'Uprising & Conflict': 'Uprising',
-  'Propaganda & Literature': 'Literature',
-  'Katipunan & Republic': 'Katipunan',
-}
-
-export function getShortCategoryLabel(category: CardCategory): string {
-  return SHORT_CATEGORY_LABELS[category] ?? category
-}
-
-export function formatCardStatusBadge(
-  category: CardCategory,
-  isSeed: boolean,
-  wasCorrect: boolean
-): string {
-  const shortCategory = getShortCategoryLabel(category)
-  const status = isSeed ? 'SEED' : wasCorrect ? 'OK' : 'MISS'
-  return `${shortCategory} · ${status}`
-}
 
 interface PlacedTimelineCardProps {
   entry: TimelineEntry

@@ -77,7 +77,7 @@ export const Timeline: React.FC<TimelineProps> = ({
     <div
       role="region"
       aria-label={trackLabel}
-      className="relative mx-auto w-full max-w-6xl px-3 sm:px-4 md:px-6"
+      className="relative mx-auto w-full max-w-6xl px-5 sm:px-6"
     >
       {/* Top toolbar: Status count & view mode toggle controls */}
       <div className="mb-1 flex items-center justify-between gap-2 px-1 text-xs">

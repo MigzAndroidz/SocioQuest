@@ -23,13 +23,10 @@ import {
   Copy,
   Crown,
   Flame,
-  HelpCircle,
   Home,
   Lock,
   LogOut,
-  Moon,
   Play,
-  Sun,
   Swords,
   Timer,
   Trophy,
@@ -60,11 +57,11 @@ import {
   timelineKeyboardCoordinates,
 } from '../components/dndTimelineHelpers'
 import { EraRuler } from '../components/EraRuler'
+import { HeaderUtilityMenu } from '../components/HeaderUtilityMenu'
 import { Modal } from '../components/Modal'
 import { ProfileMenu } from '../components/ProfileMenu'
 import { InspectedCardBanner } from '../components/RevealPanel'
 import { describeSlotPosition } from '../../state/soloPersistence'
-import { SoundToggleButton } from '../components/SoundToggleButton'
 import { Timeline } from '../components/Timeline'
 
 const HowToPlayModal = dynamic(
@@ -300,107 +297,88 @@ export const MultiplayerBoard: React.FC = () => {
 
       <div className="relative z-10 flex min-h-dvh flex-col justify-between">
         {/* ================================================================= */}
-        {/* TOP HUD                                                           */}
+        {/* TOP HUD (MAX 2 ROWS)                                              */}
         {/* ================================================================= */}
         <header className="relative sm:sticky sm:top-0 z-30 border-b border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)]/92 backdrop-blur-md">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-6">
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3.5">
+          <div className="mx-auto flex max-w-6xl flex-col gap-1.5 px-5 py-2 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+            {/* Row 1: Brand + Home / Menu + Sign In + Utility Menu */}
+            <div
+              data-testid="gameplay-header-row-1"
+              className="flex items-center justify-between gap-2 lg:flex-1"
+            >
               <BrandLogo subtitle="2–4P Shared-Card Duel" />
 
-              <Link
-                href="/"
-                aria-label="Home / Menu"
-                className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-3 py-1 text-xs font-semibold text-[var(--sq-ink-primary)] shadow-2xs hover:border-[var(--sq-accent-gold)]"
-              >
-                <Home className="h-3.5 w-3.5 text-[var(--sq-accent-crimson)]" aria-hidden="true" />
-                <span>Home / Menu</span>
-              </Link>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <Link
+                  href="/"
+                  aria-label="Home / Menu"
+                  className="min-h-[44px] inline-flex items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-primary)] shadow-2xs hover:border-[var(--sq-accent-gold)]"
+                >
+                  <Home className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-crimson)]" aria-hidden="true" />
+                  <span>Home / Menu</span>
+                </Link>
 
+                <ProfileMenu />
+
+                <HeaderUtilityMenu
+                  theme={theme}
+                  onToggleTheme={toggleTheme}
+                  onOpenLeaderboard={() =>
+                    openLeaderboard({ mode: 'multiplayer' })
+                  }
+                  onOpenHowToPlay={() => setShowHowToPlay(true)}
+                />
+              </div>
+            </div>
+
+            {/* Row 2: Play Modes + Leave */}
+            <div
+              data-testid="gameplay-header-row-2"
+              className="flex items-center justify-between gap-1.5 lg:gap-2"
+            >
               <nav
                 aria-label="Play Modes"
-                className="inline-flex max-w-full flex-wrap items-center rounded-2xl sm:rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
+                className="inline-flex items-center rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
               >
                 <Link
                   href="/play"
-                  className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]"
+                  className="min-h-[40px] sm:min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]"
                 >
                   <Calendar
-                    className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]"
+                    className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
                     aria-hidden="true"
                   />
                   <span>Solo</span>
                 </Link>
                 <Link
                   href="/vs-ai"
-                  className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]"
+                  className="min-h-[40px] sm:min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]"
                 >
                   <Swords
-                    className="h-3.5 w-3.5 text-[var(--sq-accent-crimson)]"
+                    className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-crimson)]"
                     aria-hidden="true"
                   />
                   <span>Vs AI</span>
                 </Link>
-                <span className="min-h-[44px] inline-flex items-center gap-1 rounded-full bg-[var(--sq-ink-primary)] px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-bg-canvas)] shadow-xs">
+                <span className="min-h-[40px] sm:min-h-[44px] inline-flex items-center gap-1 rounded-full bg-[var(--sq-ink-primary)] px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-bg-canvas)] shadow-xs">
                   <Users
-                    className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]"
+                    className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
                     aria-hidden="true"
                   />
                   <span>Multiplayer</span>
                 </span>
               </nav>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               {roomCode && (
                 <button
                   type="button"
                   onClick={() => void leaveRoom()}
-                  className="min-h-[44px] inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-3 py-1 text-xs font-semibold text-[var(--sq-accent-crimson)] hover:border-[var(--sq-accent-crimson)]"
+                  className="min-h-[40px] sm:min-h-[44px] inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-accent-crimson)] hover:border-[var(--sq-accent-crimson)]"
                 >
-                  <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                  <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Leave</span>
                 </button>
               )}
-
-              <button
-                type="button"
-                onClick={() => openLeaderboard({ mode: 'multiplayer' })}
-                aria-label="Open Leaderboard"
-                title="Leaderboard"
-                className="min-h-[44px] inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-3 py-1 text-xs font-semibold text-[var(--sq-ink-primary)] shadow-2xs hover:border-[var(--sq-accent-gold)]"
-              >
-                <Award
-                  className="h-4 w-4 text-[var(--sq-accent-gold)]"
-                  aria-hidden="true"
-                />
-                <span className="hidden sm:inline">Leaderboard</span>
-              </button>
-
-              <SoundToggleButton />
-
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label="Toggle theme"
-                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)] shadow-2xs hover:border-[var(--sq-accent-gold)]"
-              >
-                {theme === 'dark' ? (
-                  <Sun className="h-4 w-4 text-[var(--sq-accent-gold)]" />
-                ) : (
-                  <Moon className="h-4 w-4" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowHowToPlay(true)}
-                aria-label="How to Play"
-                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)] shadow-2xs hover:border-[var(--sq-accent-gold)]"
-              >
-                <HelpCircle className="h-4 w-4" />
-              </button>
-
-              <ProfileMenu />
             </div>
           </div>
         </header>
@@ -409,7 +387,7 @@ export const MultiplayerBoard: React.FC = () => {
         {/* LOBBY OR ACTIVE MATCH                                             */}
         {/* ================================================================= */}
         {phase === 'lobby' || !game ? (
-          <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center px-3 py-6 sm:px-6">
+          <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-6">
             {errorMessage && (
               <div className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-[var(--sq-accent-crimson)]/40 bg-[var(--sq-bg-surface)] px-4 py-3 text-xs font-medium text-[var(--sq-accent-crimson)]">
                 <span>{errorMessage}</span>
@@ -769,7 +747,7 @@ export const MultiplayerBoard: React.FC = () => {
             onDragEnd={handleDragEnd}
           >
             {/* Players, Round Progress & 20s Simultaneous Round Clock */}
-            <div className="mx-auto mt-2 w-full max-w-6xl space-y-2 px-3 sm:px-6">
+            <div className="mx-auto mt-2 w-full max-w-6xl space-y-2 px-5 sm:px-6">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex flex-wrap items-center gap-2 font-semibold text-[var(--sq-ink-muted)]">
                   <span>
@@ -927,7 +905,7 @@ export const MultiplayerBoard: React.FC = () => {
               />
             </main>
 
-            <section className="relative z-20 mx-auto w-full max-w-3xl px-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-1 sm:px-4">
+            <section className="relative z-20 mx-auto w-full max-w-3xl px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-2 sm:pb-6">
               {lastMoveRejection && (
                 <div className="mx-auto mb-2 max-w-2xl rounded-xl border border-[var(--sq-accent-crimson)]/40 bg-[var(--sq-bg-surface)] px-3.5 py-2 text-xs text-[var(--sq-accent-crimson)]">
                   {lastMoveRejection}

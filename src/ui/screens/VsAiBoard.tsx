@@ -21,11 +21,9 @@ import {
   Calendar,
   CheckCircle2,
   Flame,
-  HelpCircle,
   Home,
-  Moon,
   RotateCcw,
-  Sun,
+  SlidersHorizontal,
   Swords,
   Timer,
   Trophy,
@@ -53,10 +51,10 @@ import {
 } from '../components/dndTimelineHelpers'
 import { EraRuler } from '../components/EraRuler'
 import { Hand } from '../components/Hand'
+import { HeaderUtilityMenu } from '../components/HeaderUtilityMenu'
 import { Modal } from '../components/Modal'
 import { ProfileMenu } from '../components/ProfileMenu'
 import { InspectedCardBanner } from '../components/RevealPanel'
-import { SoundToggleButton } from '../components/SoundToggleButton'
 import { Timeline } from '../components/Timeline'
 
 const HowToPlayModal = dynamic(
@@ -111,6 +109,7 @@ export const VsAiBoard: React.FC = () => {
   const openLeaderboard = useLeaderboardStore((s) => s.openModal)
   const hydrateLeaderboard = useLeaderboardStore((s) => s.hydrateLocal)
   const [keyboardSlotIndex, setKeyboardSlotIndex] = useState<number | null>(null)
+  const [configExpanded, setConfigExpanded] = useState(false)
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -211,6 +210,16 @@ export const VsAiBoard: React.FC = () => {
 
   const standings = rankRacePlayers(game.players)
   const humanWon = game.winnerId === human?.id
+  const hasMatchStarted =
+    game.turnNumber > 1 ||
+    game.timeline.length > 1 ||
+    game.status === 'finished'
+  const showSelectors = !hasMatchStarted || configExpanded
+  const activeSkillMeta =
+    SKILL_OPTIONS.find((opt) => opt.value === aiSkill) ?? SKILL_OPTIONS[1]
+  const activeChapterMeta = chapterFilter
+    ? CHAPTERS.find((c) => c.chapter === chapterFilter)
+    : null
 
   return (
     <div className="relative min-h-dvh w-full max-w-full overflow-x-clip">
@@ -235,118 +244,104 @@ export const VsAiBoard: React.FC = () => {
         >
           <div className="relative z-10 flex min-h-dvh flex-col justify-between">
             {/* ============================================================= */}
-            {/* TOP MINIMAL HUD                                               */}
+            {/* TOP MINIMAL HUD (MAX 2 ROWS)                                  */}
             {/* ============================================================= */}
             <header className="relative sm:sticky sm:top-0 z-30 border-b border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)]/92 backdrop-blur-md">
-              <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-6">
-                <div className="flex flex-wrap items-center gap-2 sm:gap-3.5">
+              <div className="mx-auto flex max-w-6xl flex-col gap-1.5 px-5 py-2 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+                {/* Row 1: Brand + Home / Menu + Sign In + Utility Menu */}
+                <div
+                  data-testid="gameplay-header-row-1"
+                  className="flex items-center justify-between gap-2 lg:flex-1"
+                >
                   <BrandLogo subtitle="2-Player AI Race" />
 
-                  <Link
-                    href="/"
-                    aria-label="Home / Menu"
-                    className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-3 py-1 text-xs font-semibold text-[var(--sq-ink-primary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)]"
-                  >
-                    <Home className="h-3.5 w-3.5 text-[var(--sq-accent-crimson)]" aria-hidden="true" />
-                    <span>Home / Menu</span>
-                  </Link>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <Link
+                      href="/"
+                      aria-label="Home / Menu"
+                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-primary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)]"
+                    >
+                      <Home className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-crimson)]" aria-hidden="true" />
+                      <span>Home / Menu</span>
+                    </Link>
 
+                    <ProfileMenu />
+
+                    <HeaderUtilityMenu
+                      theme={theme}
+                      onToggleTheme={toggleTheme}
+                      onOpenLeaderboard={() =>
+                        openLeaderboard({ mode: 'versus-ai' })
+                      }
+                      onOpenHowToPlay={() => setShowHowToPlay(true)}
+                    />
+                  </div>
+                </div>
+
+                {/* Row 2: Play Modes + New Race + Optional Results */}
+                <div
+                  data-testid="gameplay-header-row-2"
+                  className="flex items-center justify-between gap-1.5 lg:gap-2"
+                >
                   <nav
                     aria-label="Play Modes"
-                    className="inline-flex max-w-full flex-wrap items-center rounded-2xl sm:rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
+                    className="inline-flex items-center rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
                   >
                     <Link
                       href="/play"
-                      className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)]"
+                      className="min-h-[40px] sm:min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)]"
                     >
                       <Calendar
-                        className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]"
+                        className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
                         aria-hidden="true"
                       />
-                      <span>Daily / Chapters</span>
+                      <span className="sm:hidden">Solo</span>
+                      <span className="hidden sm:inline">Daily / Chapters</span>
                     </Link>
-                    <span className="min-h-[44px] inline-flex items-center gap-1.5 rounded-full bg-[var(--sq-ink-primary)] px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-bg-canvas)] shadow-xs">
+                    <span className="min-h-[40px] sm:min-h-[44px] inline-flex items-center gap-1 rounded-full bg-[var(--sq-ink-primary)] px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-bg-canvas)] shadow-xs">
                       <Swords
-                        className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]"
+                        className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
                         aria-hidden="true"
                       />
                       <span>Vs AI</span>
                     </span>
                     <Link
                       href="/multiplayer"
-                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-1 text-xs font-semibold text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)]"
+                      className="min-h-[40px] sm:min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)]"
                     >
                       <Users
-                        className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]"
+                        className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
                         aria-hidden="true"
                       />
                       <span>Race</span>
                     </Link>
                   </nav>
-                </div>
 
-                {/* Right HUD: Difficulty/Restart, Results, Theme, ? */}
-                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                  {game.status === 'finished' && (
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {game.status === 'finished' && (
+                      <button
+                        type="button"
+                        onClick={() => setShowResults(true)}
+                        aria-label="Open match results"
+                        className="min-h-[40px] sm:min-h-[44px] min-w-[40px] inline-flex cursor-pointer items-center justify-center gap-1 rounded-full bg-[var(--sq-accent-gold)] px-2.5 sm:px-3 py-1 text-xs font-bold text-[var(--sq-accent-gold-ink)] shadow-xs hover:opacity-90"
+                      >
+                        <Trophy className="h-4 w-4" aria-hidden="true" />
+                        <span className="hidden sm:inline">Results</span>
+                      </button>
+                    )}
+
                     <button
                       type="button"
-                      onClick={() => setShowResults(true)}
-                      aria-label="Open match results"
-                      className="min-h-[44px] min-w-[44px] inline-flex cursor-pointer items-center justify-center gap-1 rounded-full bg-[var(--sq-accent-gold)] px-3 py-1 text-xs font-bold text-[var(--sq-accent-gold-ink)] shadow-xs hover:opacity-90"
+                      onClick={() => {
+                        setConfigExpanded(false)
+                        initMatch()
+                      }}
+                      className="min-h-[40px] sm:min-h-[44px] inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-primary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)]"
                     >
-                      <Trophy className="h-4 w-4" aria-hidden="true" />
-                      <span className="hidden sm:inline">Results</span>
+                      <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>New Race</span>
                     </button>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => initMatch()}
-                    className="min-h-[44px] inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-3 py-1 text-xs font-semibold text-[var(--sq-ink-primary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)]"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>New Race</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => openLeaderboard({ mode: 'versus-ai' })}
-                    aria-label="Open Leaderboard"
-                    title="Leaderboard"
-                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-accent-gold)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)]"
-                  >
-                    <Award className="h-4 w-4" />
-                  </button>
-
-                  <SoundToggleButton />
-
-                  <button
-                    type="button"
-                    onClick={toggleTheme}
-                    aria-label={
-                      theme === 'dark'
-                        ? 'Switch to light parchment theme'
-                        : 'Switch to dark archival theme'
-                    }
-                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)] hover:text-[var(--sq-ink-primary)]"
-                  >
-                    {theme === 'dark' ? (
-                      <Sun className="h-4 w-4 text-[var(--sq-accent-gold)]" />
-                    ) : (
-                      <Moon className="h-4 w-4" />
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setShowHowToPlay(true)}
-                    aria-label="How to Play"
-                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)] hover:text-[var(--sq-ink-primary)]"
-                  >
-                    <HelpCircle className="h-4 w-4" />
-                  </button>
-
-                  <ProfileMenu />
+                  </div>
                 </div>
               </div>
             </header>
@@ -354,100 +349,155 @@ export const VsAiBoard: React.FC = () => {
             {/* ============================================================= */}
             {/* RACE CONFIG BAR & 2-PLAYER HAND RACE SCOREBOARD               */}
             {/* ============================================================= */}
-            <div className="mx-auto mt-2 w-full max-w-6xl space-y-2 px-3 sm:px-6">
-              {/* AI Difficulty + Chapter Filter Strip */}
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div
-                  className="inline-flex flex-wrap items-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)] p-0.5"
-                  role="group"
-                  aria-label="AI Difficulty"
-                >
-                  {SKILL_OPTIONS.map((opt) => {
-                    const active = aiSkill === opt.value
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        onClick={() => setAiSkill(opt.value)}
-                        className={`min-h-[44px] cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
-                          active
-                            ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)]'
-                            : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    )
-                  })}
-                </div>
+            <div className="mx-auto mt-2 w-full max-w-6xl space-y-2 px-5 sm:px-6">
+              {showSelectors ? (
+                <>
+                  {/* AI Difficulty + Chapter Filter Strip */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div
+                      className="inline-flex flex-wrap items-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)] p-0.5"
+                      role="group"
+                      aria-label="AI Difficulty"
+                    >
+                      {SKILL_OPTIONS.map((opt) => {
+                        const active = aiSkill === opt.value
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            onClick={() => {
+                              setConfigExpanded(false)
+                              setAiSkill(opt.value)
+                            }}
+                            className={`min-h-[40px] sm:min-h-[44px] cursor-pointer rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-semibold transition-colors ${
+                              active
+                                ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)]'
+                                : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        )
+                      })}
+                    </div>
 
-                <div
-                  className="inline-flex flex-wrap items-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)] p-0.5"
-                  role="group"
-                  aria-label="Chapter Deck Scope"
-                >
-                  {CHAPTERS.map((ch) => {
-                    const active = chapterFilter === ch.chapter
-                    return (
-                      <button
-                        key={ch.chapter}
-                        type="button"
-                        onClick={() => setChapterFilter(ch.chapter as ChapterId)}
-                        title={`Chapter ${ch.chapter}: ${ch.title} (${ch.eraSpan})`}
-                        className={`min-h-[44px] cursor-pointer rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-semibold transition-colors ${
-                          active
-                            ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
-                            : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
-                        }`}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <div
+                        className="inline-flex flex-wrap items-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)] p-0.5"
+                        role="group"
+                        aria-label="Chapter Deck Scope"
                       >
-                        Ch. {ch.chapter}
-                      </button>
-                    )
-                  })}
+                        {CHAPTERS.map((ch) => {
+                          const active = chapterFilter === ch.chapter
+                          return (
+                            <button
+                              key={ch.chapter}
+                              type="button"
+                              onClick={() => {
+                                setConfigExpanded(false)
+                                setChapterFilter(ch.chapter as ChapterId)
+                              }}
+                              title={`Chapter ${ch.chapter}: ${ch.title} (${ch.eraSpan})`}
+                              className={`min-h-[40px] sm:min-h-[44px] cursor-pointer rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-semibold transition-colors ${
+                                active
+                                  ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
+                                  : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
+                              }`}
+                            >
+                              Ch. {ch.chapter}
+                            </button>
+                          )
+                        })}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setConfigExpanded(false)
+                            setChapterFilter(null)
+                          }}
+                          title="Quick Blitz: 12 curated cards across all 4 chapters"
+                          className={`min-h-[40px] sm:min-h-[44px] cursor-pointer rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-semibold transition-colors ${
+                            chapterFilter === null
+                              ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
+                              : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
+                          }`}
+                        >
+                          Quick Blitz
+                        </button>
+                      </div>
+
+                      {hasMatchStarted && (
+                        <button
+                          type="button"
+                          onClick={() => setConfigExpanded(false)}
+                          className="min-h-[40px] cursor-pointer rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-3 py-1 text-[11px] font-semibold text-[var(--sq-ink-secondary)] hover:border-[var(--sq-accent-gold)]"
+                        >
+                          Done
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Active Chapter / Mode Description Banner */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--sq-ink-muted)]">
+                    <p className="truncate">
+                      {activeChapterMeta ? (
+                        <>
+                          <span className="font-bold text-[var(--sq-accent-crimson)]">
+                            Chapter {chapterFilter}: {activeChapterMeta.title}
+                          </span>{' '}
+                          ({activeChapterMeta.eraSpan}) · 4-card Race
+                        </>
+                      ) : (
+                        <>
+                          <span className="font-bold text-[var(--sq-accent-gold)]">
+                            Quick Blitz (12 Cards)
+                          </span>{' '}
+                          · 1869–1901 · 4-card Race
+                        </>
+                      )}
+                    </p>
+                    <span className="shrink-0 font-medium text-[11px] text-[var(--sq-ink-muted)]">
+                      {game.drawPile.length} penalty left
+                    </span>
+                  </div>
+                </>
+              ) : (
+                /* Compact 1-row summary bar once match starts */
+                <div
+                  data-testid="vsai-config-summary"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)]/90 px-3 py-1.5 text-xs shadow-2xs"
+                >
+                  <div className="flex min-w-0 items-center gap-1.5 truncate text-[11px] sm:text-xs">
+                    <span className="font-bold text-[var(--sq-ink-primary)]">
+                      {activeSkillMeta.label}
+                    </span>
+                    <span className="text-[var(--sq-border-strong)]">·</span>
+                    <span className="truncate font-semibold text-[var(--sq-accent-crimson)]">
+                      {activeChapterMeta
+                        ? `Ch. ${chapterFilter} (${activeChapterMeta.eraSpan})`
+                        : 'Quick Blitz'}
+                    </span>
+                    <span className="text-[var(--sq-border-strong)]">·</span>
+                    <span className="shrink-0 text-[var(--sq-ink-muted)] tabular-nums">
+                      {game.drawPile.length} penalty
+                    </span>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => setChapterFilter(null)}
-                    title="Quick Blitz: 12 curated cards across all 4 chapters"
-                    className={`min-h-[44px] cursor-pointer rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-semibold transition-colors ${
-                      chapterFilter === null
-                        ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
-                        : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
-                    }`}
+                    onClick={() => setConfigExpanded(true)}
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)] px-2.5 py-1 text-[11px] font-semibold text-[var(--sq-ink-primary)] transition-colors hover:border-[var(--sq-accent-gold)]"
                   >
-                    Quick Blitz (12 Cards)
+                    <SlidersHorizontal className="h-3 w-3 text-[var(--sq-accent-gold)]" aria-hidden="true" />
+                    <span>Change</span>
                   </button>
                 </div>
-              </div>
+              )}
 
-              {/* Active Chapter / Mode Description Banner */}
-              <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--sq-ink-muted)]">
-                <p className="truncate">
-                  {chapterFilter ? (
-                    <>
-                      <span className="font-bold text-[var(--sq-accent-crimson)]">
-                        Chapter {chapterFilter}: {CHAPTERS.find((c) => c.chapter === chapterFilter)?.title}
-                      </span>{' '}
-                      ({CHAPTERS.find((c) => c.chapter === chapterFilter)?.eraSpan}) · 4-card Paunahan Race
-                    </>
-                  ) : (
-                    <>
-                      <span className="font-bold text-[var(--sq-accent-gold)]">
-                        Quick Blitz (12 Cards)
-                      </span>{' '}
-                      · 3 events per chapter across 1869–1901 · 4-card Paunahan Race
-                    </>
-                  )}
-                </p>
-                <span className="shrink-0 font-medium text-[11px] text-[var(--sq-ink-muted)]">
-                  {game.drawPile.length} penalty {game.drawPile.length === 1 ? 'card' : 'cards'} in pile
-                </span>
-              </div>
-
-              {/* 2-Player Scoreboard */}
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {/* 2-Player Side-by-Side Scoreboard */}
+              <div className="grid grid-cols-2 gap-2">
                 {/* Human Player Card */}
                 <div
-                  className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition-all ${
+                  className={`flex items-center justify-between gap-2 rounded-xl border p-2.5 sm:px-3.5 sm:py-2.5 transition-all ${
                     (human?.streak ?? 0) >= 2
                       ? 'border-[var(--sq-accent-emerald)]/70 bg-[var(--sq-bg-surface)] ring-2 ring-[var(--sq-accent-emerald)]/30 shadow-[0_0_16px_rgba(22,163,74,0.24)]'
                       : isHumanTurn
@@ -455,72 +505,72 @@ export const VsAiBoard: React.FC = () => {
                         : 'border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)]/80'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)]">
-                      <User className="h-4 w-4" aria-hidden="true" />
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)]">
+                      <User className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1">
                         <span className="truncate text-xs font-bold text-[var(--sq-ink-primary)]">
                           {human?.name ?? 'You'}
                         </span>
                         {(human?.streak ?? 0) >= 2 && (
-                          <span className="inline-flex items-center gap-0.5 rounded-full bg-[var(--sq-accent-emerald)]/15 px-1.5 py-0.5 text-[10px] font-bold text-[var(--sq-accent-emerald)]">
-                            <Flame className="h-3 w-3" aria-hidden="true" />
+                          <span className="inline-flex items-center gap-0.5 rounded-full bg-[var(--sq-accent-emerald)]/15 px-1.5 py-0.5 text-[9.5px] font-bold text-[var(--sq-accent-emerald)]">
+                            <Flame className="h-2.5 w-2.5" aria-hidden="true" />
                             {human?.streak}x
                           </span>
                         )}
                         {isHumanTurn && (
-                          <span className="rounded-full bg-[var(--sq-accent-gold)] px-2 py-0.5 text-[10px] font-bold text-[var(--sq-accent-gold-ink)]">
-                            Your Turn
+                          <span className="rounded-full bg-[var(--sq-accent-gold)] px-1.5 py-0.5 text-[9.5px] font-bold text-[var(--sq-accent-gold-ink)]">
+                            Turn
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-[var(--sq-ink-muted)] tabular-nums">
+                      <p className="text-[10.5px] sm:text-[11px] text-[var(--sq-ink-muted)] tabular-nums truncate">
                         {human?.score ?? 0} ok · {human?.mistakes ?? 0} miss ·{' '}
-                        <Timer className="inline h-3 w-3" aria-hidden="true" />{' '}
-                        {formatMs(human?.totalTimeMs ?? 0)}
+                        <Timer className="hidden sm:inline h-3 w-3" aria-hidden="true" />
+                        <span className="hidden sm:inline"> {formatMs(human?.totalTimeMs ?? 0)}</span>
                       </p>
                     </div>
                   </div>
 
                   <div className="text-right shrink-0">
-                    <span className="text-base font-extrabold tabular-nums text-[var(--sq-ink-primary)]">
+                    <span className="text-sm sm:text-base font-extrabold tabular-nums text-[var(--sq-ink-primary)]">
                       {human?.hand.length ?? 0}
                     </span>
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--sq-ink-muted)]">
-                      cards left
+                    <p className="text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-wider text-[var(--sq-ink-muted)]">
+                      left
                     </p>
                   </div>
                 </div>
 
                 {/* AI Opponent Card */}
                 <div
-                  className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition-all ${
+                  className={`flex items-center justify-between gap-2 rounded-xl border p-2.5 sm:px-3.5 sm:py-2.5 transition-all ${
                     aiThinking
                       ? 'border-[var(--sq-accent-crimson)] bg-[var(--sq-bg-surface)] ring-2 ring-[var(--sq-accent-crimson)]/25 shadow-xs'
                       : 'border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)]/80'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--sq-accent-crimson)] text-white">
-                      <Bot className="h-4 w-4" aria-hidden="true" />
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-full bg-[var(--sq-accent-crimson)] text-white">
+                      <Bot className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1">
                         <span className="truncate text-xs font-bold text-[var(--sq-ink-primary)]">
                           {ai?.name ?? 'AI Opponent'}
                         </span>
                         {aiThinking && (
-                          <span className="rounded-full bg-[var(--sq-accent-crimson)] px-2 py-0.5 text-[10px] font-bold text-white animate-pulse">
+                          <span className="rounded-full bg-[var(--sq-accent-crimson)] px-1.5 py-0.5 text-[9.5px] font-bold text-white animate-pulse">
                             Thinking…
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-[var(--sq-ink-muted)] tabular-nums">
+                      <p className="text-[10.5px] sm:text-[11px] text-[var(--sq-ink-muted)] tabular-nums truncate">
                         {ai?.score ?? 0} ok · {ai?.mistakes ?? 0} miss ·{' '}
-                        <Timer className="inline h-3 w-3" aria-hidden="true" />{' '}
-                        {formatMs(ai?.totalTimeMs ?? 0)}
+                        <Timer className="hidden sm:inline h-3 w-3" aria-hidden="true" />
+                        <span className="hidden sm:inline"> {formatMs(ai?.totalTimeMs ?? 0)}</span>
                       </p>
                     </div>
                   </div>
@@ -537,11 +587,11 @@ export const VsAiBoard: React.FC = () => {
                       )}
                     </div>
                     <div className="text-right">
-                      <span className="text-base font-extrabold tabular-nums text-[var(--sq-ink-primary)]">
+                      <span className="text-sm sm:text-base font-extrabold tabular-nums text-[var(--sq-ink-primary)]">
                         {ai?.hand.length ?? 0}
                       </span>
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--sq-ink-muted)]">
-                        cards left
+                      <p className="text-[9.5px] sm:text-[10px] font-semibold uppercase tracking-wider text-[var(--sq-ink-muted)]">
+                        left
                       </p>
                     </div>
                   </div>
@@ -581,7 +631,7 @@ export const VsAiBoard: React.FC = () => {
             {/* ============================================================= */}
             <section
               aria-label="Your Hand and Active Card"
-              className="relative z-20 mx-auto w-full max-w-3xl px-3 pb-5 pt-1 sm:px-4"
+              className="relative z-20 mx-auto w-full max-w-3xl px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-2 sm:pb-6"
             >
               <AnimatePresence mode="wait">
                 {lastFeedback && (
@@ -590,7 +640,7 @@ export const VsAiBoard: React.FC = () => {
                     initial={reducedMotion ? false : { opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
-                    className={`mx-auto mb-2.5 max-w-2xl rounded-xl border px-3.5 py-2 text-xs shadow-xs ${
+                    className={`mx-auto mb-2 max-w-2xl rounded-xl border px-3 py-1.5 text-[11.5px] leading-snug shadow-xs ${
                       lastFeedback.isCorrect
                         ? 'border-[var(--sq-accent-emerald)]/40 bg-[var(--sq-bg-surface)]'
                         : 'border-[var(--sq-accent-crimson)]/40 bg-[var(--sq-bg-surface)]'
@@ -599,16 +649,16 @@ export const VsAiBoard: React.FC = () => {
                     <div className="flex items-start gap-2">
                       {lastFeedback.isCorrect ? (
                         <CheckCircle2
-                          className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sq-accent-emerald)]"
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-emerald)]"
                           aria-hidden="true"
                         />
                       ) : (
                         <AlertCircle
-                          className="mt-0.5 h-4 w-4 shrink-0 text-[var(--sq-accent-crimson)]"
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-crimson)]"
                           aria-hidden="true"
                         />
                       )}
-                      <div>
+                      <div className="min-w-0">
                         <p
                           className={`font-bold ${
                             lastFeedback.isCorrect
@@ -624,7 +674,7 @@ export const VsAiBoard: React.FC = () => {
                             : 'missed (+1 penalty card)'}{' '}
                           · {lastFeedback.card.displayDate}
                         </p>
-                        <p className="mt-0.5 leading-relaxed text-[var(--sq-ink-secondary)]">
+                        <p className="mt-0.5 line-clamp-2 text-[var(--sq-ink-secondary)]">
                           {lastFeedback.card.explanation}
                         </p>
                       </div>

@@ -74,16 +74,20 @@ vi.mock('zustand', async (importOriginal) => {
   }
 })
 
+import { createGame } from '../engine'
 import { isGoogleOAuthEnabled } from '../lib/supabaseAuth'
 import { useAuthStore } from '../state/authStore'
+import { useGameStore } from '../state/gameStore'
+import { useMultiplayerStore } from '../state/multiplayerStore'
+import { useVersusAiStore } from '../state/versusAiStore'
 import type { HistoricalCard } from '../engine'
 import { AuthModal } from '../ui/components/AuthModal'
 import { BrandLogo, HeroBrandLogo } from '../ui/components/BrandLogo'
 import {
   DraggableMysteryCard,
-  formatCardStatusBadge,
   PlacedTimelineCard,
 } from '../ui/components/Card'
+import { formatCardStatusBadge } from '../ui/components/cardBadgeHelpers'
 import { Hand } from '../ui/components/Hand'
 import { MysteryStage } from '../ui/components/MysteryStage'
 import {
@@ -93,6 +97,9 @@ import {
 import { SharedMysteryCard } from '../ui/components/SharedMysteryCard'
 import { Slot } from '../ui/components/Slot'
 import { MainMenu } from '../ui/screens/MainMenu'
+import { MultiplayerBoard } from '../ui/screens/MultiplayerBoard'
+import { ChapterDropdownMenu, SoloBoard } from '../ui/screens/SoloBoard'
+import { VsAiBoard } from '../ui/screens/VsAiBoard'
 
 describe('Task 1 — Google OAuth gate & touch callout suppression', () => {
   const origEnv = process.env.NEXT_PUBLIC_ENABLE_GOOGLE_OAUTH
@@ -196,8 +203,9 @@ describe('Task 2 — Timeline card sizing, non-truncating badges & touch select-
         entry: {
           card: SAMPLE_UPRISING_CARD,
           isSeed: false,
+          placedByPlayerId: 'player-1',
           wasCorrect: true,
-          placedAtTurn: 1,
+          placedOrder: 1,
         },
       })
     )
@@ -212,8 +220,9 @@ describe('Task 2 — Timeline card sizing, non-truncating badges & touch select-
         entry: {
           card: SAMPLE_POLICY_CARD,
           isSeed: false,
+          placedByPlayerId: 'player-1',
           wasCorrect: false,
-          placedAtTurn: 2,
+          placedOrder: 2,
         },
         isCompacted: true,
       })
@@ -351,5 +360,101 @@ describe('Task 4 — Bespoke Philippine SVG logo & MainMenu spacing/subtitles', 
     expect(html).toContain(
       'Liberal Reforms, Arsenal Uprising, and Bagumbayan Martyrdom'
     )
+  })
+})
+
+describe('Task 5 — Gameplay 2-row header, Chapters dropdown width & Vs AI compression', () => {
+  it('consolidates SoloBoard header into 2 rows with Sign In next to Home/Menu and constrains Chapters dropdown width', () => {
+    const soloGame = createGame({ mode: 'solo-chapter', chapter: 1, seed: 'solo-ui' })
+    useGameStore.setState({
+      initialized: true,
+      uiMode: 'chapter',
+      chapter: 1,
+      game: soloGame,
+      pendingNote: null,
+      correctToastCard: null,
+      inspectedCard: null,
+      roundFinished: false,
+    })
+
+    const html = renderToStaticMarkup(React.createElement(SoloBoard))
+    expect(html).toContain('data-testid="gameplay-header-row-1"')
+    expect(html).toContain('data-testid="gameplay-header-row-2"')
+
+    const row1Start = html.indexOf('data-testid="gameplay-header-row-1"')
+    const row2Start = html.indexOf('data-testid="gameplay-header-row-2"')
+    const row1Html = html.slice(row1Start, row2Start)
+    expect(row1Html).toContain('Home / Menu')
+    expect(row1Html).toContain('Sign In')
+
+    const dropdownHtml = renderToStaticMarkup(
+      React.createElement(ChapterDropdownMenu, {
+        uiMode: 'chapter',
+        chapter: 1,
+        onSelectChapter: () => {},
+      })
+    )
+    expect(dropdownHtml).toContain('w-[calc(100vw-2rem)]')
+    expect(dropdownHtml).toContain('max-w-sm')
+  })
+
+  it('places VsAiBoard scorecards side-by-side (grid-cols-2 gap-2), collapses selectors once match starts, and standardizes padding', () => {
+    const initialVsAi = createGame({
+      mode: 'versus-ai',
+      chapter: 1,
+      aiSkill: 'medium',
+      seed: 'vsai-pre',
+      nowMs: 1000,
+    })
+    useVersusAiStore.setState({
+      initialized: true,
+      aiSkill: 'medium',
+      chapterFilter: 1,
+      game: initialVsAi,
+      selectedCardId: initialVsAi.players[0]?.hand[0]?.id ?? null,
+      aiThinking: false,
+      lastFeedback: null,
+    })
+
+    const preMoveHtml = renderToStaticMarkup(React.createElement(VsAiBoard))
+    expect(preMoveHtml).toContain('data-testid="gameplay-header-row-1"')
+    expect(preMoveHtml).toContain('data-testid="gameplay-header-row-2"')
+    expect(preMoveHtml).toContain('grid-cols-2 gap-2')
+    expect(preMoveHtml).toContain('aria-label="AI Difficulty"')
+    expect(preMoveHtml).toContain('px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]')
+
+    // After first move starts the match
+    useVersusAiStore.setState({
+      game: {
+        ...initialVsAi,
+        turnNumber: 2,
+        timeline: [
+          ...initialVsAi.timeline,
+          {
+            card: SAMPLE_UPRISING_CARD,
+            isSeed: false,
+            wasCorrect: true,
+            placedByPlayerId: 'player-1',
+            placedOrder: 1,
+          },
+        ],
+      },
+    })
+
+    const startedHtml = renderToStaticMarkup(React.createElement(VsAiBoard))
+    expect(startedHtml).toContain('data-testid="vsai-config-summary"')
+    expect(startedHtml).not.toContain('aria-label="AI Difficulty"')
+  })
+
+  it('consolidates MultiplayerBoard header into 2 rows with standardized mobile padding', () => {
+    useMultiplayerStore.setState({
+      phase: 'lobby',
+      roomCode: null,
+      game: null,
+    })
+    const html = renderToStaticMarkup(React.createElement(MultiplayerBoard))
+    expect(html).toContain('data-testid="gameplay-header-row-1"')
+    expect(html).toContain('data-testid="gameplay-header-row-2"')
+    expect(html).toContain('px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]')
   })
 })
