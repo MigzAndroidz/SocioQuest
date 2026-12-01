@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useState } from 'react'
 import { DragOverlay, useDraggable } from '@dnd-kit/core'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Anchor, Check, GripHorizontal, HelpCircle, X } from 'lucide-react'
@@ -228,10 +228,29 @@ export const DraggableMysteryCard: React.FC<DraggableMysteryCardProps> = ({
     id: card.id,
     disabled,
   })
+  const [blurbOpen, setBlurbOpen] = useState(false)
+  const [tilt, setTilt] = useState<{ x: number; y: number } | null>(null)
+  const [seenCardId, setSeenCardId] = useState(card.id)
+  if (card.id !== seenCardId) {
+    setSeenCardId(card.id)
+    setBlurbOpen(false)
+    setTilt(null)
+  }
 
   const assignHandleRef = (node: HTMLDivElement | null) => {
     setNodeRef(node)
     setActivatorNodeRef(node)
+  }
+
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (reducedMotion || isDragging || event.pointerType !== 'mouse') return
+    const rect = event.currentTarget.getBoundingClientRect()
+    const px = (event.clientX - rect.left) / rect.width - 0.5
+    const py = (event.clientY - rect.top) / rect.height - 0.5
+    setTilt({
+      x: Math.max(-8, Math.min(8, -py * 12)),
+      y: Math.max(-10, Math.min(10, px * 14)),
+    })
   }
 
   return (
@@ -243,10 +262,9 @@ export const DraggableMysteryCard: React.FC<DraggableMysteryCardProps> = ({
       transition={{
         duration: reducedMotion ? 0 : 0.2,
       }}
-      className="relative mx-auto w-full max-w-[var(--sq-card-max)] pt-3.5 select-none sq-no-callout"
+      className="relative mx-auto w-full max-w-[var(--sq-mystery-card)] pt-3.5 select-none sq-no-callout"
     >
-      {/* Top-center ? Mystery Pill Badge */}
-      <div className="pointer-events-none absolute left-1/2 top-0 z-20 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border border-[var(--sq-accent-gold)]/80 bg-[var(--sq-ink-primary)] px-3.5 py-0.5 text-xs font-bold tracking-wider text-[var(--sq-bg-canvas)] shadow-sm">
+      <div className="pointer-events-none absolute left-1/2 top-0 z-20 inline-flex -translate-x-1/2 items-center gap-1 rounded-full border border-[var(--sq-accent-gold)]/80 bg-[var(--sq-ink-primary)] px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-[var(--sq-bg-canvas)] shadow-sm">
         <HelpCircle
           className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]"
           aria-hidden="true"
@@ -255,64 +273,95 @@ export const DraggableMysteryCard: React.FC<DraggableMysteryCardProps> = ({
       </div>
 
       <div
-        className={`sq-parchment-wear relative overflow-hidden rounded-2xl border transition-shadow select-none sq-no-callout ${
-          isDragging
-            ? 'border-[var(--sq-accent-gold)] opacity-70 ring-2 ring-[var(--sq-accent-gold)]/45'
-            : keyboardActive
-              ? 'border-[var(--sq-accent-gold)] ring-2 ring-[var(--sq-accent-gold)]/40'
-              : disabled
-                ? 'pointer-events-none border-[var(--sq-border-subtle)] opacity-60'
-                : 'border-[var(--sq-border-strong)]'
+        className={`sq-mystery-scene ${reducedMotion ? 'sq-mystery-still' : ''} ${
+          isDragging ? 'sq-mystery-dragging' : ''
         }`}
+        onPointerMove={onPointerMove}
+        onPointerLeave={() => setTilt(null)}
       >
         <div
-          ref={assignHandleRef}
-          {...listeners}
-          {...attributes}
-          aria-label={`Drag ${card.title} onto a timeline slot. ${card.blurb}`}
-          className="sq-drag-handle flex items-center justify-center gap-2 border-b border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)]/80 px-3 text-[11px] font-semibold text-[var(--sq-ink-secondary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+          className="sq-mystery-tilt"
+          style={
+            tilt
+              ? { transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` }
+              : undefined
+          }
         >
-          <GripHorizontal className="h-4 w-4 text-[var(--sq-accent-gold)]" aria-hidden="true" />
-          <span>Drag to a slot</span>
-        </div>
+          <article
+            className={`sq-mystery-face sq-parchment-wear select-none sq-no-callout ${
+              isDragging
+                ? 'opacity-70 ring-2 ring-[var(--sq-accent-gold)]/50'
+                : keyboardActive
+                  ? 'ring-2 ring-[var(--sq-accent-gold)]/55'
+                  : disabled
+                    ? 'pointer-events-none opacity-60'
+                    : ''
+            }`}
+          >
+            <div
+              ref={assignHandleRef}
+              {...listeners}
+              {...attributes}
+              aria-label={`Drag ${card.title} onto a timeline slot. ${card.blurb}`}
+              className="sq-drag-handle sq-mystery-grip flex items-center justify-center border-b border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)]/75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+            >
+              <GripHorizontal
+                className="h-4 w-4 text-[var(--sq-accent-gold)]"
+                aria-hidden="true"
+              />
+              <span className="sr-only">Drag onto a timeline slot</span>
+            </div>
 
-        <div className="sq-scroll-y px-4 pb-4 pt-3 sm:px-5">
-          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex min-w-0 items-center gap-2 rounded-full border border-[var(--sq-accent-gold)]/50 bg-[var(--sq-bg-elevated)] px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-[var(--sq-ink-primary)]">
-              <CategoryIcon category={card.category} className="h-5 w-5 shrink-0" />
-              <span className="min-w-0">{card.category}</span>
-            </span>
-          </div>
-
-          <h2 className="text-base font-bold leading-snug text-[var(--sq-ink-primary)] sm:text-[17px]">
-            {card.title}
-          </h2>
-
-          <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--sq-ink-secondary)]">
-            {card.blurb}
-          </p>
-
-          {onToggleKeyboardPicker && !disabled && (
-            <div className="mt-3 flex flex-col items-stretch justify-between gap-2 border-t border-[var(--sq-border-subtle)] pt-2.5 sm:flex-row sm:items-center">
-              <span className="text-[11px] leading-snug text-[var(--sq-ink-muted)]">
-                {keyboardActive
-                  ? 'Use ← / → arrows to choose slot, Enter to place'
-                  : 'Tap < Earlier, +, or Later > above'}
-              </span>
+            <div className="sq-scroll-y px-3 pb-3 pt-2">
+              <p className="inline-flex max-w-full items-center gap-1 rounded-full border border-[var(--sq-accent-gold)]/50 bg-[var(--sq-bg-elevated)] px-2 py-0.5 text-[10px] font-bold uppercase leading-tight tracking-wide text-[var(--sq-ink-primary)]">
+                <CategoryIcon category={card.category} className="h-3.5 w-3.5 shrink-0" />
+                <span className="line-clamp-2">{card.category}</span>
+              </p>
+              <h2 className="mt-1.5 line-clamp-3 text-[13px] font-bold leading-snug text-[var(--sq-ink-primary)]">
+                {card.title}
+              </h2>
               <button
                 type="button"
-                onPointerDown={(e) => e.stopPropagation()}
-                onClick={onToggleKeyboardPicker}
-                className={`min-h-[44px] shrink-0 cursor-pointer rounded-lg border px-3 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
-                  keyboardActive
-                    ? 'border-[var(--sq-accent-gold)] bg-[var(--sq-accent-gold)] text-[var(--sq-accent-gold-ink)]'
-                    : 'border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)] text-[var(--sq-ink-primary)] hover:border-[var(--sq-accent-gold)]'
-                }`}
+                onClick={() => setBlurbOpen((open) => !open)}
+                aria-expanded={blurbOpen}
+                className="mt-1 w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
               >
-                {keyboardActive ? 'Picking Slot…' : 'Keyboard Place'}
+                <p
+                  className={`text-[12px] leading-snug text-[var(--sq-ink-secondary)] ${
+                    blurbOpen ? '' : 'line-clamp-3'
+                  }`}
+                >
+                  {card.blurb}
+                </p>
+                <span className="sr-only">
+                  {blurbOpen ? 'Show less of the clue' : 'Show the full clue'}
+                </span>
               </button>
+
+              {onToggleKeyboardPicker && !disabled && (
+                <button
+                  type="button"
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onClick={onToggleKeyboardPicker}
+                  aria-pressed={keyboardActive}
+                  aria-keyshortcuts="ArrowLeft ArrowRight Enter"
+                  aria-label={
+                    keyboardActive
+                      ? 'Stop keyboard placement. Arrow keys choose a slot. Enter places the card.'
+                      : 'Place with the keyboard. Arrow keys choose a slot. Enter places the card.'
+                  }
+                  className={
+                    keyboardActive
+                      ? 'mt-2 inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-lg border border-[var(--sq-accent-gold)] bg-[var(--sq-accent-gold)] px-2 text-[11px] font-semibold text-[var(--sq-accent-gold-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]'
+                      : 'sr-only focus:not-sr-only focus:mt-2 focus:inline-flex focus:min-h-11 focus:w-full focus:cursor-pointer focus:items-center focus:justify-center focus:rounded-lg focus:border focus:border-[var(--sq-accent-gold)] focus:bg-[var(--sq-bg-elevated)] focus:px-2 focus:text-[11px] focus:font-semibold focus:text-[var(--sq-ink-primary)]'
+                  }
+                >
+                  {keyboardActive ? 'Picking slot' : 'Keyboard Place'}
+                </button>
+              )}
             </div>
-          )}
+            <span className="sq-mystery-sheen" aria-hidden="true" />
+          </article>
         </div>
       </div>
 

@@ -242,14 +242,31 @@ describe('Task 2 — Timeline card sizing, non-truncating badges & touch select-
     expect(mysteryHtml).toContain('sq-no-callout')
     expect(mysteryHtml).toContain('sq-drag-handle')
     expect(mysteryHtml).toContain('sq-scroll-y')
+    expect(mysteryHtml).toContain('sq-mystery-face')
     expect(mysteryHtml).not.toContain('touch-action:none')
     expect(mysteryHtml).not.toContain('touch-action: none')
+    expect(mysteryHtml).not.toContain('Tap < Earlier')
+    expect(mysteryHtml).not.toContain('Drag to a slot')
+
+    const keyboardHtml = renderToStaticMarkup(
+      React.createElement(DraggableMysteryCard, {
+        card: SAMPLE_UPRISING_CARD,
+        onToggleKeyboardPicker: () => {},
+      })
+    )
+    expect(keyboardHtml).toContain('sr-only')
+    expect(keyboardHtml).toContain('Keyboard Place')
+    expect(keyboardHtml).toContain('Place with the keyboard')
+    expect(keyboardHtml).not.toContain('Tap < Earlier')
 
     const sharedHtml = renderToStaticMarkup(
       React.createElement(SharedMysteryCard, { card: SAMPLE_UPRISING_CARD })
     )
     expect(sharedHtml).toContain('select-none')
     expect(sharedHtml).toContain('sq-no-callout')
+    expect(sharedHtml).toContain('sq-mystery-face')
+    expect(sharedHtml).not.toContain('Place this event on the timeline')
+    expect(sharedHtml).not.toContain('Tap < Earlier')
 
     const slotBetweenHtml = renderToStaticMarkup(
       React.createElement(Slot, {
