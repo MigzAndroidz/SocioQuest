@@ -213,8 +213,13 @@ describe('Task 2 — Timeline card sizing, non-truncating badges & touch select-
     expect(htmlOk).toContain('min-w-[168px]')
     expect(htmlOk).toContain('select-none')
     expect(htmlOk).toContain('sq-no-callout')
+    expect(htmlOk).toContain('sq-placed-correct')
+    expect(htmlOk).toContain('sq-placed-face')
+    expect(htmlOk).toContain('sq-placed-sheen')
+    expect(htmlOk).toContain('data-result="correct"')
     expect(htmlOk).toContain('Uprising · OK')
     expect(htmlOk).not.toContain('truncate')
+    expect(htmlOk).not.toContain('sq-placed-fresh')
 
     const htmlMissCompact = renderToStaticMarkup(
       React.createElement(PlacedTimelineCard, {
@@ -230,8 +235,29 @@ describe('Task 2 — Timeline card sizing, non-truncating badges & touch select-
       })
     )
     expect(htmlMissCompact).toContain('min-w-[168px]')
+    expect(htmlMissCompact).toContain('sq-placed-wrong')
+    expect(htmlMissCompact).toContain('data-result="wrong"')
     expect(htmlMissCompact).toContain('Policy · MISS')
     expect(htmlMissCompact).toContain('max-w-[44px] truncate')
+    expect(htmlMissCompact).not.toContain('-1 ♥')
+
+    const htmlFresh = renderToStaticMarkup(
+      React.createElement(PlacedTimelineCard, {
+        entry: {
+          card: SAMPLE_POLICY_CARD,
+          isSeed: false,
+          placedByPlayerId: 'player-1',
+          wasCorrect: false,
+          placedOrder: 2,
+        },
+        isNewlyPlaced: true,
+        missedToastText: '+1 card',
+      })
+    )
+    expect(htmlFresh).toContain('sq-placed-fresh')
+    expect(htmlFresh).toContain('sq-placed-wrong')
+    expect(htmlFresh).toContain('+1 card')
+    expect(htmlFresh).not.toContain('♥')
   })
 
   it('applies select-none and sq-no-callout to mystery cards, placement slots, and hand cards', () => {
@@ -319,6 +345,21 @@ describe('Task 3 — Compact round feedback & safe-area Continue button', () => 
     expect(html).toContain('env(safe-area-inset-bottom)')
     expect(html).toContain('Continue')
     expect(html).toContain('w-full sm:w-auto')
+    expect(html).toContain('sq-feedback-wrong')
+    expect(html).toContain('sq-placed-sheen')
+    expect(html).toContain('Wrong (−1 ♥) · Placed in Order')
+    expect(html).toContain('data-result="wrong"')
+
+    const cardPenalty = renderToStaticMarkup(
+      React.createElement(HistoricalNotePanel, {
+        card: SAMPLE_UPRISING_CARD,
+        isRoundEnding: false,
+        onContinue: () => {},
+        penaltyLabel: '+1 card',
+      })
+    )
+    expect(cardPenalty).toContain('Wrong (+1 card) · Placed in Order')
+    expect(cardPenalty).not.toContain('♥')
   })
 
   it('compacts CorrectFeedbackToast and standardizes MysteryStage safe-area padding', () => {
@@ -330,6 +371,8 @@ describe('Task 3 — Compact round feedback & safe-area Continue button', () => 
     )
     expect(toastHtml).toContain('py-1.5')
     expect(toastHtml).toContain('Correct (+1)')
+    expect(toastHtml).toContain('sq-feedback-correct')
+    expect(toastHtml).toContain('data-result="correct"')
 
     const stageHtml = renderToStaticMarkup(
       React.createElement(MysteryStage, {
@@ -507,6 +550,80 @@ describe('Task 5 — Gameplay 2-row header, Chapters dropdown width & Vs AI comp
     const summaryHtml = startedHtml.slice(summaryStart, summaryStart + 1200)
     expect(summaryHtml).toContain('min-h-[44px]')
     expect(startedHtml).not.toContain('aria-label="AI Difficulty"')
+  })
+
+  it('labels a heart loss on Solo and a drawn card on Vs AI', () => {
+    const soloGame = createGame({ mode: 'solo-chapter', chapter: 1, seed: 'penalty-label' })
+    useGameStore.setState({
+      initialized: true,
+      uiMode: 'chapter',
+      chapter: 1,
+      game: {
+        ...soloGame,
+        timeline: [
+          ...soloGame.timeline,
+          {
+            card: SAMPLE_POLICY_CARD,
+            isSeed: false,
+            wasCorrect: false,
+            placedByPlayerId: 'player-1',
+            placedOrder: 1,
+          },
+        ],
+      },
+      pendingNote: { card: SAMPLE_POLICY_CARD, isRoundEnding: false },
+      correctToastCard: null,
+    })
+    const soloHtml = renderToStaticMarkup(React.createElement(SoloBoard))
+    expect(soloHtml).toContain('sq-placed-wrong')
+    expect(soloHtml).toContain('sq-feedback-wrong')
+    expect(soloHtml).toContain('-1 ♥')
+    expect(soloHtml).toContain('Wrong (−1 ♥) · Placed in Order')
+
+    const vsGame = createGame({
+      mode: 'versus-ai',
+      chapter: 1,
+      aiSkill: 'medium',
+      seed: 'penalty-vs',
+      nowMs: 1000,
+    })
+    useVersusAiStore.setState({
+      initialized: true,
+      aiSkill: 'medium',
+      chapterFilter: 1,
+      aiThinking: false,
+      inspectedCard: null,
+      newlyPlacedCardId: SAMPLE_POLICY_CARD.id,
+      lastFeedback: {
+        moveNumber: 1,
+        playerId: 'player-1',
+        playerName: 'You',
+        card: SAMPLE_POLICY_CARD,
+        isCorrect: false,
+        drewPenalty: true,
+        responseTimeMs: 900,
+      },
+      game: {
+        ...vsGame,
+        turnNumber: 2,
+        timeline: [
+          ...vsGame.timeline,
+          {
+            card: SAMPLE_POLICY_CARD,
+            isSeed: false,
+            wasCorrect: false,
+            placedByPlayerId: 'player-1',
+            placedOrder: 1,
+          },
+        ],
+      },
+    })
+    const vsHtml = renderToStaticMarkup(React.createElement(VsAiBoard))
+    expect(vsHtml).toContain('sq-placed-wrong')
+    expect(vsHtml).toContain('sq-feedback-wrong')
+    expect(vsHtml).toContain('+1 card')
+    expect(vsHtml).toContain('missed (+1 penalty card)')
+    expect(vsHtml).not.toContain('♥')
   })
 
   it('consolidates MultiplayerBoard header into 2 rows with standardized mobile padding', () => {

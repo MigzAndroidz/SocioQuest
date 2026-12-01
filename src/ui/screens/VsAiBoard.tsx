@@ -613,6 +613,8 @@ export const VsAiBoard: React.FC = () => {
                 inspectedCardId={inspectedCard?.id ?? null}
                 keyboardSlotIndex={keyboardSlotIndex}
                 getOwnerLabel={getOwnerLabel}
+                correctToastText="Correct"
+                missedToastText="+1 card"
                 onPlaceAtSlot={handlePlaceAtSlot}
                 onSelectCard={(card) => inspectCard(card)}
               />
@@ -640,46 +642,55 @@ export const VsAiBoard: React.FC = () => {
                 {lastFeedback && (
                   <motion.div
                     key={`fb-${lastFeedback.moveNumber}`}
-                    initial={reducedMotion ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    data-result={lastFeedback.isCorrect ? 'correct' : 'wrong'}
+                    initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
+                    animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className={`mx-auto mb-2 max-w-2xl rounded-xl border px-3 py-1.5 text-[11.5px] leading-snug shadow-xs ${
-                      lastFeedback.isCorrect
-                        ? 'border-[var(--sq-accent-emerald)]/40 bg-[var(--sq-bg-surface)]'
-                        : 'border-[var(--sq-accent-crimson)]/40 bg-[var(--sq-bg-surface)]'
-                    }`}
+                    transition={{ duration: reducedMotion ? 0 : 0.2 }}
+                    className="sq-feedback-scene mx-auto mb-2 max-w-2xl"
                   >
-                    <div className="flex items-start gap-2">
-                      {lastFeedback.isCorrect ? (
-                        <CheckCircle2
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-emerald)]"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <AlertCircle
-                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-crimson)]"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <div className="min-w-0">
-                        <p
-                          className={`font-bold ${
-                            lastFeedback.isCorrect
-                              ? 'text-[var(--sq-accent-emerald)]'
-                              : 'text-[var(--sq-accent-crimson)]'
-                          }`}
-                        >
-                          {lastFeedback.playerId === 'player-1'
-                            ? 'You'
-                            : lastFeedback.playerName}{' '}
-                          {lastFeedback.isCorrect
-                            ? 'placed correctly'
-                            : 'missed (+1 penalty card)'}{' '}
-                          · {lastFeedback.card.displayDate}
-                        </p>
-                        <p className="mt-0.5 line-clamp-2 text-[var(--sq-ink-secondary)]">
-                          {lastFeedback.card.explanation}
-                        </p>
+                    <div
+                      className={`sq-feedback-tilt ${
+                        lastFeedback.isCorrect
+                          ? 'sq-feedback-correct'
+                          : 'sq-feedback-wrong'
+                      }`}
+                    >
+                      <div className="sq-feedback-face px-3 py-1.5 text-[11.5px] leading-snug">
+                        <div className="flex items-start gap-2">
+                          {lastFeedback.isCorrect ? (
+                            <CheckCircle2
+                              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--sq-result-correct-ink)]"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <AlertCircle
+                              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--sq-result-wrong-ink)]"
+                              aria-hidden="true"
+                            />
+                          )}
+                          <div className="min-w-0">
+                            <p
+                              className={`font-bold ${
+                                lastFeedback.isCorrect
+                                  ? 'text-[var(--sq-result-correct-ink)]'
+                                  : 'text-[var(--sq-result-wrong-ink)]'
+                              }`}
+                            >
+                              {lastFeedback.playerId === 'player-1'
+                                ? 'You'
+                                : lastFeedback.playerName}{' '}
+                              {lastFeedback.isCorrect
+                                ? 'placed correctly'
+                                : 'missed (+1 penalty card)'}{' '}
+                              · {lastFeedback.card.displayDate}
+                            </p>
+                            <p className="mt-0.5 line-clamp-2 text-[var(--sq-ink-secondary)]">
+                              {lastFeedback.card.explanation}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="sq-placed-sheen" aria-hidden="true" />
                       </div>
                     </div>
                   </motion.div>

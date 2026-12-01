@@ -28,165 +28,160 @@ export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
   isCompacted = false,
   ownerLabel,
   correctToastText = '+1 Correct',
-  missedToastText = '-1 ♥ Wrong',
+  missedToastText = 'Missed',
   onSelect,
   cardRef,
 }) => {
   const reducedMotion = useReducedMotion()
   const { card, isSeed, wasCorrect } = entry
   const shortDate = formatShortDate(card.displayDate)
-
-  const pillClasses = isSeed
-    ? 'bg-[var(--sq-accent-gold)] text-[var(--sq-accent-gold-ink)] border-[#B2891C]'
-    : wasCorrect
-      ? 'bg-[var(--sq-accent-emerald)] text-white border-[#15803D]'
-      : 'bg-[var(--sq-accent-crimson)] text-white border-[#991B1B]'
-
-  const cardSurfaceClasses = isSeed
-    ? 'border-[var(--sq-accent-gold)]/70 bg-[var(--sq-bg-surface)] shadow-[0_6px_22px_rgba(197,155,39,0.14)]'
-    : wasCorrect
-      ? isNewlyPlaced
-        ? 'border-[var(--sq-accent-emerald)]/70 bg-[var(--sq-bg-surface)] ring-2 ring-[var(--sq-accent-emerald)]/25 shadow-[0_10px_28px_rgba(22,163,74,0.18)]'
-        : 'border-[var(--sq-accent-emerald)]/40 bg-[var(--sq-bg-surface)] shadow-[var(--sq-shadow-card)]'
-      : isNewlyPlaced
-        ? 'border-[var(--sq-accent-crimson)]/70 bg-[var(--sq-bg-surface)] ring-2 ring-[var(--sq-accent-crimson)]/20 shadow-[0_10px_28px_rgba(185,28,28,0.16)]'
-        : 'border-[var(--sq-accent-crimson)]/40 bg-[var(--sq-bg-surface)] shadow-[var(--sq-shadow-card)]'
-
+  const fresh = isNewlyPlaced && !isSeed
   const statusText = isSeed ? 'Seed' : wasCorrect ? 'Correct' : 'Wrong'
+  const consequence = isSeed ? '' : wasCorrect ? correctToastText : missedToastText
   const categoryStatusBadge = formatCardStatusBadge(
     card.category,
     isSeed,
     wasCorrect
   )
+  const toneClass = isSeed
+    ? 'sq-placed-seed'
+    : wasCorrect
+      ? 'sq-placed-correct'
+      : 'sq-placed-wrong'
+  const pillClasses = isSeed
+    ? 'bg-[var(--sq-accent-gold)] text-[var(--sq-accent-gold-ink)] border-[#B2891C]'
+    : wasCorrect
+      ? 'bg-[var(--sq-result-correct-fill)] text-[var(--sq-result-on-fill)] border-[var(--sq-result-correct-fill)]'
+      : 'bg-[var(--sq-result-wrong-fill)] text-[var(--sq-result-on-fill)] border-[var(--sq-result-wrong-fill)]'
   const badgeToneClasses = isSeed
     ? 'bg-[var(--sq-accent-gold)]/15 text-[var(--sq-ink-primary)]'
     : wasCorrect
-      ? 'bg-[var(--sq-accent-emerald)]/12 text-[var(--sq-accent-emerald)]'
-      : 'bg-[var(--sq-accent-crimson)]/12 text-[var(--sq-accent-crimson)]'
+      ? 'bg-[color-mix(in_srgb,var(--sq-result-correct-wash)_22%,transparent)] text-[var(--sq-ink-primary)]'
+      : 'bg-[color-mix(in_srgb,var(--sq-result-wrong-wash)_22%,transparent)] text-[var(--sq-ink-primary)]'
+  const widthClass = isCompacted
+    ? 'min-w-[168px] w-[168px] sm:w-[176px]'
+    : 'min-w-[168px] w-[168px] sm:w-[196px]'
+  const heightClass = isCompacted ? 'h-[114px] sm:h-[120px]' : 'h-[124px]'
 
   return (
     <motion.div
       ref={cardRef}
       layout={reducedMotion ? false : 'position'}
-      initial={
-        reducedMotion
-          ? false
-          : isNewlyPlaced
-            ? { opacity: 0, y: 24, scale: 0.92 }
-            : { opacity: 0, scale: 0.95 }
-      }
-      animate={
-        reducedMotion
-          ? { opacity: 1 }
-          : isNewlyPlaced && !wasCorrect
-            ? {
-                opacity: 1,
-                y: 0,
-                scale: 1,
-                x: [0, -10, 10, -7, 7, -3, 0],
-              }
-            : { opacity: 1, y: 0, scale: 1, x: 0 }
-      }
+      data-result={isSeed ? 'seed' : wasCorrect ? 'correct' : 'wrong'}
+      data-fresh={fresh ? 'true' : 'false'}
       transition={{
-        layout:
-          isNewlyPlaced && !wasCorrect
-            ? { delay: 0.14, type: 'spring', stiffness: 320, damping: 28 }
-            : { type: 'spring', stiffness: 360, damping: 30 },
-        opacity: { duration: reducedMotion ? 0 : 0.2 },
-        scale: { type: 'spring', stiffness: 380, damping: 26 },
-        x: { duration: reducedMotion ? 0 : 0.45, ease: 'easeInOut' },
+        layout: { type: 'spring', stiffness: 360, damping: 30 },
       }}
-      className="relative shrink-0 pt-3.5 select-none sq-no-callout"
+      className={`relative shrink-0 pt-3.5 select-none sq-no-callout ${widthClass} ${
+        isSelected ? 'sq-placed-selected' : ''
+      }`}
     >
-      {isNewlyPlaced && !isSeed && !reducedMotion && (
+      {fresh && !reducedMotion && (
         <motion.span
           initial={{ opacity: 0, y: 4, scale: 0.85 }}
           animate={{ opacity: [0, 1, 1, 0], y: [4, -10, -14, -20], scale: 1 }}
           transition={{ duration: 1.4, times: [0, 0.18, 0.72, 1] }}
-          className={`pointer-events-none absolute -top-4 right-2 z-30 rounded-full px-2 py-0.5 text-[11px] font-bold text-white shadow-sm ${
+          className={`pointer-events-none absolute -top-4 right-2 z-30 rounded-full px-2 py-0.5 text-[11px] font-bold text-[var(--sq-result-on-fill)] shadow-sm ${
             wasCorrect
-              ? 'bg-[var(--sq-accent-emerald)]'
-              : 'bg-[var(--sq-accent-crimson)]'
+              ? 'bg-[var(--sq-result-correct-fill)]'
+              : 'bg-[var(--sq-result-wrong-fill)]'
           }`}
         >
-          {wasCorrect ? correctToastText : missedToastText}
+          {consequence}
         </motion.span>
       )}
 
-      {/* Top-center Date Pill Badge with crisp 3D flip reveal */}
-      <motion.div
-        style={{ transformPerspective: 600, transformStyle: 'preserve-3d' }}
-        initial={
-          reducedMotion
-            ? false
-            : isNewlyPlaced
-              ? { rotateX: -95, opacity: 0, scale: 0.9 }
-              : false
-        }
-        animate={{ rotateX: 0, opacity: 1, scale: 1 }}
-        transition={
-          reducedMotion
-            ? { duration: 0 }
-            : { type: 'spring', stiffness: 420, damping: 24 }
-        }
-        className={`absolute left-1/2 top-0.5 z-20 -translate-x-1/2 inline-flex items-center gap-1 whitespace-nowrap rounded-full border tracking-tight shadow-sm ${pillClasses} ${
-          isCompacted ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[11px] font-bold'
-        }`}
-      >
-        {isSeed ? (
-          <Anchor className="h-3 w-3 shrink-0" aria-hidden="true" />
-        ) : wasCorrect ? (
-          <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
-        ) : (
-          <X className="h-3 w-3 shrink-0" aria-hidden="true" />
-        )}
-        <span>{shortDate}</span>
-        <span className="sr-only">({statusText})</span>
-      </motion.div>
-
-      <button
-        type="button"
-        onClick={() => onSelect?.(card)}
-        aria-label={`${card.title}, ${card.displayDate}, ${statusText}. Click to inspect explanation.`}
-        className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border text-left transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] select-none sq-no-callout ${cardSurfaceClasses} ${
-          isCompacted
-            ? 'h-[114px] sm:h-[120px] min-w-[168px] w-[168px] sm:w-[176px] p-2.5 pt-3'
-            : 'h-[124px] min-w-[168px] w-[168px] sm:w-[196px] p-3 pt-3.5'
-        } ${
-          isSelected
-            ? 'ring-2 ring-[var(--sq-accent-gold)] border-[var(--sq-accent-gold)]'
-            : ''
-        }`}
-      >
-        <h3
-          className={`font-semibold leading-snug text-[var(--sq-ink-primary)] line-clamp-3 ${
-            isCompacted ? 'text-xs' : 'text-[13px]'
-          }`}
+      <div className={`sq-placed-scene ${heightClass} ${toneClass} ${fresh ? 'sq-placed-fresh' : ''}`}>
+        <motion.div
+          className="sq-placed-tilt"
+          style={{ transformStyle: 'preserve-3d' }}
+          initial={
+            reducedMotion || !fresh
+              ? false
+              : {
+                  opacity: 0,
+                  rotateX: -64,
+                  rotateY: 8,
+                  rotateZ: wasCorrect ? 0 : -2,
+                  y: 10,
+                }
+          }
+          animate={
+            reducedMotion
+              ? { opacity: 1 }
+              : {
+                  opacity: 1,
+                  rotateX: 5,
+                  rotateY: -3,
+                  rotateZ: fresh && !wasCorrect ? [0, -1.6, 1.2, 0] : 0,
+                  y: 0,
+                }
+          }
+          transition={{
+            duration: reducedMotion ? 0 : 0.56,
+            ease: [0.22, 0.84, 0.28, 1] as const,
+          }}
         >
-          {card.title}
-        </h3>
-
-        <div
-          className={`flex min-w-0 items-center justify-between gap-1 border-t border-[var(--sq-border-subtle)] ${
-            isCompacted ? 'mt-1 pt-1.5' : 'mt-2 pt-2'
-          }`}
-        >
-          <span
-            className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[10px] font-bold tracking-tight ${badgeToneClasses}`}
-          >
-            <CategoryIcon category={card.category} className="h-3 w-3 shrink-0" />
-            <span>{categoryStatusBadge}</span>
-          </span>
-          {!isSeed && ownerLabel && (
-            <span
-              title={ownerLabel}
-              className="max-w-[44px] truncate text-[9.5px] font-bold uppercase tracking-wider text-[var(--sq-ink-muted)]"
+          <div className="pointer-events-none absolute inset-x-0 -top-3.5 z-20 flex justify-center">
+            <div
+              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border font-bold tracking-tight shadow-sm ${pillClasses} ${
+                isCompacted ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[11px]'
+              }`}
             >
-              {ownerLabel}
-            </span>
-          )}
-        </div>
-      </button>
+              {isSeed ? (
+                <Anchor className="h-3 w-3 shrink-0" aria-hidden="true" />
+              ) : wasCorrect ? (
+                <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
+              ) : (
+                <X className="h-3 w-3 shrink-0" aria-hidden="true" />
+              )}
+              <span>{shortDate}</span>
+              <span className="sr-only">({statusText})</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onSelect?.(card)}
+            aria-label={`${card.title}, ${card.displayDate}, ${statusText}${
+              consequence ? `, ${consequence}` : ''
+            }. Click to inspect explanation.`}
+            className={`sq-placed-face flex h-full w-full cursor-pointer flex-col justify-between text-left select-none sq-no-callout focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
+              isCompacted ? 'p-2.5 pt-3' : 'p-3 pt-3.5'
+            }`}
+          >
+            <h3
+              className={`font-semibold leading-snug text-[var(--sq-ink-primary)] line-clamp-3 ${
+                isCompacted ? 'text-xs' : 'text-[13px]'
+              }`}
+            >
+              {card.title}
+            </h3>
+
+            <div
+              className={`flex min-w-0 items-center justify-between gap-1 border-t border-[var(--sq-border-subtle)] ${
+                isCompacted ? 'mt-1 pt-1.5' : 'mt-2 pt-2'
+              }`}
+            >
+              <span
+                className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[10px] font-bold tracking-tight ${badgeToneClasses}`}
+              >
+                <CategoryIcon category={card.category} className="h-3 w-3 shrink-0" />
+                <span>{categoryStatusBadge}</span>
+              </span>
+              {!isSeed && ownerLabel && (
+                <span
+                  title={ownerLabel}
+                  className="max-w-[44px] truncate text-[9.5px] font-bold uppercase tracking-wider text-[var(--sq-ink-secondary)]"
+                >
+                  {ownerLabel}
+                </span>
+              )}
+            </div>
+            <span className="sq-placed-sheen" aria-hidden="true" />
+          </button>
+        </motion.div>
+      </div>
     </motion.div>
   )
 }

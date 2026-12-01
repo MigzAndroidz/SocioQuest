@@ -999,14 +999,14 @@ export const MultiplayerBoard: React.FC = () => {
                               {p.name}
                             </span>
                             {res?.isCorrect ? (
-                              <span className="inline-flex items-center gap-1 font-bold text-[var(--sq-accent-emerald)] tabular-nums">
+                              <span className="inline-flex items-center gap-1 font-bold text-[var(--sq-result-correct-ink)] tabular-nums">
                                 <CheckCircle2 className="h-3.5 w-3.5" />
                                 +{res.pointsEarned} pts
                                 {res.gotSpeedBonus ? ' ⚡' : ''} (
                                 {formatMs(res.responseTimeMs)})
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 font-semibold text-[var(--sq-accent-crimson)]">
+                              <span className="inline-flex items-center gap-1 font-semibold text-[var(--sq-result-wrong-ink)]">
                                 <AlertCircle className="h-3.5 w-3.5" />
                                 {res?.timedOut ? 'Timed Out (0 pts)' : 'Missed (0 pts)'}
                               </span>

@@ -102,8 +102,8 @@ export const Result: React.FC<ResultModalProps> = ({
             <div
               className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                 isVictory
-                  ? 'bg-[var(--sq-accent-emerald)]/15 text-[var(--sq-accent-emerald)]'
-                  : 'bg-[var(--sq-accent-crimson)]/15 text-[var(--sq-accent-crimson)]'
+                  ? 'bg-[color-mix(in_srgb,var(--sq-result-correct-wash)_16%,transparent)] text-[var(--sq-result-correct-ink)]'
+                  : 'bg-[color-mix(in_srgb,var(--sq-result-wrong-wash)_16%,transparent)] text-[var(--sq-result-wrong-ink)]'
               }`}
             >
               <Trophy className="h-5 w-5" aria-hidden="true" />
@@ -150,7 +150,7 @@ export const Result: React.FC<ResultModalProps> = ({
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sq-ink-muted)]">
                 Accuracy
               </p>
-              <p className="mt-0.5 text-xl font-bold text-[var(--sq-accent-emerald)]">
+              <p className="mt-0.5 text-xl font-bold text-[var(--sq-result-correct-ink)]">
                 {accuracy}%
               </p>
             </div>
@@ -166,7 +166,7 @@ export const Result: React.FC<ResultModalProps> = ({
               <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--sq-ink-muted)]">
                 Hearts
               </p>
-              <p className="mt-0.5 text-xl font-bold text-[var(--sq-accent-crimson)]">
+              <p className="mt-0.5 text-xl font-bold text-[var(--sq-result-wrong-ink)]">
                 {livesRemaining}/{SOLO_MAX_LIVES}
               </p>
             </div>
@@ -282,7 +282,7 @@ export const Result: React.FC<ResultModalProps> = ({
                   onClick={() => setReviewTab('missed')}
                   className={`min-h-[44px] cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                     reviewTab === 'missed'
-                      ? 'bg-[var(--sq-accent-crimson)] text-white'
+                      ? 'bg-[var(--sq-result-wrong-fill)] text-[var(--sq-result-on-fill)]'
                       : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
                   }`}
                 >
@@ -292,7 +292,7 @@ export const Result: React.FC<ResultModalProps> = ({
             </div>
 
             {reviewTab === 'missed' && missedEntries.length === 0 ? (
-              <div className="rounded-xl border border-[var(--sq-accent-emerald)]/35 bg-[var(--sq-bg-surface)] p-4 text-center text-xs font-medium text-[var(--sq-accent-emerald)]">
+              <div className="rounded-xl border border-[color-mix(in_srgb,var(--sq-result-correct-wash)_35%,transparent)] bg-[var(--sq-bg-surface)] p-4 text-center text-xs font-medium text-[var(--sq-result-correct-ink)]">
                 Perfect chronological recall — zero missed cards this round!
               </div>
             ) : (
@@ -301,8 +301,8 @@ export const Result: React.FC<ResultModalProps> = ({
                   const badgeClass = entry.isSeed
                     ? 'bg-[var(--sq-accent-gold)]/20 text-[var(--sq-ink-primary)] border-[var(--sq-accent-gold)]/50'
                     : entry.wasCorrect
-                      ? 'bg-[var(--sq-accent-emerald)]/15 text-[var(--sq-accent-emerald)] border-[var(--sq-accent-emerald)]/35'
-                      : 'bg-[var(--sq-accent-crimson)]/15 text-[var(--sq-accent-crimson)] border-[var(--sq-accent-crimson)]/35'
+                      ? 'bg-[color-mix(in_srgb,var(--sq-result-correct-wash)_16%,transparent)] text-[var(--sq-result-correct-ink)] border-[color-mix(in_srgb,var(--sq-result-correct-wash)_45%,transparent)]'
+                      : 'bg-[color-mix(in_srgb,var(--sq-result-wrong-wash)_16%,transparent)] text-[var(--sq-result-wrong-ink)] border-[color-mix(in_srgb,var(--sq-result-wrong-wash)_45%,transparent)]'
 
                   const statusLabel = entry.isSeed
                     ? 'Seed'
