@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect } from 'react'
+import { Check, X } from 'lucide-react'
 import type { DuelVerdictType } from '../../engine'
 
 interface VerdictBannerProps {
@@ -47,32 +48,40 @@ export const VerdictBanner: React.FC<VerdictBannerProps> = ({
   }, [onComplete])
 
   const headline = headlineFor(type, fasterPlayerName, player1Name, player2Name)
+  const tone =
+    type === 'both-missed' ? 'wrong' : type === 'both-correct' ? 'correct' : 'split'
 
   return (
     <div
       role="status"
-      className="relative mx-auto max-w-2xl overflow-hidden rounded-2xl border-2 border-[var(--sq-accent-gold)] bg-[var(--sq-bg-elevated)] p-4 shadow-[var(--sq-shadow-mystery)]"
+      data-result={tone === 'split' ? 'split' : tone}
+      className="sq-feedback-scene relative mx-auto max-w-2xl"
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--sq-accent-gold) 28%, transparent), transparent 46%), radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--sq-ink-muted) 16%, transparent), transparent 42%)',
-        }}
-      />
-      <div className="relative">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--sq-accent-gold)]">
-          {displayDate ? `Verdict · ${displayDate}` : 'Verdict'}
-        </p>
-        <h3 className="font-archival-serif mt-1 text-lg font-bold text-[var(--sq-ink-primary)] sm:text-xl">
-          {headline}
-        </h3>
-        {cardTitle && (
-          <p className="mt-1 text-sm font-semibold text-[var(--sq-ink-primary)]">
-            {cardTitle}
+      <div className={`sq-feedback-tilt sq-feedback-${tone}`}>
+        <div className="sq-feedback-face p-4">
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--sq-accent-gold)]">
+            {tone === 'wrong' ? (
+              <X className="h-3.5 w-3.5 text-[var(--sq-result-wrong-ink)]" aria-hidden="true" />
+            ) : tone === 'correct' ? (
+              <Check className="h-3.5 w-3.5 text-[var(--sq-result-correct-ink)]" aria-hidden="true" />
+            ) : (
+              <>
+                <Check className="h-3.5 w-3.5 text-[var(--sq-result-correct-ink)]" aria-hidden="true" />
+                <X className="h-3.5 w-3.5 text-[var(--sq-result-wrong-ink)]" aria-hidden="true" />
+              </>
+            )}
+            {displayDate ? `Verdict · ${displayDate}` : 'Verdict'}
           </p>
-        )}
+          <h3 className="font-archival-serif mt-1 text-lg font-bold text-[var(--sq-ink-primary)] sm:text-xl">
+            {headline}
+          </h3>
+          {cardTitle && (
+            <p className="mt-1 text-sm font-semibold text-[var(--sq-ink-primary)]">
+              {cardTitle}
+            </p>
+          )}
+          <span className="sq-placed-sheen" aria-hidden="true" />
+        </div>
       </div>
     </div>
   )
