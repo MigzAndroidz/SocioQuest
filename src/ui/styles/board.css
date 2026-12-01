@@ -165,3 +165,167 @@
     transform: none;
   }
 }
+
+/* Placed timeline cards and the result panel share the mystery card's slab:
+   a fixed layout box, a thick edge behind the face, and a parchment sheen.
+   Transforms stay on the inner tilt so the track's slot size does not change. */
+.sq-placed-scene,
+.sq-feedback-scene {
+  width: 100%;
+  max-width: 100%;
+  perspective: 860px;
+}
+
+.sq-placed-tilt,
+.sq-feedback-tilt {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.sq-placed-tilt::before,
+.sq-feedback-tilt::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  border-radius: 0.9rem;
+  background: var(--sq-placed-edge, color-mix(in srgb, var(--sq-ink-primary) 78%, #000));
+  transform: translateZ(-12px);
+  pointer-events: none;
+  box-shadow:
+    0 14px 22px color-mix(in srgb, var(--sq-ink-primary) 22%, transparent),
+    0 3px 6px color-mix(in srgb, var(--sq-ink-primary) 16%, transparent);
+}
+
+.sq-placed-tilt::before {
+  inset: 6px -2px -6px 2px;
+}
+
+.sq-feedback-tilt::before {
+  inset: 8px -2px -7px 2px;
+  border-radius: 1.05rem;
+}
+
+.sq-placed-face,
+.sq-feedback-face {
+  position: relative;
+  z-index: 1;
+  border-style: solid;
+  border-width: 1px;
+  border-color: var(--sq-placed-line, var(--sq-border-strong));
+  background-color: var(--sq-placed-face, var(--sq-bg-surface));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #fff 46%, transparent),
+    0 10px 16px color-mix(in srgb, var(--sq-ink-primary) 12%, transparent),
+    var(--sq-placed-glow, 0 0 0 transparent);
+  transform: translateZ(7px);
+}
+
+.sq-placed-face {
+  border-radius: 0.85rem;
+}
+
+.sq-feedback-face {
+  border-radius: 1rem;
+}
+
+.sq-placed-sheen {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    118deg,
+    transparent 32%,
+    color-mix(in srgb, #fff 38%, transparent) 47%,
+    transparent 63%
+  );
+  mix-blend-mode: soft-light;
+}
+
+.sq-placed-seed {
+  --sq-placed-edge: color-mix(in srgb, var(--sq-accent-gold) 58%, #000);
+  --sq-placed-line: color-mix(in srgb, var(--sq-accent-gold) 68%, var(--sq-border-strong));
+  --sq-placed-face: var(--sq-bg-surface);
+  --sq-placed-glow: 0 8px 16px color-mix(in srgb, var(--sq-accent-gold) 16%, transparent);
+}
+
+.sq-placed-correct,
+.sq-feedback-correct {
+  --sq-placed-edge: color-mix(in srgb, var(--sq-result-correct-fill) 78%, #000);
+  --sq-placed-line: color-mix(in srgb, var(--sq-result-correct-wash) 55%, var(--sq-border-strong));
+  --sq-placed-face: color-mix(in srgb, var(--sq-result-correct-wash) 10%, var(--sq-bg-surface));
+  --sq-placed-glow: 0 8px 14px color-mix(in srgb, var(--sq-result-correct-wash) 14%, transparent);
+}
+
+.sq-placed-wrong,
+.sq-feedback-wrong {
+  --sq-placed-edge: color-mix(in srgb, var(--sq-result-wrong-fill) 78%, #000);
+  --sq-placed-line: color-mix(in srgb, var(--sq-result-wrong-wash) 55%, var(--sq-border-strong));
+  --sq-placed-face: color-mix(in srgb, var(--sq-result-wrong-wash) 10%, var(--sq-bg-surface));
+  --sq-placed-glow: 0 8px 14px color-mix(in srgb, var(--sq-result-wrong-wash) 14%, transparent);
+}
+
+.sq-placed-fresh.sq-placed-correct,
+.sq-feedback-correct {
+  --sq-placed-line: var(--sq-result-correct-wash);
+  --sq-placed-face: color-mix(in srgb, var(--sq-result-correct-wash) 28%, var(--sq-bg-surface));
+  --sq-placed-glow:
+    0 0 0 1px color-mix(in srgb, var(--sq-result-correct-wash) 70%, transparent),
+    0 0 22px var(--sq-result-correct-glow);
+}
+
+.sq-placed-fresh.sq-placed-wrong,
+.sq-feedback-wrong {
+  --sq-placed-line: var(--sq-result-wrong-wash);
+  --sq-placed-face: color-mix(in srgb, var(--sq-result-wrong-wash) 28%, var(--sq-bg-surface));
+  --sq-placed-glow:
+    0 0 0 1px color-mix(in srgb, var(--sq-result-wrong-wash) 72%, transparent),
+    0 0 22px var(--sq-result-wrong-glow);
+}
+
+.sq-feedback-split {
+  --sq-placed-edge: color-mix(in srgb, var(--sq-accent-gold) 55%, #000);
+  --sq-placed-line: color-mix(in srgb, var(--sq-accent-gold) 72%, var(--sq-border-strong));
+  --sq-placed-face: var(--sq-bg-elevated);
+  --sq-placed-glow: 0 10px 20px color-mix(in srgb, var(--sq-accent-gold) 22%, transparent);
+}
+
+.sq-placed-selected .sq-placed-face {
+  outline: 2px solid var(--sq-accent-gold);
+  outline-offset: 2px;
+}
+
+.sq-feedback-tilt {
+  animation: sq-result-drop 0.56s cubic-bezier(0.22, 0.84, 0.28, 1) both;
+}
+
+.sq-feedback-driven {
+  animation: none;
+}
+
+@keyframes sq-result-drop {
+  from {
+    opacity: 0;
+    transform: rotateX(-56deg) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: rotateX(3deg) translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sq-feedback-tilt,
+  .sq-placed-tilt {
+    animation: none;
+    transform: none;
+  }
+
+  .sq-placed-tilt::before,
+  .sq-feedback-tilt::before,
+  .sq-placed-face,
+  .sq-feedback-face {
+    transform: none;
+  }
+}

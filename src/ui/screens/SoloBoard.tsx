@@ -669,6 +669,8 @@ export const SoloBoard: React.FC = () => {
                 newlyPlacedCardId={newlyPlacedCardId}
                 inspectedCardId={inspectedCard?.id ?? null}
                 keyboardSlotIndex={keyboardSlotIndex}
+                correctToastText="+1 Correct"
+                missedToastText="-1 ♥"
                 onPlaceAtSlot={handlePlaceAtSlot}
                 onSelectCard={(card) => inspectCard(card)}
               />
