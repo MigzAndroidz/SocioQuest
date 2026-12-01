@@ -1,16 +1,18 @@
 /* SocioQuest Lightweight Offline Service Worker (v1) */
-const CACHE_NAME = 'socioquest-shell-v1'
+const CACHE_NAME = 'socioquest-shell-v2'
 
 const PRECACHE_URLS = [
   '/',
   '/play',
   '/vs-ai',
   '/multiplayer',
-  '/images/socioquest-logo.png',
-  '/assets/branding/archival-seal.svg',
+  '/favicon.ico',
+  '/apple-touch-icon.png',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/assets/branding/socioquest-logo-master.jpg',
   '/assets/branding/compass-watermark.svg',
   '/assets/branding/archipelago-watermark.svg',
-  '/assets/branding/socioquest-logo.png',
 ]
 
 self.addEventListener('install', (event) => {

@@ -337,33 +337,48 @@ describe('Task 3 — Compact round feedback & safe-area Continue button', () => 
   })
 })
 
-describe('Task 4 — Bespoke Philippine SVG logo & MainMenu spacing/subtitles', () => {
-  it('renders bespoke 8-rayed heritage sun emblem in #D4A84F with two-tone SOCIOQUEST wordmark and duel subtitle', () => {
+describe('Task 4 — Official SocioQuest logo & MainMenu spacing/subtitles', () => {
+  it('renders the wide master logo on the hero and the square mark in the header', () => {
     const heroHtml = renderToStaticMarkup(React.createElement(HeroBrandLogo))
-    expect(heroHtml).toContain('<svg')
-    expect(heroHtml).toContain('#D4A84F')
-    expect(heroHtml).toContain('data-emblem="philippine-heritage-sun"')
-    expect(heroHtml).toContain('SOCIO')
-    expect(heroHtml).toContain('QUEST')
+    expect(heroHtml).toContain('/assets/branding/socioquest-logo-master.jpg')
+    expect(heroHtml).toContain('alt="SocioQuest"')
     expect(heroHtml).toContain('PHILIPPINE HISTORY TIMELINE DUEL')
 
     const headerLogoHtml = renderToStaticMarkup(React.createElement(BrandLogo))
-    expect(headerLogoHtml).toContain('<svg')
-    expect(headerLogoHtml).toContain('#D4A84F')
+    expect(headerLogoHtml).toContain('/icons/icon-192.png')
     expect(headerLogoHtml).toContain('SOCIO')
     expect(headerLogoHtml).toContain('QUEST')
 
-    const sealSvg = fs.readFileSync(
-      path.resolve(process.cwd(), 'public/assets/branding/archival-seal.svg'),
-      'utf8'
-    )
-    expect(sealSvg).toContain('#D4A84F')
-    expect(sealSvg).toContain('data-emblem="philippine-heritage-sun"')
+    const root = process.cwd()
+    for (const relative of [
+      'public/assets/branding/socioquest-logo-master.jpg',
+      'public/favicon.ico',
+      'public/icons/favicon-32x32.png',
+      'public/icons/icon-192.png',
+      'public/icons/icon-512.png',
+      'public/icons/icon-maskable-512.png',
+      'public/apple-touch-icon.png',
+      'public/og-image.png',
+      'src/app/favicon.ico',
+      'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png',
+      'android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png',
+      'android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml',
+    ]) {
+      expect(fs.existsSync(path.resolve(root, relative)), relative).toBe(true)
+    }
+
+    const manifest = fs.readFileSync(path.resolve(root, 'src/app/manifest.ts'), 'utf8')
+    expect(manifest).toContain('/icons/icon-192.png')
+    expect(manifest).toContain('/icons/icon-maskable-512.png')
+    expect(manifest).not.toContain('archival-seal.svg')
+    expect(fs.existsSync(path.resolve(root, 'public/assets/branding/archival-seal.svg'))).toBe(false)
+    expect(fs.existsSync(path.resolve(root, 'public/images/socioquest-logo.png'))).toBe(false)
   })
 
-  it('uses standardized mobile padding, p-4 menu cards, bespoke SVG hero, and unclipped chapter subtitles on MainMenu', () => {
+  it('uses standardized mobile padding, p-4 menu cards, the official hero logo, and unclipped chapter subtitles on MainMenu', () => {
     const html = renderToStaticMarkup(React.createElement(MainMenu))
     expect(html).not.toContain('/images/socioquest-logo.png')
+    expect(html).toContain('/assets/branding/socioquest-logo-master.jpg')
     expect(html).toContain('PHILIPPINE HISTORY TIMELINE DUEL')
     expect(html).toContain('sq-page-x pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]')
     expect(html).toContain('p-4')
