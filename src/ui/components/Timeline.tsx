@@ -60,6 +60,16 @@ export const Timeline: React.FC<TimelineProps> = ({
   }, [newlyPlacedCardId, timeline.length, isWrapView])
 
   useEffect(() => {
+    if (newlyPlacedCardId || isWrapView) return
+    const frame = window.requestAnimationFrame(() => {
+      const el = scrollRef.current
+      if (!el) return
+      el.scrollLeft = Math.max(0, (el.scrollWidth - el.clientWidth) / 2)
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [isWrapView, newlyPlacedCardId, timeline.length])
+
+  useEffect(() => {
     if (keyboardSlotIndex === null) return
     const slotEl = slotRefs.current.get(keyboardSlotIndex)
     slotEl?.scrollIntoView({
@@ -77,7 +87,7 @@ export const Timeline: React.FC<TimelineProps> = ({
     <div
       role="region"
       aria-label={trackLabel}
-      className="relative mx-auto w-full max-w-6xl px-5 sm:px-6"
+      className="relative mx-auto w-full min-w-0 max-w-6xl sq-page-x"
     >
       {/* Top toolbar: Status count & view mode toggle controls */}
       <div className="mb-1 flex items-center justify-between gap-2 px-1 text-xs">
@@ -130,7 +140,7 @@ export const Timeline: React.FC<TimelineProps> = ({
 
           {/* Desktop horizontal track scroll arrows (hidden in wrap mode) */}
           {!isWrapView && (
-            <div className="hidden items-center gap-1 sm:flex">
+            <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() => scrollBy(-260)}
@@ -155,7 +165,7 @@ export const Timeline: React.FC<TimelineProps> = ({
       {isWrapView ? (
         /* Wrapped multi-line full view (no horizontal scrolling required) */
         <div className="relative mx-auto rounded-2xl border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)]/60 p-3 sm:p-5 shadow-xs">
-          <div className="relative flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+          <div className="relative flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
             <Slot
               slotIndex={0}
               variant="earlier"
@@ -233,10 +243,10 @@ export const Timeline: React.FC<TimelineProps> = ({
         /* Horizontal scroll track with glowing line and smooth auto-scroll */
         <div
           ref={scrollRef}
-          className="timeline-scroll relative w-full overflow-x-auto overscroll-x-contain rounded-2xl py-1.5 sm:py-2"
+          className="timeline-scroll relative w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-2xl py-1.5 sm:py-2"
         >
-          <div className="relative mx-auto flex w-max min-w-full items-center justify-center px-6 py-3 sm:px-12 sm:py-4">
-            <div className="relative flex items-center gap-2 sm:gap-2.5">
+          <div className="mx-auto flex w-max items-center px-3 py-3 sm:px-6 sm:py-4">
+            <div className="relative flex items-center gap-2.5 sm:gap-3">
               {/* Glowing horizontal track line */}
               <div
                 aria-hidden="true"

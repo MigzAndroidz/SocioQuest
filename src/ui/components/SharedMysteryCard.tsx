@@ -1,9 +1,11 @@
 'use client'
 
 import React from 'react'
-import { useDraggable } from '@dnd-kit/core'
+import { DragOverlay, useDraggable } from '@dnd-kit/core'
+import { GripHorizontal } from 'lucide-react'
 import type { HistoricalCard } from '../../engine'
 import { CategoryIcon } from './CategoryIcon'
+import { MysteryDragPreview } from './Card'
 
 interface SharedMysteryCardProps {
   card: HistoricalCard
@@ -12,16 +14,9 @@ interface SharedMysteryCardProps {
   onToggleKeyboardPicker?: () => void
 }
 
-function toTransformCss(
-  transform: { x: number; y: number } | null
-): string | undefined {
-  if (!transform) return undefined
-  return `translate3d(${Math.round(transform.x)}px, ${Math.round(transform.y)}px, 0)`
-}
-
 /**
- * The one mystery card both duelists see. Drag it onto a slot, or click
- * `< Earlier`, `+`, or `Later >` on the shared timeline.
+ * The one mystery card both duelists see. Drag it from the grip onto a slot,
+ * or tap `< Earlier`, `+`, or `Later >` on the shared timeline.
  */
 export const SharedMysteryCard: React.FC<SharedMysteryCardProps> = ({
   card,
@@ -29,38 +24,45 @@ export const SharedMysteryCard: React.FC<SharedMysteryCardProps> = ({
   keyboardActive = false,
   onToggleKeyboardPicker,
 }) => {
-  const { attributes, listeners, setNodeRef, transform, isDragging } =
-    useDraggable({
-      id: card.id,
-      disabled,
-    })
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    isDragging,
+  } = useDraggable({
+    id: card.id,
+    disabled,
+  })
 
-  const style: React.CSSProperties = {
-    transform: toTransformCss(transform),
-    touchAction: 'none',
-    zIndex: isDragging ? 50 : undefined,
+  const assignHandleRef = (node: HTMLDivElement | null) => {
+    setNodeRef(node)
+    setActivatorNodeRef(node)
   }
 
   return (
-    <article className="mx-auto w-full max-w-[440px] overflow-hidden rounded-2xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-surface)] shadow-[var(--sq-shadow-mystery)] select-none sq-no-callout">
+    <article className="mx-auto w-full max-w-[var(--sq-card-max)] overflow-hidden rounded-2xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-surface)] shadow-[var(--sq-shadow-mystery)] select-none sq-no-callout">
       <div
-        ref={setNodeRef}
-        style={style}
+        ref={assignHandleRef}
         {...listeners}
         {...attributes}
-        aria-label={`Mystery event: ${card.title}. ${card.blurb} Drag onto a timeline slot, or click Earlier, plus, or Later.`}
-        className={`bg-[var(--sq-bg-surface)] px-4 pb-4 pt-4 select-none sq-no-callout focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] sm:px-5 ${
-          isDragging
-            ? 'cursor-grabbing ring-2 ring-[var(--sq-accent-gold)]'
-            : keyboardActive
-              ? 'ring-2 ring-[var(--sq-accent-gold)]'
-              : disabled
-                ? 'pointer-events-none opacity-60'
-                : 'cursor-grab'
+        aria-label={`Drag ${card.title} onto a timeline slot. ${card.blurb}`}
+        className={`sq-drag-handle flex items-center justify-center gap-2 border-b border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] px-3 text-[11px] font-semibold text-[var(--sq-ink-secondary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
+          disabled ? 'pointer-events-none opacity-60' : ''
+        } ${isDragging ? 'text-[var(--sq-accent-gold)]' : ''} ${
+          keyboardActive ? 'ring-2 ring-inset ring-[var(--sq-accent-gold)]' : ''
         }`}
       >
+        <GripHorizontal className="h-4 w-4 text-[var(--sq-accent-gold)]" aria-hidden="true" />
+        <span>Drag to a slot</span>
+      </div>
+      <div
+        className={`sq-scroll-y bg-[var(--sq-bg-surface)] px-4 pb-4 pt-3 sm:px-5 ${
+          isDragging ? 'opacity-70' : ''
+        } ${disabled ? 'pointer-events-none opacity-60' : ''}`}
+      >
         <div className="mb-2 flex items-center gap-2 text-[var(--sq-accent-gold)]">
-          <CategoryIcon category={card.category} className="h-7 w-7 shrink-0" />
+          <CategoryIcon category={card.category} className="h-5 w-5 shrink-0" />
           <span className="text-xs font-bold uppercase tracking-wider">
             {card.category}
           </span>
@@ -72,7 +74,7 @@ export const SharedMysteryCard: React.FC<SharedMysteryCardProps> = ({
           {card.blurb}
         </p>
       </div>
-      <footer className="flex items-center justify-between gap-2 border-t border-[var(--sq-border-strong)] bg-[var(--sq-bg-canvas)] px-4 py-2.5">
+      <footer className="flex flex-col items-stretch justify-between gap-2 border-t border-[var(--sq-border-strong)] bg-[var(--sq-bg-canvas)] px-4 py-2.5 sm:flex-row sm:items-center">
         <p className="text-xs font-semibold text-[var(--sq-ink-secondary)]">
           Place this event on the timeline
         </p>
@@ -91,6 +93,9 @@ export const SharedMysteryCard: React.FC<SharedMysteryCardProps> = ({
           </button>
         )}
       </footer>
+      <DragOverlay dropAnimation={null} zIndex={60}>
+        {isDragging ? <MysteryDragPreview card={card} /> : null}
+      </DragOverlay>
     </article>
   )
 }

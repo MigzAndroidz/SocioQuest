@@ -283,7 +283,7 @@ export const MultiplayerBoard: React.FC = () => {
   const connectedCount = participants.filter((p) => p.connected).length
 
   return (
-    <div className="relative min-h-dvh w-full max-w-full overflow-x-clip">
+    <div className="relative box-border min-h-dvh w-full max-w-full overflow-x-clip pt-[env(safe-area-inset-top)]">
       <ArchivalBackdrop />
 
       <div
@@ -295,12 +295,12 @@ export const MultiplayerBoard: React.FC = () => {
         {announcement}
       </div>
 
-      <div className="relative z-10 flex min-h-dvh flex-col justify-between">
+      <div className="sq-board-column relative z-10 flex min-h-dvh flex-col justify-between">
         {/* ================================================================= */}
         {/* TOP HUD (MAX 2 ROWS)                                              */}
         {/* ================================================================= */}
         <header className="relative sm:sticky sm:top-0 z-30 border-b border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)]/92 backdrop-blur-md">
-          <div className="mx-auto flex max-w-6xl flex-col gap-1.5 px-5 py-2 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="mx-auto flex max-w-6xl flex-col gap-2 sq-page-x py-2 lg:flex-row lg:items-center lg:justify-between">
             {/* Row 1: Brand + Home / Menu + Sign In + Utility Menu */}
             <div
               data-testid="gameplay-header-row-1"
@@ -335,11 +335,11 @@ export const MultiplayerBoard: React.FC = () => {
             {/* Row 2: Play Modes + Leave */}
             <div
               data-testid="gameplay-header-row-2"
-              className="flex items-center justify-between gap-1.5 lg:gap-2"
+              className="flex min-w-0 max-w-full flex-wrap items-center justify-between gap-2"
             >
               <nav
                 aria-label="Play Modes"
-                className="inline-flex items-center rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
+                className="inline-flex max-w-full items-center rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
               >
                 <Link
                   href="/play"
@@ -366,7 +366,8 @@ export const MultiplayerBoard: React.FC = () => {
                     className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
                     aria-hidden="true"
                   />
-                  <span>Multiplayer</span>
+                  <span className="sm:hidden">Duel</span>
+                  <span className="hidden sm:inline">Multiplayer</span>
                 </span>
               </nav>
 
@@ -388,7 +389,7 @@ export const MultiplayerBoard: React.FC = () => {
         {/* LOBBY OR ACTIVE MATCH                                             */}
         {/* ================================================================= */}
         {phase === 'lobby' || !game ? (
-          <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-6">
+          <main className="mx-auto flex w-full min-w-0 max-w-4xl flex-1 flex-col justify-center sq-page-x pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:py-8">
             {errorMessage && (
               <div className="mb-4 flex items-center justify-between gap-2 rounded-xl border border-[var(--sq-accent-crimson)]/40 bg-[var(--sq-bg-surface)] px-4 py-3 text-xs font-medium text-[var(--sq-accent-crimson)]">
                 <span>{errorMessage}</span>
@@ -748,7 +749,7 @@ export const MultiplayerBoard: React.FC = () => {
             onDragEnd={handleDragEnd}
           >
             {/* Players, Round Progress & 20s Simultaneous Round Clock */}
-            <div className="mx-auto mt-2 w-full max-w-6xl space-y-2 px-5 sm:px-6">
+            <div className="mx-auto mt-3 w-full min-w-0 max-w-6xl space-y-3 sq-page-x">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex flex-wrap items-center gap-2 font-semibold text-[var(--sq-ink-muted)]">
                   <span>
@@ -787,7 +788,7 @@ export const MultiplayerBoard: React.FC = () => {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
                 {game.players.map((p) => {
                   const sub = game.submissions?.[p.id]
                   const revealSub =
@@ -799,7 +800,7 @@ export const MultiplayerBoard: React.FC = () => {
                   return (
                     <div
                       key={p.id}
-                      className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs transition-all ${
+                      className={`flex min-w-0 items-center justify-between gap-2 rounded-xl border px-2.5 py-2 text-xs transition-all sm:px-3 ${
                         p.streak >= 2
                           ? 'border-[var(--sq-accent-emerald)]/70 bg-[var(--sq-bg-surface)] ring-2 ring-[var(--sq-accent-emerald)]/30 shadow-[0_0_16px_rgba(22,163,74,0.24)]'
                           : roundPhase === 'picking' && isLocked
@@ -878,7 +879,7 @@ export const MultiplayerBoard: React.FC = () => {
               </div>
             </div>
 
-            <main className="flex flex-1 flex-col justify-center py-2">
+            <main className="flex min-w-0 flex-1 flex-col justify-center py-2 sm:py-4">
               <Timeline
                 timeline={game.timeline}
                 canPlace={canPlace}
@@ -906,7 +907,7 @@ export const MultiplayerBoard: React.FC = () => {
               />
             </main>
 
-            <section className="relative z-20 mx-auto w-full max-w-3xl px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-2 sm:pb-6">
+            <section className="relative z-20 mx-auto w-full min-w-0 max-w-3xl sq-page-x pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pt-2 sm:pb-6">
               {lastMoveRejection && (
                 <div className="mx-auto mb-2 max-w-2xl rounded-xl border border-[var(--sq-accent-crimson)]/40 bg-[var(--sq-bg-surface)] px-3.5 py-2 text-xs text-[var(--sq-accent-crimson)]">
                   {lastMoveRejection}
@@ -1018,7 +1019,7 @@ export const MultiplayerBoard: React.FC = () => {
               ) : activeCard ? (
                 <div className="space-y-2.5">
                   {hasLockedIn && (
-                    <div className="mx-auto flex max-w-[440px] items-center justify-center gap-2 rounded-xl border border-[var(--sq-accent-emerald)]/50 bg-[var(--sq-bg-surface)] px-4 py-2.5 text-xs font-bold text-[var(--sq-accent-emerald)] shadow-xs">
+                    <div className="mx-auto flex w-full max-w-[var(--sq-card-max)] items-center justify-center gap-2 rounded-xl border border-[var(--sq-accent-emerald)]/50 bg-[var(--sq-bg-surface)] px-4 py-2.5 text-center text-xs font-bold text-[var(--sq-accent-emerald)] shadow-xs">
                       <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Locked In ✓. Waiting for the other players.</span>
                     </div>

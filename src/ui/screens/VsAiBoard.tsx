@@ -227,7 +227,7 @@ export const VsAiBoard: React.FC = () => {
   }, [initMatch])
 
   return (
-    <div className="relative min-h-dvh w-full max-w-full overflow-x-clip">
+    <div className="relative box-border min-h-dvh w-full max-w-full overflow-x-clip pt-[env(safe-area-inset-top)]">
       <ArchivalBackdrop />
 
       <div
@@ -247,12 +247,12 @@ export const VsAiBoard: React.FC = () => {
           collisionDetection={timelineCollisionDetection}
           onDragEnd={handleDragEnd}
         >
-          <div className="relative z-10 flex min-h-dvh flex-col justify-between">
+          <div className="sq-board-column relative z-10 flex min-h-dvh flex-col justify-between">
             {/* ============================================================= */}
             {/* TOP MINIMAL HUD (MAX 2 ROWS)                                  */}
             {/* ============================================================= */}
             <header className="relative sm:sticky sm:top-0 z-30 border-b border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)]/92 backdrop-blur-md">
-              <div className="mx-auto flex max-w-6xl flex-col gap-1.5 px-5 py-2 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="mx-auto flex max-w-6xl flex-col gap-2 sq-page-x py-2 lg:flex-row lg:items-center lg:justify-between">
                 {/* Row 1: Brand + Home / Menu + Sign In + Utility Menu */}
                 <div
                   data-testid="gameplay-header-row-1"
@@ -287,11 +287,11 @@ export const VsAiBoard: React.FC = () => {
                 {/* Row 2: Play Modes + New Race + Optional Results */}
                 <div
                   data-testid="gameplay-header-row-2"
-                  className="flex items-center justify-between gap-1.5 lg:gap-2"
+                  className="flex min-w-0 max-w-full flex-wrap items-center justify-between gap-2"
                 >
                   <nav
                     aria-label="Play Modes"
-                    className="inline-flex items-center rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
+                    className="inline-flex max-w-full items-center rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
                   >
                     <Link
                       href="/play"
@@ -352,7 +352,7 @@ export const VsAiBoard: React.FC = () => {
             {/* ============================================================= */}
             {/* RACE CONFIG BAR & 2-PLAYER HAND RACE SCOREBOARD               */}
             {/* ============================================================= */}
-            <div className="mx-auto mt-2 w-full max-w-6xl space-y-2 px-5 sm:px-6">
+            <div className="mx-auto mt-3 w-full min-w-0 max-w-6xl space-y-3 sq-page-x">
               {showSelectors ? (
                 <>
                   {/* AI Difficulty + Chapter Filter Strip */}
@@ -372,7 +372,7 @@ export const VsAiBoard: React.FC = () => {
                               setConfigExpanded(false)
                               setAiSkill(opt.value)
                             }}
-                            className={`min-h-[40px] sm:min-h-[44px] cursor-pointer rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-semibold transition-colors ${
+                            className={`min-h-[44px] cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
                               active
                                 ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)]'
                                 : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
@@ -401,7 +401,7 @@ export const VsAiBoard: React.FC = () => {
                                 setChapterFilter(ch.chapter as ChapterId)
                               }}
                               title={`Chapter ${ch.chapter}: ${ch.title} (${ch.eraSpan})`}
-                              className={`min-h-[40px] sm:min-h-[44px] cursor-pointer rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-semibold transition-colors ${
+                              className={`min-h-[44px] cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
                                 active
                                   ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
                                   : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
@@ -418,7 +418,7 @@ export const VsAiBoard: React.FC = () => {
                             setChapterFilter(null)
                           }}
                           title="Quick Blitz: 12 curated cards across all 4 chapters"
-                          className={`min-h-[40px] sm:min-h-[44px] cursor-pointer rounded-full px-2.5 sm:px-3 py-1 text-[11px] font-semibold transition-colors ${
+                              className={`min-h-[44px] cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
                             chapterFilter === null
                               ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
                               : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
@@ -442,7 +442,7 @@ export const VsAiBoard: React.FC = () => {
 
                   {/* Active Chapter / Mode Description Banner */}
                   <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--sq-ink-muted)]">
-                    <p className="truncate">
+                    <p className="min-w-0 leading-snug">
                       {activeChapterMeta ? (
                         <>
                           <span className="font-bold text-[var(--sq-accent-crimson)]">
@@ -497,10 +497,10 @@ export const VsAiBoard: React.FC = () => {
               )}
 
               {/* 2-Player Side-by-Side Scoreboard */}
-              <div className="grid grid-cols-2 gap-2">
+              <div className="mx-auto grid w-full max-w-3xl grid-cols-2 gap-2">
                 {/* Human Player Card */}
                 <div
-                  className={`flex items-center justify-between gap-2 rounded-xl border p-2.5 sm:px-3.5 sm:py-2.5 transition-all ${
+                  className={`flex min-w-0 items-center justify-between gap-2 rounded-xl border p-2.5 sm:px-3.5 sm:py-2.5 transition-all ${
                     (human?.streak ?? 0) >= 2
                       ? 'border-[var(--sq-accent-emerald)]/70 bg-[var(--sq-bg-surface)] ring-2 ring-[var(--sq-accent-emerald)]/30 shadow-[0_0_16px_rgba(22,163,74,0.24)]'
                       : isHumanTurn
@@ -529,7 +529,7 @@ export const VsAiBoard: React.FC = () => {
                           </span>
                         )}
                       </div>
-                      <p className="text-[10.5px] sm:text-[11px] text-[var(--sq-ink-muted)] tabular-nums truncate">
+                      <p className="text-[10.5px] sm:text-[11px] leading-snug text-[var(--sq-ink-muted)] tabular-nums">
                         {human?.score ?? 0} ok · {human?.mistakes ?? 0} miss ·{' '}
                         <Timer className="hidden sm:inline h-3 w-3" aria-hidden="true" />
                         <span className="hidden sm:inline"> {formatMs(human?.totalTimeMs ?? 0)}</span>
@@ -549,7 +549,7 @@ export const VsAiBoard: React.FC = () => {
 
                 {/* AI Opponent Card */}
                 <div
-                  className={`flex items-center justify-between gap-2 rounded-xl border p-2.5 sm:px-3.5 sm:py-2.5 transition-all ${
+                  className={`flex min-w-0 items-center justify-between gap-2 rounded-xl border p-2.5 sm:px-3.5 sm:py-2.5 transition-all ${
                     aiThinking
                       ? 'border-[var(--sq-accent-crimson)] bg-[var(--sq-bg-surface)] ring-2 ring-[var(--sq-accent-crimson)]/25 shadow-xs'
                       : 'border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)]/80'
@@ -570,7 +570,7 @@ export const VsAiBoard: React.FC = () => {
                           </span>
                         )}
                       </div>
-                      <p className="text-[10.5px] sm:text-[11px] text-[var(--sq-ink-muted)] tabular-nums truncate">
+                      <p className="text-[10.5px] sm:text-[11px] leading-snug text-[var(--sq-ink-muted)] tabular-nums">
                         {ai?.score ?? 0} ok · {ai?.mistakes ?? 0} miss ·{' '}
                         <Timer className="hidden sm:inline h-3 w-3" aria-hidden="true" />
                         <span className="hidden sm:inline"> {formatMs(ai?.totalTimeMs ?? 0)}</span>
@@ -605,7 +605,7 @@ export const VsAiBoard: React.FC = () => {
             {/* ============================================================= */}
             {/* CENTER: SHARED TIMELINE TRACK & ERA RULER                     */}
             {/* ============================================================= */}
-            <main className="flex flex-1 flex-col justify-center py-2">
+            <main className="flex min-w-0 flex-1 flex-col justify-center py-2 sm:py-4">
               <Timeline
                 timeline={game.timeline}
                 canPlace={canPlace}
@@ -634,7 +634,7 @@ export const VsAiBoard: React.FC = () => {
             {/* ============================================================= */}
             <section
               aria-label="Your Hand and Active Card"
-              className="relative z-20 mx-auto w-full max-w-3xl px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-2 sm:pb-6"
+              className="relative z-20 mx-auto w-full min-w-0 max-w-3xl sq-page-x pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pt-2 sm:pb-6"
             >
               <AnimatePresence mode="wait">
                 {lastFeedback && (

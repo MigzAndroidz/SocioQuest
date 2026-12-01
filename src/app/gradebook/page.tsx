@@ -87,13 +87,13 @@ export default function GradebookPage() {
   const rows = buildGradebookRows(entries, { includeAll: includeAllEntries })
 
   return (
-    <div className="relative min-h-dvh w-full max-w-full overflow-x-clip">
+    <div className="relative box-border min-h-dvh w-full max-w-full overflow-x-clip pt-[env(safe-area-inset-top)]">
       <ArchivalBackdrop />
 
-      <div className="relative z-10 flex min-h-dvh flex-col">
+      <div className="sq-board-column relative z-10 flex min-h-dvh flex-col">
         {/* Minimal Unlinked Header */}
         <header className="relative sm:sticky sm:top-0 z-30 border-b border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)]/92 backdrop-blur-md">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-6">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 sq-page-x py-2">
             <BrandLogo subtitle="Instructor Gradebook" />
 
             <div className="flex items-center gap-2">
@@ -124,12 +124,12 @@ export default function GradebookPage() {
           </div>
         </header>
 
-        <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-3 py-6 sm:px-6">
+        <main className="mx-auto flex w-full min-w-0 max-w-6xl flex-1 flex-col justify-center sq-page-x pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pt-8">
           {!unlocked ? (
             /* Passcode Unlock Screen */
             <section
               aria-labelledby="gradebook-lock-title"
-              className="mx-auto my-auto w-full max-w-md rounded-2xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-surface)] p-6 shadow-[var(--sq-shadow-mystery)]"
+              className="mx-auto my-auto w-full max-w-md rounded-2xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-surface)] p-5 sm:p-6 shadow-[var(--sq-shadow-mystery)]"
             >
               <div className="flex items-center gap-3">
                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--sq-accent-gold)]/15 text-[var(--sq-accent-gold)]">
@@ -252,7 +252,7 @@ export default function GradebookPage() {
                   </label>
                 </div>
 
-                <div className="overflow-x-auto rounded-xl border border-[var(--sq-border-subtle)]">
+                <div className="max-w-full overflow-x-auto rounded-xl border border-[var(--sq-border-subtle)]">
                   <table className="w-full min-w-[640px] border-collapse text-left text-xs">
                     <thead className="bg-[var(--sq-bg-elevated)] text-[11px] uppercase text-[var(--sq-ink-muted)]">
                       <tr>

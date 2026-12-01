@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { useDraggable } from '@dnd-kit/core'
+import { DragOverlay, useDraggable } from '@dnd-kit/core'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Anchor, Check, GripHorizontal, HelpCircle, X } from 'lucide-react'
 import type { HistoricalCard, TimelineEntry } from '../../engine'
@@ -198,12 +198,18 @@ interface DraggableMysteryCardProps {
   onToggleKeyboardPicker?: () => void
 }
 
-function toTransformCss(
-  transform: { x: number; y: number } | null
-): string | undefined {
-  if (!transform) return undefined
-  return `translate3d(${Math.round(transform.x)}px, ${Math.round(transform.y)}px, 0)`
-}
+export const MysteryDragPreview: React.FC<{ card: HistoricalCard }> = ({
+  card,
+}) => (
+  <div className="sq-card-surface w-[var(--sq-drag-card)] cursor-grabbing rounded-xl border border-[var(--sq-accent-gold)] px-3 py-2.5 shadow-[var(--sq-shadow-mystery)] select-none sq-no-callout">
+    <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--sq-accent-gold)]">
+      {card.category}
+    </p>
+    <p className="mt-1 line-clamp-2 text-sm font-bold leading-snug text-[var(--sq-ink-primary)]">
+      {card.title}
+    </p>
+  </div>
+)
 
 export const DraggableMysteryCard: React.FC<DraggableMysteryCardProps> = ({
   card,
@@ -212,16 +218,20 @@ export const DraggableMysteryCard: React.FC<DraggableMysteryCardProps> = ({
   onToggleKeyboardPicker,
 }) => {
   const reducedMotion = useReducedMotion()
-  const { attributes, listeners, setNodeRef, transform, isDragging } =
-    useDraggable({
-      id: card.id,
-      disabled,
-    })
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    isDragging,
+  } = useDraggable({
+    id: card.id,
+    disabled,
+  })
 
-  const style: React.CSSProperties = {
-    transform: toTransformCss(transform),
-    touchAction: 'none',
-    zIndex: isDragging ? 50 : undefined,
+  const assignHandleRef = (node: HTMLDivElement | null) => {
+    setNodeRef(node)
+    setActivatorNodeRef(node)
   }
 
   return (
@@ -233,7 +243,7 @@ export const DraggableMysteryCard: React.FC<DraggableMysteryCardProps> = ({
       transition={{
         duration: reducedMotion ? 0 : 0.2,
       }}
-      className="relative mx-auto w-full max-w-[440px] pt-3.5 select-none sq-no-callout"
+      className="relative mx-auto w-full max-w-[var(--sq-card-max)] pt-3.5 select-none sq-no-callout"
     >
       {/* Top-center ? Mystery Pill Badge */}
       <div className="pointer-events-none absolute left-1/2 top-0 z-20 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border border-[var(--sq-accent-gold)]/80 bg-[var(--sq-ink-primary)] px-3.5 py-0.5 text-xs font-bold tracking-wider text-[var(--sq-bg-canvas)] shadow-sm">
@@ -245,62 +255,70 @@ export const DraggableMysteryCard: React.FC<DraggableMysteryCardProps> = ({
       </div>
 
       <div
-        ref={setNodeRef}
-        style={style}
-        {...listeners}
-        {...attributes}
-        aria-label={`Mystery event: ${card.title}. ${card.blurb} Drag onto a timeline slot, or press Space to choose a slot with arrow keys.`}
-        className={`sq-parchment-wear relative rounded-2xl border px-4 sm:px-5 pb-4 pt-5 transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] select-none sq-no-callout ${
+        className={`sq-parchment-wear relative overflow-hidden rounded-2xl border transition-shadow select-none sq-no-callout ${
           isDragging
-            ? 'scale-[1.03] cursor-grabbing border-[var(--sq-accent-gold)] ring-2 ring-[var(--sq-accent-gold)]/45 shadow-2xl'
+            ? 'border-[var(--sq-accent-gold)] opacity-70 ring-2 ring-[var(--sq-accent-gold)]/45'
             : keyboardActive
               ? 'border-[var(--sq-accent-gold)] ring-2 ring-[var(--sq-accent-gold)]/40'
               : disabled
                 ? 'pointer-events-none border-[var(--sq-border-subtle)] opacity-60'
-                : 'cursor-grab border-[var(--sq-border-strong)] hover:border-[var(--sq-accent-gold)]/80'
+                : 'border-[var(--sq-border-strong)]'
         }`}
       >
-        <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--sq-accent-gold)]/50 bg-[var(--sq-bg-elevated)] px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-[var(--sq-ink-primary)]">
-            <CategoryIcon category={card.category} className="h-7 w-7 shrink-0" />
-            {card.category}
-          </span>
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--sq-ink-muted)]">
-            <GripHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Drag or click slot</span>
-          </span>
+        <div
+          ref={assignHandleRef}
+          {...listeners}
+          {...attributes}
+          aria-label={`Drag ${card.title} onto a timeline slot. ${card.blurb}`}
+          className="sq-drag-handle flex items-center justify-center gap-2 border-b border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)]/80 px-3 text-[11px] font-semibold text-[var(--sq-ink-secondary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+        >
+          <GripHorizontal className="h-4 w-4 text-[var(--sq-accent-gold)]" aria-hidden="true" />
+          <span>Drag to a slot</span>
         </div>
 
-        <h2 className="text-base sm:text-[17px] font-bold leading-snug text-[var(--sq-ink-primary)]">
-          {card.title}
-        </h2>
-
-        <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--sq-ink-secondary)]">
-          {card.blurb}
-        </p>
-
-        {onToggleKeyboardPicker && !disabled && (
-          <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--sq-border-subtle)] pt-2.5">
-            <span className="text-[11px] text-[var(--sq-ink-muted)]">
-              {keyboardActive
-                ? 'Use ← / → arrows to choose slot, Enter to place'
-                : 'Tap < Earlier, +, or Later > above'}
+        <div className="sq-scroll-y px-4 pb-4 pt-3 sm:px-5">
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex min-w-0 items-center gap-2 rounded-full border border-[var(--sq-accent-gold)]/50 bg-[var(--sq-bg-elevated)] px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-[var(--sq-ink-primary)]">
+              <CategoryIcon category={card.category} className="h-5 w-5 shrink-0" />
+              <span className="min-w-0">{card.category}</span>
             </span>
-            <button
-              type="button"
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={onToggleKeyboardPicker}
-              className={`min-h-[44px] shrink-0 cursor-pointer rounded-lg border px-3 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
-                keyboardActive
-                  ? 'border-[var(--sq-accent-gold)] bg-[var(--sq-accent-gold)] text-[var(--sq-accent-gold-ink)]'
-                  : 'border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)] text-[var(--sq-ink-primary)] hover:border-[var(--sq-accent-gold)]'
-              }`}
-            >
-              {keyboardActive ? 'Picking Slot…' : 'Keyboard Place'}
-            </button>
           </div>
-        )}
+
+          <h2 className="text-base font-bold leading-snug text-[var(--sq-ink-primary)] sm:text-[17px]">
+            {card.title}
+          </h2>
+
+          <p className="mt-2 text-[13.5px] leading-relaxed text-[var(--sq-ink-secondary)]">
+            {card.blurb}
+          </p>
+
+          {onToggleKeyboardPicker && !disabled && (
+            <div className="mt-3 flex flex-col items-stretch justify-between gap-2 border-t border-[var(--sq-border-subtle)] pt-2.5 sm:flex-row sm:items-center">
+              <span className="text-[11px] leading-snug text-[var(--sq-ink-muted)]">
+                {keyboardActive
+                  ? 'Use ← / → arrows to choose slot, Enter to place'
+                  : 'Tap < Earlier, +, or Later > above'}
+              </span>
+              <button
+                type="button"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={onToggleKeyboardPicker}
+                className={`min-h-[44px] shrink-0 cursor-pointer rounded-lg border px-3 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
+                  keyboardActive
+                    ? 'border-[var(--sq-accent-gold)] bg-[var(--sq-accent-gold)] text-[var(--sq-accent-gold-ink)]'
+                    : 'border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)] text-[var(--sq-ink-primary)] hover:border-[var(--sq-accent-gold)]'
+                }`}
+              >
+                {keyboardActive ? 'Picking Slot…' : 'Keyboard Place'}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
+
+      <DragOverlay dropAnimation={null} zIndex={60}>
+        {isDragging ? <MysteryDragPreview card={card} /> : null}
+      </DragOverlay>
     </motion.div>
   )
 }

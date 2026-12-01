@@ -132,7 +132,7 @@ export const InspectedCardBanner: React.FC<InspectedCardBannerProps> = ({
           initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
-          className="mx-auto mt-1 w-full max-w-xl px-4"
+          className="mx-auto mt-2 w-full min-w-0 max-w-xl sq-page-x"
         >
           <div className="flex items-start justify-between gap-3 rounded-xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-surface)] px-4 py-2.5 text-xs shadow-sm">
             <div>

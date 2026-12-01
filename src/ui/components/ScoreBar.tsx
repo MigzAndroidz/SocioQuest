@@ -23,7 +23,7 @@ export const ScoreBar: React.FC<ScoreBarProps> = ({
 
   return (
     <div
-      className={`inline-flex min-h-[36px] items-center gap-1 sm:gap-1.5 rounded-full border px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap tabular-nums transition-all duration-200 ${
+      className={`inline-flex min-h-[44px] items-center gap-1 sm:gap-1.5 rounded-full border px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap tabular-nums transition-colors duration-200 ${
         hotStreak
           ? 'border-[var(--sq-accent-emerald)]/70 bg-[var(--sq-bg-surface)] text-[var(--sq-ink-primary)] ring-1 ring-[var(--sq-accent-emerald)]/35 shadow-[0_0_16px_rgba(22,163,74,0.28)]'
           : 'border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-primary)] shadow-2xs'

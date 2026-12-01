@@ -30,3 +30,46 @@ select:focus-visible,
     scroll-behavior: auto !important;
   }
 }
+
+/* Page gutters honor the notch without shrinking the 20px / 24px rhythm. */
+.sq-page-x {
+  padding-left: var(--sq-safe-x);
+  padding-right: var(--sq-safe-x-end);
+}
+
+@media (min-width: 640px) {
+  .sq-page-x {
+    padding-left: max(var(--sq-space-page-lg), env(safe-area-inset-left));
+    padding-right: max(var(--sq-space-page-lg), env(safe-area-inset-right));
+  }
+}
+
+.sq-safe-top {
+  padding-top: var(--sq-safe-top);
+}
+
+/* Flex columns must be allowed to shrink so wide tracks scroll inside, not the page. */
+.sq-board-column {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sq-board-column > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Drag only from the grip so the rest of a mystery card can pan the page. */
+.sq-drag-handle {
+  touch-action: none;
+  min-height: var(--sq-touch);
+  cursor: grab;
+}
+
+.sq-drag-handle:active {
+  cursor: grabbing;
+}
+
+.sq-scroll-y {
+  touch-action: pan-y;
+}

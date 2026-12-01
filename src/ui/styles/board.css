@@ -64,6 +64,12 @@
   }
 }
 
+.timeline-scroll {
+  max-width: 100%;
+  min-width: 0;
+  -webkit-overflow-scrolling: touch;
+}
+
 .timeline-scroll::-webkit-scrollbar {
   height: 8px;
 }

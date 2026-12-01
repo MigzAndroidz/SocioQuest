@@ -21,6 +21,22 @@
   --sq-track-glow: rgba(197, 155, 39, 0.45);
   --sq-shadow-card: 0 4px 16px rgba(30, 41, 59, 0.06);
   --sq-shadow-mystery: 0 12px 32px rgba(30, 41, 59, 0.08);
+
+  /* Spacing rhythm shared by menus, boards, and sheets. */
+  --sq-space-page: 1.25rem;
+  --sq-space-page-lg: 1.5rem;
+  --sq-space-stack: 0.75rem;
+  --sq-touch-min: 2.75rem;
+  --sq-touch: 3rem;
+  --sq-shell-max: 72rem;
+  --sq-menu-max: 32rem;
+  --sq-stage-max: 42rem;
+  --sq-card-max: 26rem;
+  --sq-drag-card: 13.75rem;
+  --sq-safe-x: max(var(--sq-space-page), env(safe-area-inset-left));
+  --sq-safe-x-end: max(var(--sq-space-page), env(safe-area-inset-right));
+  --sq-safe-top: max(0.5rem, env(safe-area-inset-top));
+  --sq-safe-bottom: calc(1.5rem + env(safe-area-inset-bottom));
 }
 
 [data-theme='dark'] {
