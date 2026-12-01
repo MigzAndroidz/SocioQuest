@@ -1,7 +1,8 @@
 import { getDateSortKey } from './deck'
 import {
-  applyMultiplayerMoveStep,
+  advanceDuelRound,
   createMultiplayerGameState,
+  submitDuelPick,
 } from './modes/multiplayer'
 import { applySoloMoveStep, createSoloGameState } from './modes/solo'
 import {
@@ -136,6 +137,17 @@ export function applyMove(state: GameState, action: MoveAction): GameState {
     throw new Error(`Cannot apply move when game status is "${state.status}".`)
   }
 
+  if (state.mode === 'multiplayer') {
+    const nowMs = action.nowMs ?? state.updatedAt + 1
+    return submitDuelPick(state, {
+      playerId: action.playerId,
+      cardId: action.cardId,
+      slotIndex: action.slotIndex,
+      nowMs,
+      responseTimeMs: action.responseTimeMs,
+    })
+  }
+
   const activePlayer = state.players[state.currentTurnIndex]
   if (!activePlayer || activePlayer.id !== action.playerId) {
     throw new Error(
@@ -205,16 +217,14 @@ export function applyMove(state: GameState, action: MoveAction): GameState {
       return applySoloMoveStep(state, resolution)
     case 'versus-ai':
       return applyVersusAiMoveStep(state, resolution)
-    case 'multiplayer':
-      return applyMultiplayerMoveStep(state, resolution)
     default: {
-      const exhaustive: never = state.mode
-      throw new Error(`Unsupported game mode: ${String(exhaustive)}`)
+      throw new Error(`Unsupported game mode: ${String(state.mode)}`)
     }
   }
 }
 
 export interface HostMoveIntent {
+  type?: 'SUBMIT_PICK' | 'NEXT_ROUND'
   playerId: string
   cardId: string
   slotIndex: number
@@ -225,8 +235,8 @@ export type HostMoveAdjudication =
   | { accepted: false; reason: string; state: GameState }
 
 /**
- * Host-authoritative gate validating incoming peer MoveIntents before applying.
- * Rejects non-host adjudication, finished games, out-of-turn players, or invalid slots/cards.
+ * Host-authoritative gate validating incoming peer MoveIntents (SUBMIT_PICK / NEXT_ROUND)
+ * before applying to the Simultaneous Shared-Card Duel state.
  */
 export function processHostMoveIntent(
   state: GameState,
@@ -257,15 +267,33 @@ export function processHostMoveIntent(
     }
   }
 
-  const active = state.players[state.currentTurnIndex]
-  if (!active || active.id !== intent.playerId) {
+  if (intent.type === 'NEXT_ROUND') {
+    if (intent.playerId !== hostId) {
+      return {
+        accepted: false,
+        reason: 'Only the room host can manually advance rounds.',
+        state,
+      }
+    }
+    if (state.roundPhase !== 'reveal') {
+      return {
+        accepted: false,
+        reason: 'Cannot advance round before all picks are revealed.',
+        state,
+      }
+    }
+    return { accepted: true, state: advanceDuelRound(state, nowMs) }
+  }
+
+  const target = state.players.find((p) => p.id === intent.playerId)
+  if (!target) {
     return {
       accepted: false,
-      reason: `Out-of-turn move rejected for "${intent.playerId}" (expected "${active?.id ?? 'none'}").`,
+      reason: `Player "${intent.playerId}" does not belong to this match.`,
       state,
     }
   }
-  if (active.forfeited) {
+  if (target.forfeited) {
     return {
       accepted: false,
       reason: `Player "${intent.playerId}" has forfeited.`,
@@ -274,13 +302,15 @@ export function processHostMoveIntent(
   }
 
   try {
-    const nextState = applyMove(state, {
-      type: 'PLACE_CARD',
+    const nextState = submitDuelPick(state, {
       playerId: intent.playerId,
       cardId: intent.cardId,
       slotIndex: intent.slotIndex,
       nowMs,
-      responseTimeMs: Math.max(0, nowMs - state.updatedAt),
+      responseTimeMs: Math.max(
+        0,
+        nowMs - (state.roundStartedAt ?? state.createdAt)
+      ),
     })
     return { accepted: true, state: nextState }
   } catch (err) {
@@ -303,13 +333,14 @@ export function computePlayerAccuracy(player: Pick<PlayerState, 'score' | 'mista
 }
 
 /**
- * Ranks players in a Timeline Race match: non-forfeited first, fewest cards
- * remaining first, then score desc, accuracy desc, and totalTimeMs asc.
+ * Ranks players in Vs AI (fewest cards remaining first) and Shared-Card Duel (points desc, score desc, time asc).
  */
 export function rankRacePlayers(players: readonly PlayerState[]): PlayerState[] {
   return [...players].sort((a, b) => {
     if (a.forfeited !== b.forfeited) return a.forfeited ? 1 : -1
     if (a.hand.length !== b.hand.length) return a.hand.length - b.hand.length
+    const ptsDiff = (b.points ?? 0) - (a.points ?? 0)
+    if (ptsDiff !== 0) return ptsDiff
     if (b.score !== a.score) return b.score - a.score
     const accDiff = computePlayerAccuracy(b) - computePlayerAccuracy(a)
     if (accDiff !== 0) return accDiff

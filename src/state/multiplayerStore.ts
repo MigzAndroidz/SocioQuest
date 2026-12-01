@@ -2,15 +2,16 @@
 
 import { create } from 'zustand'
 import {
-  applyTurnTimeout,
+  applyDuelRoundTimeout,
   computePlayerAccuracy,
   createGame,
+  DUEL_ROUND_DURATION_MS,
   markPlayerDisconnected,
   processHostMoveIntent,
   pruneExpiredDisconnects,
-  rankRacePlayers,
+  rankDuelPlayers,
   reconnectPlayerByNickname,
-  TURN_DURATION_MS,
+  sanitizeDuelStateForBroadcast,
   type ChapterId,
   type GameState,
   type HistoricalCard,
@@ -45,12 +46,14 @@ interface MultiplayerStore {
   chapterFilter: ChapterId | null
   participants: RoomParticipant[]
   game: GameState | null
-  selectedCardId: string | null
+  localLockedSlotIndex: number | null
+  localLockedRound: number | null
   newlyPlacedCardId: string | null
   inspectedCard: HistoricalCard | null
   lastMoveRejection: string | null
   errorMessage: string | null
   turnSecondsLeft: number
+  revealSecondsLeft: number
   showResults: boolean
   showHowToPlay: boolean
   announcement: string
@@ -70,8 +73,8 @@ interface MultiplayerStore {
   }) => Promise<void>
   leaveRoom: () => Promise<void>
   startMatch: () => Promise<void>
-  selectCard: (cardId: string) => void
   placeCardAtSlot: (slotIndex: number) => Promise<void>
+  advanceToNextRound: () => Promise<void>
   handleIncomingMoveIntent: (intent: MoveIntent, nowMs?: number) => Promise<boolean>
   handleIncomingState: (nextState: GameState) => void
   tickClock: (nowMs?: number) => Promise<void>
@@ -93,6 +96,35 @@ function cleanupTransportSubscriptions(): void {
   unsubFns = []
 }
 
+function playRevealCueForPlayer(
+  game: GameState,
+  localPlayerId: string | null
+): void {
+  const summary = game.lastRoundSummary
+  if (!summary) return
+  const mine = localPlayerId ? summary.submissions[localPlayerId] : undefined
+  if (!mine) return
+
+  if (mine.isCorrect) {
+    const me = game.players.find((p) => p.id === localPlayerId)
+    playSuccessChime(me?.streak ?? 1)
+  } else {
+    playWrongThud()
+  }
+}
+
+function buildRevealAnnouncement(game: GameState): string {
+  const summary = game.lastRoundSummary
+  if (!summary) return ''
+  const winner = summary.fastestCorrectPlayerId
+    ? game.players.find((p) => p.id === summary.fastestCorrectPlayerId)
+    : null
+
+  return winner
+    ? `Round ${summary.roundNumber} revealed: ${summary.card.displayDate}. ${winner.name} was fastest (+150 pts).`
+    : `Round ${summary.roundNumber} revealed: ${summary.card.title} occurred on ${summary.card.displayDate}.`
+}
+
 function recordMultiplayerLeaderboard(
   game: GameState,
   localPlayerId?: string | null
@@ -100,7 +132,7 @@ function recordMultiplayerLeaderboard(
   if (game.status !== 'finished' || recordedMatchIds.has(game.id)) return
   recordedMatchIds.add(game.id)
 
-  const ranked = rankRacePlayers(game.players)
+  const ranked = rankDuelPlayers(game.players)
   const top = ranked[0]
   if (!top) return
 
@@ -108,13 +140,13 @@ function recordMultiplayerLeaderboard(
   const authUser = authState.user
 
   const localPlayer = ranked.find((p) => p.id === localPlayerId) ?? ranked[0]
+  const totalRounds = game.totalRounds ?? Math.max(1, game.totalMysteryCards)
   if (localPlayer && !localPlayer.forfeited) {
-    const attempted = localPlayer.score + localPlayer.mistakes
     const nextProgress = recordRoundProgress({
       chapter: game.chapter,
       correctCount: localPlayer.score,
-      attemptedCount: attempted,
-      maxScore: Math.max(1, attempted),
+      attemptedCount: totalRounds,
+      maxScore: totalRounds,
       completed: game.winnerId === localPlayer.id,
       isGuest: !authUser,
     })
@@ -137,7 +169,7 @@ function recordMultiplayerLeaderboard(
       mode: 'multiplayer',
       chapter: game.chapter,
       score: player.score,
-      maxScore: Math.max(1, player.score + player.mistakes),
+      maxScore: totalRounds,
       accuracyPct: computePlayerAccuracy(player),
       totalTimeMs: player.totalTimeMs,
     })
@@ -156,12 +188,14 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
   chapterFilter: 1,
   participants: [],
   game: null,
-  selectedCardId: null,
+  localLockedSlotIndex: null,
+  localLockedRound: null,
   newlyPlacedCardId: null,
   inspectedCard: null,
   lastMoveRejection: null,
   errorMessage: null,
-  turnSecondsLeft: Math.round(TURN_DURATION_MS / 1000),
+  turnSecondsLeft: Math.round(DUEL_ROUND_DURATION_MS / 1000),
+  revealSecondsLeft: 0,
   showResults: false,
   showHowToPlay: false,
   announcement: '',
@@ -216,7 +250,7 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
 
         if (nextGame !== current.game) {
           set({ game: nextGame })
-          void transport.broadcastState(nextGame)
+          void transport.broadcastState(sanitizeDuelStateForBroadcast(nextGame))
         }
       }
     })
@@ -319,7 +353,8 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
       isHost: false,
       participants: [],
       game: null,
-      selectedCardId: null,
+      localLockedSlotIndex: null,
+      localLockedRound: null,
       newlyPlacedCardId: null,
       inspectedCard: null,
       lastMoveRejection: null,
@@ -354,35 +389,34 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
       nowMs,
     })
 
-    const localPlayer = fresh.players.find(
-      (p) =>
-        p.id === state.localPlayerId ||
-        p.name.toLowerCase() === state.localNickname.toLowerCase()
-    )
+    playPaperSlide()
 
     set({
       phase: 'playing',
       game: fresh,
-      selectedCardId: localPlayer?.hand[0]?.id ?? null,
+      localLockedSlotIndex: null,
+      localLockedRound: null,
       newlyPlacedCardId: null,
       lastMoveRejection: null,
       errorMessage: null,
       showResults: false,
-      turnSecondsLeft: Math.round(TURN_DURATION_MS / 1000),
-      announcement: `Multiplayer race started! ${fresh.players[0].name} goes first.`,
+      turnSecondsLeft: Math.round(DUEL_ROUND_DURATION_MS / 1000),
+      revealSecondsLeft: 0,
+      announcement: `Shared-Card Duel started! Round 1 of ${fresh.totalRounds ?? 8}: ${fresh.activeCard?.title ?? ''}.`,
     })
 
-    await activeTransport.broadcastState(fresh)
-  },
-
-  selectCard: (cardId) => {
-    playPaperSlide()
-    set({ selectedCardId: cardId })
+    await activeTransport.broadcastState(sanitizeDuelStateForBroadcast(fresh))
   },
 
   placeCardAtSlot: async (slotIndex) => {
     const state = get()
-    if (!state.game || state.game.status !== 'playing' || !activeTransport) {
+    if (
+      !state.game ||
+      state.game.status !== 'playing' ||
+      state.game.roundPhase !== 'picking' ||
+      !state.game.activeCard ||
+      !activeTransport
+    ) {
       return
     }
 
@@ -391,17 +425,25 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
         p.id === state.localPlayerId ||
         p.name.trim().toLowerCase() === state.localNickname.trim().toLowerCase()
     )
-    if (!me) return
+    if (!me || me.forfeited) return
 
-    const card =
-      me.hand.find((c) => c.id === state.selectedCardId) ?? me.hand[0]
-    if (!card) return
+    if (state.game.submissions?.[me.id]?.hasLockedIn) {
+      return
+    }
 
     playWoodTap()
 
+    const currentRound = state.game.roundNumber ?? 1
+    set({
+      localLockedSlotIndex: slotIndex,
+      localLockedRound: currentRound,
+      announcement: 'Pick locked in. Waiting for other players…',
+    })
+
     const intent: MoveIntent = {
+      type: 'SUBMIT_PICK',
       playerId: me.id,
-      cardId: card.id,
+      cardId: state.game.activeCard.id,
       slotIndex,
       clientTimestamp: Date.now(),
     }
@@ -411,6 +453,30 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
     } else {
       await activeTransport.sendMoveIntent(intent)
     }
+  },
+
+  advanceToNextRound: async () => {
+    const state = get()
+    if (
+      !state.isHost ||
+      !state.game ||
+      !state.localPlayerId ||
+      state.game.roundPhase !== 'reveal' ||
+      !activeTransport
+    ) {
+      return
+    }
+
+    await get().handleIncomingMoveIntent(
+      {
+        type: 'NEXT_ROUND',
+        playerId: state.localPlayerId,
+        cardId: '',
+        slotIndex: 0,
+        clientTimestamp: Date.now(),
+      },
+      Date.now()
+    )
   },
 
   handleIncomingMoveIntent: async (intent, nowMs = Date.now()) => {
@@ -432,35 +498,39 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
     }
 
     const nextGame = adjudication.state
-    const me = nextGame.players.find((p) => p.id === state.localPlayerId)
+    const prevPhase = state.game.roundPhase
+    const nextPhase = nextGame.roundPhase
     const finished = nextGame.status === 'finished'
 
-    if (nextGame.lastOutcome) {
-      if (nextGame.lastOutcome.isCorrect) {
-        const mover = nextGame.players.find(
-          (p) => p.id === nextGame.lastOutcome?.playerId
-        )
-        playSuccessChime(mover?.streak ?? 1)
-      } else {
-        playWrongThud()
-      }
+    if (prevPhase === 'picking' && nextPhase === 'reveal') {
+      playRevealCueForPlayer(nextGame, state.localPlayerId)
+    } else if (prevPhase === 'reveal' && nextPhase === 'picking') {
+      playPaperSlide()
     }
+
+    const nextRoundNum = nextGame.roundNumber ?? 1
+    const keepLock =
+      state.localLockedRound === nextRoundNum && nextPhase === 'picking'
 
     set({
       game: nextGame,
       phase: finished ? 'finished' : 'playing',
-      selectedCardId: me?.hand[0]?.id ?? null,
-      newlyPlacedCardId: nextGame.lastOutcome?.card.id ?? null,
+      localLockedSlotIndex: keepLock ? state.localLockedSlotIndex : null,
+      localLockedRound: keepLock ? state.localLockedRound : null,
+      newlyPlacedCardId:
+        nextPhase === 'reveal' ? nextGame.lastOutcome?.card.id ?? null : null,
       lastMoveRejection: null,
       showResults: finished,
       turnSecondsLeft: nextGame.turnExpiresAt
         ? Math.max(0, Math.ceil((nextGame.turnExpiresAt - nowMs) / 1000))
         : 0,
-      announcement: nextGame.lastOutcome
-        ? `${nextGame.lastOutcome.playerName} placed ${nextGame.lastOutcome.card.title} (${
-            nextGame.lastOutcome.isCorrect ? 'Correct' : 'Wrong, +1 penalty'
-          }).`
-        : '',
+      revealSecondsLeft: nextGame.revealExpiresAt
+        ? Math.max(0, Math.ceil((nextGame.revealExpiresAt - nowMs) / 1000))
+        : 0,
+      announcement:
+        nextPhase === 'reveal'
+          ? buildRevealAnnouncement(nextGame)
+          : `Round ${nextRoundNum} of ${nextGame.totalRounds ?? 8}: ${nextGame.activeCard?.title ?? ''}`,
     })
 
     if (finished) {
@@ -468,7 +538,7 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
     }
 
     if (activeTransport) {
-      await activeTransport.broadcastState(nextGame)
+      await activeTransport.broadcastState(sanitizeDuelStateForBroadcast(nextGame))
     }
     return true
   },
@@ -481,35 +551,48 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
         p.name.trim().toLowerCase() === state.localNickname.trim().toLowerCase()
     )
     const resolvedPlayerId = me?.id ?? state.localPlayerId
-
     const finished = nextState.status === 'finished'
     const now = Date.now()
 
-    if (
-      nextState.lastOutcome &&
-      nextState.lastOutcome.moveNumber !== state.game?.lastOutcome?.moveNumber
+    const prevPhase = state.game?.roundPhase
+    const prevRound = state.game?.roundNumber
+    const nextPhase = nextState.roundPhase
+    const nextRound = nextState.roundNumber ?? 1
+
+    if (prevPhase === 'picking' && nextPhase === 'reveal') {
+      playRevealCueForPlayer(nextState, resolvedPlayerId)
+    } else if (
+      (prevPhase === 'reveal' && nextPhase === 'picking') ||
+      (!prevRound && nextPhase === 'picking')
     ) {
-      if (nextState.lastOutcome.isCorrect) {
-        const mover = nextState.players.find(
-          (p) => p.id === nextState.lastOutcome?.playerId
-        )
-        playSuccessChime(mover?.streak ?? 1)
-      } else {
-        playWrongThud()
-      }
+      playPaperSlide()
     }
+
+    const keepLock =
+      state.localLockedRound === nextRound && nextPhase === 'picking'
 
     set({
       game: nextState,
       localPlayerId: resolvedPlayerId,
       isHost: me?.isHost ?? state.isHost,
       phase: finished ? 'finished' : 'playing',
-      selectedCardId: me?.hand[0]?.id ?? null,
-      newlyPlacedCardId: nextState.lastOutcome?.card.id ?? null,
+      localLockedSlotIndex: keepLock ? state.localLockedSlotIndex : null,
+      localLockedRound: keepLock ? state.localLockedRound : null,
+      newlyPlacedCardId:
+        nextPhase === 'reveal' ? nextState.lastOutcome?.card.id ?? null : null,
       showResults: finished,
       turnSecondsLeft: nextState.turnExpiresAt
         ? Math.max(0, Math.ceil((nextState.turnExpiresAt - now) / 1000))
         : 0,
+      revealSecondsLeft: nextState.revealExpiresAt
+        ? Math.max(0, Math.ceil((nextState.revealExpiresAt - now) / 1000))
+        : 0,
+      announcement:
+        nextPhase === 'reveal'
+          ? buildRevealAnnouncement(nextState)
+          : nextRound !== prevRound
+            ? `Round ${nextRound} of ${nextState.totalRounds ?? 8}: ${nextState.activeCard?.title ?? ''}`
+            : state.announcement,
     })
 
     if (finished) {
@@ -524,32 +607,58 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
     let nextGame = state.game
     if (state.isHost) {
       nextGame = pruneExpiredDisconnects(nextGame, nowMs)
-      nextGame = applyTurnTimeout(nextGame, nowMs)
+      nextGame = applyDuelRoundTimeout(nextGame, nowMs)
     }
 
-    const secondsLeft = nextGame.turnExpiresAt
+    const turnSecondsLeft = nextGame.turnExpiresAt
       ? Math.max(0, Math.ceil((nextGame.turnExpiresAt - nowMs) / 1000))
+      : 0
+    const revealSecondsLeft = nextGame.revealExpiresAt
+      ? Math.max(0, Math.ceil((nextGame.revealExpiresAt - nowMs) / 1000))
       : 0
 
     if (nextGame !== state.game) {
       const finished = nextGame.status === 'finished'
+      const prevPhase = state.game.roundPhase
+      const nextPhase = nextGame.roundPhase
+
+      if (prevPhase === 'picking' && nextPhase === 'reveal') {
+        playRevealCueForPlayer(nextGame, state.localPlayerId)
+      } else if (prevPhase === 'reveal' && nextPhase === 'picking') {
+        playPaperSlide()
+      }
+
+      const nextRoundNum = nextGame.roundNumber ?? 1
+      const keepLock =
+        state.localLockedRound === nextRoundNum && nextPhase === 'picking'
+
       set({
         game: nextGame,
         phase: finished ? 'finished' : 'playing',
-        turnSecondsLeft: secondsLeft,
+        localLockedSlotIndex: keepLock ? state.localLockedSlotIndex : null,
+        localLockedRound: keepLock ? state.localLockedRound : null,
+        newlyPlacedCardId:
+          nextPhase === 'reveal' ? nextGame.lastOutcome?.card.id ?? null : null,
+        turnSecondsLeft,
+        revealSecondsLeft,
         showResults: finished,
-        announcement: nextGame.lastTimeout
-          ? `${nextGame.lastTimeout.playerName} ran out of time and drew a penalty card.`
-          : '',
+        announcement:
+          nextPhase === 'reveal'
+            ? buildRevealAnnouncement(nextGame)
+            : `Round ${nextRoundNum} of ${nextGame.totalRounds ?? 8}`,
       })
+
       if (finished) {
         recordMultiplayerLeaderboard(nextGame, state.localPlayerId)
       }
       if (state.isHost && activeTransport) {
-        await activeTransport.broadcastState(nextGame)
+        await activeTransport.broadcastState(sanitizeDuelStateForBroadcast(nextGame))
       }
-    } else if (secondsLeft !== state.turnSecondsLeft) {
-      set({ turnSecondsLeft: secondsLeft })
+    } else if (
+      turnSecondsLeft !== state.turnSecondsLeft ||
+      revealSecondsLeft !== state.revealSecondsLeft
+    ) {
+      set({ turnSecondsLeft, revealSecondsLeft })
     }
   },
 

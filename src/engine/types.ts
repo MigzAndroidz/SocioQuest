@@ -38,6 +38,7 @@ export interface PlayerState {
   isHost: boolean
   hand: HistoricalCard[]
   score: number
+  points?: number
   streak: number
   bestStreak: number
   mistakes: number
@@ -45,6 +46,27 @@ export interface PlayerState {
   connected: boolean
   disconnectedAt: number | null
   forfeited: boolean
+}
+
+export type MultiplayerRoundPhase = 'picking' | 'reveal'
+
+export interface DuelSubmission {
+  slotIndex: number | null
+  hasLockedIn: boolean
+  responseTimeMs: number
+  isCorrect: boolean
+  pointsEarned: number
+  gotSpeedBonus: boolean
+  timedOut?: boolean
+}
+
+export interface DuelRoundSummary {
+  roundNumber: number
+  card: HistoricalCard
+  trueSlotIndex: number
+  fastestCorrectPlayerId: string | null
+  submissions: Record<string, DuelSubmission>
+  revealedAt: number
 }
 
 export interface TimeoutNotice {
@@ -90,6 +112,13 @@ export interface GameState {
   turnNumber: number
   turnDurationMs: number | null
   turnExpiresAt: number | null
+  roundPhase?: MultiplayerRoundPhase
+  roundNumber?: number
+  totalRounds?: number
+  roundStartedAt?: number
+  revealExpiresAt?: number | null
+  submissions?: Record<string, DuelSubmission>
+  lastRoundSummary?: DuelRoundSummary | null
   lastTimeout?: TimeoutNotice | null
   createdAt: number
   updatedAt: number

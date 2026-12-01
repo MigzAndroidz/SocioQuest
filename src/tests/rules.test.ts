@@ -6,6 +6,7 @@ import {
   applyMove,
   applyTurnTimeout,
   createGame,
+  DUEL_ROUND_DURATION_MS,
   getCanonicalSlotIndex,
   isValidPlacement,
   markPlayerDisconnected,
@@ -13,7 +14,6 @@ import {
   pruneExpiredDisconnects,
   RECONNECT_GRACE_MS,
   reconnectPlayer,
-  TURN_DURATION_MS,
   type TimelineEntry,
 } from '../engine'
 
@@ -239,7 +239,7 @@ describe('True-position auto-insertion, 3-heart lives, and penalty draws', () =>
     expect(state.currentTurnIndex).toBe(0)
   })
 
-  it('supports multiplayer 30s turn timeout and 20s disconnect/rejoin rules', () => {
+  it('supports multiplayer 20s duel round timeout and 20s disconnect/rejoin rules', () => {
     let state = createGame({
       mode: 'multiplayer',
       seed: 'mp-room-test',
@@ -252,13 +252,14 @@ describe('True-position auto-insertion, 3-heart lives, and penalty draws', () =>
       cards: NATIVE_CARDS,
     })
 
-    expect(state.turnExpiresAt).toBe(10_000 + TURN_DURATION_MS)
-    expect(state.players.every((p) => p.hand.length === 4)).toBe(true)
+    expect(state.turnExpiresAt).toBe(10_000 + DUEL_ROUND_DURATION_MS)
+    expect(state.roundPhase).toBe('picking')
+    expect(state.activeCard).toBeDefined()
 
-    // Timeout p1 at 10_000 + 30_000 -> p1 gets +1 penalty card, turn advances to p2
-    state = applyTurnTimeout(state, 10_000 + TURN_DURATION_MS)
-    expect(state.players[0].hand).toHaveLength(5)
-    expect(state.currentTurnIndex).toBe(1)
+    // Timeout round 1 at 10_000 + 20_000 -> transitions to reveal, marks players timed out
+    state = applyTurnTimeout(state, 10_000 + DUEL_ROUND_DURATION_MS)
+    expect(state.roundPhase).toBe('reveal')
+    expect(state.submissions?.['p1']?.timedOut).toBe(true)
 
     // p2 disconnects at 45_000 and reconnects within 20s at 60_000
     state = markPlayerDisconnected(state, 'p2', 45_000)

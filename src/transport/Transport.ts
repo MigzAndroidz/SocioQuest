@@ -15,6 +15,7 @@ export interface RoomParticipant {
 }
 
 export interface MoveIntent {
+  type?: 'SUBMIT_PICK' | 'NEXT_ROUND'
   playerId: string
   cardId: string
   slotIndex: number

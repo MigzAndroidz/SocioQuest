@@ -48,12 +48,12 @@ describe('Race Deck Scoping & Draw Pile Capping', () => {
     expect(chaptersPresent.has(4)).toBe(true)
   })
 
-  it('supplements gracefully for 3–4 multiplayer racers without dropping below 4 cards per hand', () => {
+  it('builds a scoped 8-round Simultaneous Shared-Card Duel deck + 1 anchor for 4 players', () => {
     const rng = createRng('test-4p-ch1')
     const deck = buildRaceDeck(rng, { chapter: 1, playerCount: 4 })
 
-    // 4 players need 16 cards + 1 seed = 17 cards minimum
-    expect(deck.cards.length).toBeGreaterThanOrEqual(16)
+    // 1 anchor + 8 shared rounds = 9 cards minimum
+    expect(deck.cards.length).toBeGreaterThanOrEqual(9)
 
     const game = createGame({
       mode: 'multiplayer',
@@ -69,10 +69,14 @@ describe('Race Deck Scoping & Draw Pile Capping', () => {
     })
 
     for (const player of game.players) {
-      expect(player.hand).toHaveLength(4)
+      expect(player.hand).toHaveLength(0)
+      expect(player.points ?? 0).toBe(0)
     }
     expect(game.timeline).toHaveLength(1)
-    expect(game.drawPile.length).toBeGreaterThan(0)
+    expect(game.activeCard).toBeDefined()
+    expect(game.drawPile).toHaveLength(7)
+    expect(game.totalRounds).toBe(8)
+    expect(game.roundNumber).toBe(1)
   })
 
   it('prevents winning on an incorrect placement even on the final card', () => {

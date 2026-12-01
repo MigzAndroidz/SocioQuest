@@ -1,18 +1,26 @@
-import { buildRaceDeck, NATIVE_CARDS } from '../deck'
+import { buildRaceDeck, getDateSortKey, NATIVE_CARDS } from '../deck'
 import { createRng } from '../rng'
 import type {
   CreateGameOptions,
+  DuelRoundSummary,
+  DuelSubmission,
   GameState,
+  HistoricalCard,
   MoveOutcome,
   PlacementResolution,
   PlayerState,
+  TimelineEntry,
 } from '../types'
 
-export const MULTIPLAYER_HAND_SIZE = 4
+export const DUEL_TOTAL_ROUNDS = 8
+export const DUEL_ROUND_DURATION_MS = 20_000
+export const DUEL_REVEAL_DURATION_MS = 3_000
+export const TURN_DURATION_MS = DUEL_ROUND_DURATION_MS
+export const RECONNECT_GRACE_MS = 20_000
 export const MIN_MULTIPLAYER_PLAYERS = 2
 export const MAX_MULTIPLAYER_PLAYERS = 4
-export const TURN_DURATION_MS = 30_000
-export const RECONNECT_GRACE_MS = 20_000
+export const BASE_CORRECT_POINTS = 100
+export const SPEED_BONUS_POINTS = 50
 
 const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 
@@ -25,17 +33,72 @@ export function generateRoomCode(rng: () => number): string {
   return code
 }
 
-function findNextActivePlayerIndex(
-  players: readonly PlayerState[],
-  fromIndex: number
+function isValidChronologicalSlot(
+  timeline: readonly TimelineEntry[],
+  candidate: HistoricalCard,
+  slotIndex: number
+): boolean {
+  if (slotIndex < 0 || slotIndex > timeline.length) return false
+  const candKey = getDateSortKey(candidate)
+  const leftKey =
+    slotIndex > 0 ? getDateSortKey(timeline[slotIndex - 1].card) : null
+  const rightKey =
+    slotIndex < timeline.length ? getDateSortKey(timeline[slotIndex].card) : null
+  if (leftKey !== null && candKey < leftKey) return false
+  if (rightKey !== null && candKey > rightKey) return false
+  return true
+}
+
+function getTrueChronologicalSlot(
+  timeline: readonly TimelineEntry[],
+  candidate: HistoricalCard
 ): number {
-  for (let offset = 1; offset <= players.length; offset += 1) {
-    const idx = (fromIndex + offset) % players.length
-    if (!players[idx].forfeited) {
-      return idx
+  const candKey = getDateSortKey(candidate)
+  const idx = timeline.findIndex(
+    (entry) => getDateSortKey(entry.card) > candKey
+  )
+  return idx === -1 ? timeline.length : idx
+}
+
+export function rankDuelPlayers(players: readonly PlayerState[]): PlayerState[] {
+  return [...players].sort((a, b) => {
+    if (a.forfeited !== b.forfeited) return a.forfeited ? 1 : -1
+    const ptsDiff = (b.points ?? 0) - (a.points ?? 0)
+    if (ptsDiff !== 0) return ptsDiff
+    if (b.score !== a.score) return b.score - a.score
+    return a.totalTimeMs - b.totalTimeMs
+  })
+}
+
+/**
+ * Masks submitted `slotIndex` values while `roundPhase === 'picking'` so peers
+ * only see `hasLockedIn: true` and cannot copy an opponent's slot pick before reveal.
+ */
+export function sanitizeDuelStateForBroadcast(state: GameState): GameState {
+  if (
+    state.mode !== 'multiplayer' ||
+    state.roundPhase !== 'picking' ||
+    !state.submissions
+  ) {
+    return state
+  }
+
+  const maskedSubmissions: Record<string, DuelSubmission> = {}
+  for (const [playerId, sub] of Object.entries(state.submissions)) {
+    maskedSubmissions[playerId] = {
+      slotIndex: null,
+      hasLockedIn: sub.hasLockedIn,
+      responseTimeMs: sub.responseTimeMs,
+      isCorrect: false,
+      pointsEarned: 0,
+      gotSpeedBonus: false,
     }
   }
-  return fromIndex
+
+  return {
+    ...state,
+    submissions: maskedSubmissions,
+  }
 }
 
 export function createMultiplayerGameState(
@@ -58,33 +121,35 @@ export function createMultiplayerGameState(
   const prepared = buildRaceDeck(rng, {
     chapter: options.chapter ?? null,
     cards: cardsPool,
-    playerCount: rawPlayers.length,
+    playerCount: 2,
+    maxDrawPile: 4,
   })
 
-  let cursor = 0
-  const players: PlayerState[] = rawPlayers.map((seedPlayer, idx) => {
-    const hand = prepared.cards.slice(cursor, cursor + MULTIPLAYER_HAND_SIZE)
-    cursor += MULTIPLAYER_HAND_SIZE
-    return {
-      id: seedPlayer.id?.trim() || `player-${idx + 1}`,
-      name: seedPlayer.name.trim() || `Player ${idx + 1}`,
-      sectionCode: seedPlayer.sectionCode?.trim() || undefined,
-      kind: 'human',
-      isHost: seedPlayer.isHost ?? idx === 0,
-      hand,
-      score: 0,
-      streak: 0,
-      bestStreak: 0,
-      mistakes: 0,
-      totalTimeMs: 0,
-      connected: true,
-      disconnectedAt: null,
-      forfeited: false,
-    }
-  })
+  const sharedDeck = prepared.cards.slice(0, DUEL_TOTAL_ROUNDS)
+  if (sharedDeck.length === 0) {
+    throw new Error('Cannot start multiplayer duel with zero mystery cards.')
+  }
 
-  const drawPile = prepared.cards.slice(cursor)
+  const players: PlayerState[] = rawPlayers.map((seedPlayer, idx) => ({
+    id: seedPlayer.id?.trim() || `player-${idx + 1}`,
+    name: seedPlayer.name.trim() || `Player ${idx + 1}`,
+    sectionCode: seedPlayer.sectionCode?.trim() || undefined,
+    kind: 'human',
+    isHost: seedPlayer.isHost ?? idx === 0,
+    hand: [],
+    score: 0,
+    points: 0,
+    streak: 0,
+    bestStreak: 0,
+    mistakes: 0,
+    totalTimeMs: 0,
+    connected: true,
+    disconnectedAt: null,
+    forfeited: false,
+  }))
+
   const nowMs = options.nowMs ?? 0
+  const [firstCard, ...remainingCards] = sharedDeck
 
   return {
     id: `game-${seed}`,
@@ -102,163 +167,325 @@ export function createMultiplayerGameState(
         placedOrder: 0,
       },
     ],
-    drawPile,
-    activeCard: null,
+    drawPile: remainingCards,
+    activeCard: firstCard ?? null,
     players,
     currentTurnIndex: 0,
     lives: null,
     maxLives: null,
-    totalMysteryCards: MULTIPLAYER_HAND_SIZE,
+    totalMysteryCards: sharedDeck.length,
     guessHistory: [],
     moveLog: [],
     lastOutcome: null,
     winnerId: null,
     turnNumber: 1,
-    turnDurationMs: TURN_DURATION_MS,
-    turnExpiresAt: nowMs + TURN_DURATION_MS,
+    turnDurationMs: DUEL_ROUND_DURATION_MS,
+    turnExpiresAt: nowMs + DUEL_ROUND_DURATION_MS,
+    roundPhase: 'picking',
+    roundNumber: 1,
+    totalRounds: sharedDeck.length,
+    roundStartedAt: nowMs,
+    revealExpiresAt: null,
+    submissions: {},
+    lastRoundSummary: null,
     lastTimeout: null,
     createdAt: nowMs,
     updatedAt: nowMs,
   }
 }
 
+export function resolveDuelRound(state: GameState, nowMs: number): GameState {
+  if (
+    state.mode !== 'multiplayer' ||
+    state.status !== 'playing' ||
+    !state.activeCard
+  ) {
+    return state
+  }
+
+  const card = state.activeCard
+  const roundNumber = state.roundNumber ?? 1
+  const currentSubs = state.submissions ?? {}
+  const trueSlotIndex = getTrueChronologicalSlot(state.timeline, card)
+
+  // First pass: determine correctness and fastest correct player
+  const provisional: Record<string, DuelSubmission> = {}
+  let fastestCorrectPlayerId: string | null = null
+  let fastestCorrectTimeMs = Infinity
+
+  for (const player of state.players) {
+    if (player.forfeited) continue
+    const rawSub = currentSubs[player.id]
+    const hasLockedIn = Boolean(rawSub?.hasLockedIn && rawSub.slotIndex !== null)
+    const responseTimeMs = hasLockedIn
+      ? Math.max(0, rawSub!.responseTimeMs)
+      : DUEL_ROUND_DURATION_MS
+
+    const isCorrect =
+      hasLockedIn &&
+      rawSub!.slotIndex !== null &&
+      isValidChronologicalSlot(state.timeline, card, rawSub!.slotIndex)
+
+    if (isCorrect && responseTimeMs < fastestCorrectTimeMs) {
+      fastestCorrectTimeMs = responseTimeMs
+      fastestCorrectPlayerId = player.id
+    }
+
+    provisional[player.id] = {
+      slotIndex: hasLockedIn ? rawSub!.slotIndex : null,
+      hasLockedIn,
+      responseTimeMs,
+      isCorrect,
+      pointsEarned: 0,
+      gotSpeedBonus: false,
+      timedOut: !hasLockedIn,
+    }
+  }
+
+  // Second pass: award +100 base points & +50 speed bonus
+  const evaluatedSubs: Record<string, DuelSubmission> = {}
+  const updatedPlayers: PlayerState[] = state.players.map((player) => {
+    if (player.forfeited) return player
+    const entry = provisional[player.id]
+    if (!entry) return player
+
+    const gotSpeedBonus = Boolean(
+      entry.isCorrect && player.id === fastestCorrectPlayerId
+    )
+    const pointsEarned = entry.isCorrect
+      ? BASE_CORRECT_POINTS + (gotSpeedBonus ? SPEED_BONUS_POINTS : 0)
+      : 0
+
+    evaluatedSubs[player.id] = {
+      ...entry,
+      pointsEarned,
+      gotSpeedBonus,
+    }
+
+    const nextStreak = entry.isCorrect ? player.streak + 1 : 0
+    return {
+      ...player,
+      points: (player.points ?? 0) + pointsEarned,
+      score: entry.isCorrect ? player.score + 1 : player.score,
+      streak: nextStreak,
+      bestStreak: Math.max(player.bestStreak, nextStreak),
+      mistakes: entry.isCorrect ? player.mistakes : player.mistakes + 1,
+      totalTimeMs: player.totalTimeMs + entry.responseTimeMs,
+    }
+  })
+
+  const anyCorrect = fastestCorrectPlayerId !== null
+  const nextTimeline: TimelineEntry[] = [
+    ...state.timeline.slice(0, trueSlotIndex),
+    {
+      card,
+      isSeed: false,
+      placedByPlayerId: fastestCorrectPlayerId ?? 'shared',
+      wasCorrect: anyCorrect,
+      placedOrder: state.timeline.length,
+    },
+    ...state.timeline.slice(trueSlotIndex),
+  ]
+
+  const summary: DuelRoundSummary = {
+    roundNumber,
+    card,
+    trueSlotIndex,
+    fastestCorrectPlayerId,
+    submissions: evaluatedSubs,
+    revealedAt: nowMs,
+  }
+
+  const outcomePlayer =
+    updatedPlayers.find((p) => p.id === fastestCorrectPlayerId) ??
+    updatedPlayers[0]
+
+  const outcome: MoveOutcome = {
+    moveNumber: state.moveLog.length + 1,
+    playerId: outcomePlayer?.id ?? 'shared',
+    playerName: outcomePlayer?.name ?? 'Round',
+    card,
+    chosenSlotIndex: trueSlotIndex,
+    insertedSlotIndex: trueSlotIndex,
+    isCorrect: anyCorrect,
+    penaltyCardDrawn: null,
+    livesAfterMove: null,
+    responseTimeMs:
+      fastestCorrectTimeMs < Infinity ? fastestCorrectTimeMs : DUEL_ROUND_DURATION_MS,
+  }
+
+  return {
+    ...state,
+    timeline: nextTimeline,
+    players: updatedPlayers,
+    roundPhase: 'reveal',
+    submissions: evaluatedSubs,
+    lastRoundSummary: summary,
+    lastOutcome: outcome,
+    moveLog: [...state.moveLog, outcome],
+    guessHistory: [...state.guessHistory, anyCorrect],
+    turnExpiresAt: null,
+    revealExpiresAt: nowMs + DUEL_REVEAL_DURATION_MS,
+    lastTimeout: null,
+    updatedAt: nowMs,
+  }
+}
+
+export function advanceDuelRound(state: GameState, nowMs: number): GameState {
+  if (
+    state.mode !== 'multiplayer' ||
+    state.status !== 'playing' ||
+    state.roundPhase !== 'reveal'
+  ) {
+    return state
+  }
+
+  if (state.drawPile.length === 0) {
+    const ranked = rankDuelPlayers(state.players)
+    return {
+      ...state,
+      status: 'finished',
+      activeCard: null,
+      turnExpiresAt: null,
+      revealExpiresAt: null,
+      winnerId: ranked[0]?.id ?? null,
+      updatedAt: nowMs,
+    }
+  }
+
+  const [nextCard, ...restPile] = state.drawPile
+  return {
+    ...state,
+    activeCard: nextCard,
+    drawPile: restPile,
+    roundPhase: 'picking',
+    roundNumber: (state.roundNumber ?? 1) + 1,
+    roundStartedAt: nowMs,
+    turnNumber: state.turnNumber + 1,
+    turnExpiresAt: nowMs + DUEL_ROUND_DURATION_MS,
+    revealExpiresAt: null,
+    submissions: {},
+    updatedAt: nowMs,
+  }
+}
+
+export function submitDuelPick(
+  state: GameState,
+  params: {
+    playerId: string
+    cardId: string
+    slotIndex: number
+    nowMs: number
+    responseTimeMs?: number
+  }
+): GameState {
+  if (state.mode !== 'multiplayer' || state.status !== 'playing') {
+    throw new Error(`Cannot submit pick when game status is "${state.status}".`)
+  }
+  if (state.roundPhase !== 'picking') {
+    throw new Error('Round is currently revealing results; wait for the next card.')
+  }
+  if (!state.activeCard || state.activeCard.id !== params.cardId) {
+    throw new Error(`Card "${params.cardId}" is not the active round card.`)
+  }
+  if (params.slotIndex < 0 || params.slotIndex > state.timeline.length) {
+    throw new Error(
+      `Invalid slotIndex ${params.slotIndex}; must be within 0..${state.timeline.length}.`
+    )
+  }
+
+  const player = state.players.find((p) => p.id === params.playerId)
+  if (!player) {
+    throw new Error(`Player "${params.playerId}" does not belong to this match.`)
+  }
+  if (player.forfeited) {
+    throw new Error(`Player "${params.playerId}" has forfeited.`)
+  }
+
+  const prevSubs = state.submissions ?? {}
+  if (prevSubs[player.id]?.hasLockedIn) {
+    throw new Error(`Player "${player.name}" has already locked in this round.`)
+  }
+
+  const elapsed =
+    params.responseTimeMs !== undefined
+      ? Math.max(0, params.responseTimeMs)
+      : Math.max(0, params.nowMs - (state.roundStartedAt ?? state.createdAt))
+
+  const nextSubs: Record<string, DuelSubmission> = {
+    ...prevSubs,
+    [player.id]: {
+      slotIndex: params.slotIndex,
+      hasLockedIn: true,
+      responseTimeMs: elapsed,
+      isCorrect: false,
+      pointsEarned: 0,
+      gotSpeedBonus: false,
+    },
+  }
+
+  const updatedState: GameState = {
+    ...state,
+    submissions: nextSubs,
+    updatedAt: params.nowMs,
+  }
+
+  const connectedActivePlayers = updatedState.players.filter(
+    (p) => !p.forfeited && p.connected
+  )
+  const allLockedIn =
+    connectedActivePlayers.length > 0 &&
+    connectedActivePlayers.every((p) => Boolean(nextSubs[p.id]?.hasLockedIn))
+
+  if (allLockedIn) {
+    return resolveDuelRound(updatedState, params.nowMs)
+  }
+
+  return updatedState
+}
+
 export function applyMultiplayerMoveStep(
   state: GameState,
   resolution: PlacementResolution
 ): GameState {
-  const activeIdx = state.currentTurnIndex
-  const activePlayer = state.players[activeIdx]
+  const activePlayer = state.players[state.currentTurnIndex] ?? state.players[0]
   if (!activePlayer) {
-    throw new Error('Multiplayer state has invalid turn index.')
+    throw new Error('Multiplayer state has no active players.')
   }
-
-  const remainingHand = activePlayer.hand.filter(
-    (c) => c.id !== resolution.card.id
-  )
-
-  let penaltyCardDrawn: typeof resolution.card | null = null
-  let nextDrawPile = state.drawPile
-
-  if (!resolution.isCorrect) {
-    if (state.drawPile.length > 0) {
-      const [drawn, ...rest] = state.drawPile
-      penaltyCardDrawn = drawn ?? null
-      nextDrawPile = rest
-    } else {
-      // Find an unused reserve card from NATIVE_CARDS so a mistake never empties the hand
-      const usedIds = new Set([
-        ...state.timeline.map((t) => t.card.id),
-        ...state.players.flatMap((p) => p.hand.map((c) => c.id)),
-      ])
-      const candidate =
-        (state.chapter
-          ? NATIVE_CARDS.filter((c) => c.chapter === state.chapter)
-          : NATIVE_CARDS
-        ).find((c) => !usedIds.has(c.id)) ??
-        NATIVE_CARDS.find((c) => !usedIds.has(c.id))
-
-      if (candidate) {
-        penaltyCardDrawn = candidate
-      }
-    }
-  }
-
-  const nextHand = penaltyCardDrawn
-    ? [...remainingHand, penaltyCardDrawn]
-    : remainingHand
-
-  const nextStreak = resolution.isCorrect ? activePlayer.streak + 1 : 0
-  const updatedPlayers = state.players.map((p, idx) =>
-    idx === activeIdx
-      ? {
-          ...p,
-          hand: nextHand,
-          score: resolution.isCorrect ? p.score + 1 : p.score,
-          streak: nextStreak,
-          bestStreak: Math.max(p.bestStreak, nextStreak),
-          mistakes: resolution.isCorrect ? p.mistakes : p.mistakes + 1,
-          totalTimeMs: p.totalTimeMs + resolution.responseTimeMs,
-        }
-      : p
-  )
-
-  const hasWon = Boolean(resolution.isCorrect && nextHand.length === 0)
-  const outcome: MoveOutcome = {
-    moveNumber: state.moveLog.length + 1,
+  return submitDuelPick(state, {
     playerId: activePlayer.id,
-    playerName: activePlayer.name,
-    card: resolution.card,
-    chosenSlotIndex: resolution.chosenSlotIndex,
-    insertedSlotIndex: resolution.insertedSlotIndex,
-    isCorrect: resolution.isCorrect,
-    penaltyCardDrawn,
-    livesAfterMove: null,
+    cardId: resolution.card.id,
+    slotIndex: resolution.chosenSlotIndex,
+    nowMs: resolution.nowMs,
     responseTimeMs: resolution.responseTimeMs,
-  }
-
-  const nextTurnIndex = hasWon
-    ? activeIdx
-    : findNextActivePlayerIndex(updatedPlayers, activeIdx)
-
-  return {
-    ...state,
-    status: hasWon ? 'finished' : 'playing',
-    timeline: resolution.nextTimeline,
-    drawPile: nextDrawPile,
-    players: updatedPlayers,
-    currentTurnIndex: nextTurnIndex,
-    moveLog: [...state.moveLog, outcome],
-    lastOutcome: outcome,
-    winnerId: hasWon ? activePlayer.id : null,
-    turnNumber: state.turnNumber + 1,
-    turnExpiresAt: hasWon ? null : resolution.nowMs + TURN_DURATION_MS,
-    lastTimeout: null,
-    updatedAt: resolution.nowMs,
-  }
+  })
 }
 
-export function applyTurnTimeout(state: GameState, nowMs: number): GameState {
+export function applyDuelRoundTimeout(state: GameState, nowMs: number): GameState {
   if (state.mode !== 'multiplayer' || state.status !== 'playing') {
     return state
   }
-  if (state.turnExpiresAt !== null && nowMs < state.turnExpiresAt) {
-    return state
+
+  if (
+    state.roundPhase === 'picking' &&
+    state.turnExpiresAt !== null &&
+    nowMs >= state.turnExpiresAt
+  ) {
+    return resolveDuelRound(state, nowMs)
   }
 
-  const activeIdx = state.currentTurnIndex
-  const activePlayer = state.players[activeIdx]
-  if (!activePlayer) return state
-
-  const [penaltyCard, ...restPile] = state.drawPile
-  const updatedPlayers = state.players.map((p, idx) =>
-    idx === activeIdx
-      ? {
-          ...p,
-          hand: penaltyCard ? [...p.hand, penaltyCard] : p.hand,
-          streak: 0,
-          mistakes: p.mistakes + 1,
-          totalTimeMs: p.totalTimeMs + TURN_DURATION_MS,
-        }
-      : p
-  )
-
-  const nextTurnIndex = findNextActivePlayerIndex(updatedPlayers, activeIdx)
-  return {
-    ...state,
-    drawPile: penaltyCard ? restPile : state.drawPile,
-    players: updatedPlayers,
-    currentTurnIndex: nextTurnIndex,
-    turnNumber: state.turnNumber + 1,
-    turnExpiresAt: nowMs + TURN_DURATION_MS,
-    lastTimeout: {
-      playerId: activePlayer.id,
-      playerName: activePlayer.name,
-      drewPenalty: Boolean(penaltyCard),
-      turnNumber: state.turnNumber,
-    },
-    updatedAt: nowMs,
+  if (
+    state.roundPhase === 'reveal' &&
+    state.revealExpiresAt != null &&
+    nowMs >= state.revealExpiresAt
+  ) {
+    return advanceDuelRound(state, nowMs)
   }
+
+  return state
 }
+
+export const applyTurnTimeout = applyDuelRoundTimeout
 
 export function markPlayerDisconnected(
   state: GameState,
@@ -354,28 +581,34 @@ export function pruneExpiredDisconnects(
   }
 
   if (remaining.length <= 1) {
+    const ranked = rankDuelPlayers(players)
     return {
       ...state,
       status: 'finished',
       players,
-      winnerId: remaining[0]?.id ?? null,
+      winnerId: ranked[0]?.id ?? null,
       turnExpiresAt: null,
+      revealExpiresAt: null,
       updatedAt: nowMs,
     }
   }
 
-  const currentForfeited = players[state.currentTurnIndex]?.forfeited
-  const nextTurnIndex = currentForfeited
-    ? findNextActivePlayerIndex(players, state.currentTurnIndex)
-    : state.currentTurnIndex
-
-  return {
+  const updated: GameState = {
     ...state,
     players,
-    currentTurnIndex: nextTurnIndex,
-    turnExpiresAt: currentForfeited
-      ? nowMs + TURN_DURATION_MS
-      : state.turnExpiresAt,
     updatedAt: nowMs,
   }
+
+  // If all remaining connected players already locked in, resolve the round immediately
+  const connected = players.filter((p) => !p.forfeited && p.connected)
+  const subs = updated.submissions ?? {}
+  if (
+    updated.roundPhase === 'picking' &&
+    connected.length > 0 &&
+    connected.every((p) => Boolean(subs[p.id]?.hasLockedIn))
+  ) {
+    return resolveDuelRound(updated, nowMs)
+  }
+
+  return updated
 }

@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest'
 import {
   applyTurnTimeout,
   createGame,
+  DUEL_ROUND_DURATION_MS,
   getCanonicalSlotIndex,
   markPlayerDisconnected,
   processHostMoveIntent,
   pruneExpiredDisconnects,
   RECONNECT_GRACE_MS,
   reconnectPlayerByNickname,
-  TURN_DURATION_MS,
   type GameState,
 } from '../engine'
 import {
@@ -22,8 +22,8 @@ import {
   LocalTransport,
 } from '../transport'
 
-describe('Phase 4 — Host move authority & out-of-turn rejection', () => {
-  it('accepts valid active-player moves from host and rejects out-of-turn / non-host moves', () => {
+describe('Phase 4 — Host move authority & simultaneous duel validation', () => {
+  it('accepts simultaneous picks from host and peer once per round and rejects non-host / duplicate / wrong-card moves', () => {
     const state = createGame({
       mode: 'multiplayer',
       seed: 'mp-auth-test',
@@ -34,52 +34,72 @@ describe('Phase 4 — Host move authority & out-of-turn rejection', () => {
       nowMs: 10_000,
     })
 
-    // 1. Out-of-turn intent from peer-2 while it is host-1's turn -> rejected
-    const outOfTurn = processHostMoveIntent(
-      state,
-      'host-1',
-      {
-        playerId: 'peer-2',
-        cardId: state.players[1].hand[0].id,
-        slotIndex: 0,
-      },
-      12_000
-    )
-    expect(outOfTurn.accepted).toBe(false)
-    expect(outOfTurn.state).toBe(state)
+    const card = state.activeCard!
+    const correctSlot = getCanonicalSlotIndex(state.timeline, card)
 
-    // 2. Non-host caller trying to adjudicate -> rejected
+    // 1. Non-host caller trying to adjudicate -> rejected
     const nonHostAttempt = processHostMoveIntent(
       state,
       'peer-2',
       {
         playerId: 'host-1',
-        cardId: state.players[0].hand[0].id,
-        slotIndex: 0,
+        cardId: card.id,
+        slotIndex: correctSlot,
       },
       12_000
     )
     expect(nonHostAttempt.accepted).toBe(false)
 
-    // 3. Valid move from active player host-1 adjudicated by host-1 -> accepted
-    const card = state.players[0].hand[0]
-    const slot = getCanonicalSlotIndex(state.timeline, card)
-    const valid = processHostMoveIntent(
+    // 2. Wrong cardId -> rejected
+    const wrongCard = processHostMoveIntent(
       state,
       'host-1',
-      { playerId: 'host-1', cardId: card.id, slotIndex: slot },
+      {
+        playerId: 'peer-2',
+        cardId: 'wrong-card-id',
+        slotIndex: 0,
+      },
+      12_000
+    )
+    expect(wrongCard.accepted).toBe(false)
+    expect(wrongCard.state).toBe(state)
+
+    // 3. Peer submits valid pick while host is still thinking -> accepted, stays in picking
+    const peerPick = processHostMoveIntent(
+      state,
+      'host-1',
+      { playerId: 'peer-2', cardId: card.id, slotIndex: correctSlot },
+      12_500
+    )
+    expect(peerPick.accepted).toBe(true)
+    expect(peerPick.state.roundPhase).toBe('picking')
+    expect(peerPick.state.submissions?.['peer-2']?.hasLockedIn).toBe(true)
+
+    // 4. Duplicate pick from peer in same round -> rejected
+    const duplicate = processHostMoveIntent(
+      peerPick.state,
+      'host-1',
+      { playerId: 'peer-2', cardId: card.id, slotIndex: correctSlot },
+      13_000
+    )
+    expect(duplicate.accepted).toBe(false)
+
+    // 5. Host submits -> both locked in, transitions to reveal & scores points
+    const hostPick = processHostMoveIntent(
+      peerPick.state,
+      'host-1',
+      { playerId: 'host-1', cardId: card.id, slotIndex: correctSlot },
       13_500
     )
-
-    expect(valid.accepted).toBe(true)
-    expect(valid.state.currentTurnIndex).toBe(1)
-    expect(valid.state.players[0].hand).toHaveLength(3)
-    expect(valid.state.players[0].totalTimeMs).toBe(3500)
+    expect(hostPick.accepted).toBe(true)
+    expect(hostPick.state.roundPhase).toBe('reveal')
+    expect(hostPick.state.players[1].points).toBe(150)
+    expect(hostPick.state.players[0].points).toBe(100)
   })
 })
 
-describe('Phase 4 — Turn timeout penalty draws & disconnect/rejoin handling', () => {
-  it('enforces 30s turn timeout with +1 penalty card draw and advances turn', () => {
+describe('Phase 4 — 20s duel round timeout & disconnect/rejoin handling', () => {
+  it('enforces 20s duel round timeout, reveals true slot, and marks non-submitters as timed out', () => {
     let state = createGame({
       mode: 'multiplayer',
       seed: 'mp-timeout-test',
@@ -90,17 +110,18 @@ describe('Phase 4 — Turn timeout penalty draws & disconnect/rejoin handling', 
       nowMs: 5_000,
     })
 
-    // Before 30s expires -> no change
-    const tooEarly = applyTurnTimeout(state, 5_000 + TURN_DURATION_MS - 1)
+    // Before 20s expires -> no change
+    const tooEarly = applyTurnTimeout(state, 5_000 + DUEL_ROUND_DURATION_MS - 1)
     expect(tooEarly).toBe(state)
 
-    // At 30s -> penalty draw & advance
-    state = applyTurnTimeout(state, 5_000 + TURN_DURATION_MS)
-    expect(state.players[0].hand).toHaveLength(5)
-    expect(state.players[0].mistakes).toBe(1)
-    expect(state.players[0].totalTimeMs).toBe(TURN_DURATION_MS)
-    expect(state.currentTurnIndex).toBe(1)
-    expect(state.lastTimeout?.playerId).toBe('p1')
+    // At 20s -> reveal phase, both players timedOut with 0 pts, card placed into timeline
+    state = applyTurnTimeout(state, 5_000 + DUEL_ROUND_DURATION_MS)
+    expect(state.roundPhase).toBe('reveal')
+    expect(state.timeline).toHaveLength(2)
+    expect(state.submissions?.['p1']?.timedOut).toBe(true)
+    expect(state.submissions?.['p1']?.pointsEarned).toBe(0)
+    expect(state.submissions?.['p2']?.timedOut).toBe(true)
+    expect(state.lastRoundSummary?.fastestCorrectPlayerId).toBeNull()
   })
 
   it('supports 20s disconnect/rejoin by same nickname and forfeits after grace period', () => {
@@ -122,7 +143,7 @@ describe('Phase 4 — Turn timeout penalty draws & disconnect/rejoin handling', 
     const rejoined = reconnectPlayerByNickname(state, 'ben', 19_000)
     expect(rejoined.playerId).toBe('p2')
     expect(rejoined.state.players[1].connected).toBe(true)
-    expect(rejoined.state.players[1].hand).toHaveLength(4)
+    expect(rejoined.state.roundNumber).toBe(1)
 
     // Cara disconnects at t=25_000 and misses 20s grace -> forfeited at t=45_001
     state = markPlayerDisconnected(rejoined.state, 'p3', 25_000)
@@ -184,7 +205,7 @@ describe('Phase 4 — Transport cross-client sync & graceful Supabase fallback',
 
     await peerTransport.sendMoveIntent({
       playerId: joined.playerId,
-      cardId: game.players[1].hand[0].id,
+      cardId: game.activeCard!.id,
       slotIndex: 0,
       clientTimestamp: 2_000,
     })
