@@ -47,12 +47,13 @@ interface AuthStore {
   profile: UserProfile | null
   progress: PlayerProgressStats
   authModalOpen: boolean
+  authIntent: 'signin' | 'signup'
   profileModalOpen: boolean
   authError: string | null
   authNotice: string | null
 
   initAuth: () => Promise<void>
-  openAuthModal: () => void
+  openAuthModal: (intent?: 'signin' | 'signup') => void
   closeAuthModal: () => void
   openProfileModal: () => void
   closeProfileModal: () => void
@@ -89,6 +90,22 @@ const DEFAULT_PROGRESS: PlayerProgressStats = {
 }
 
 let authUnsubscribe: (() => void) | null = null
+
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), ms)
+    promise.then(
+      (value) => {
+        clearTimeout(timer)
+        resolve(value)
+      },
+      () => {
+        clearTimeout(timer)
+        resolve(fallback)
+      }
+    )
+  })
+}
 
 function toSummary(profile: UserProfile): AuthenticatedUserSummary {
   return {
@@ -153,6 +170,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   profile: null,
   progress: DEFAULT_PROGRESS,
   authModalOpen: false,
+  authIntent: 'signin',
   profileModalOpen: false,
   authError: null,
   authNotice: null,
@@ -198,7 +216,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     }
 
     // Hydrate existing Supabase session if available
-    const session = await getAuthSession()
+    const session = await withTimeout(getAuthSession(), 3000, null)
     if (session?.user) {
       const { profile, mergedProgress } = await mergeCloudSessionUser(session.user)
       set({
@@ -240,9 +258,10 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     }
   },
 
-  openAuthModal: () =>
+  openAuthModal: (intent) =>
     set({
       authModalOpen: true,
+      authIntent: intent === 'signup' ? 'signup' : 'signin',
       authError: null,
       authNotice: null,
     }),

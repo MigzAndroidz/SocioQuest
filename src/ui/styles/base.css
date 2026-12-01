@@ -73,3 +73,9 @@ select:focus-visible,
 .sq-scroll-y {
   touch-action: pan-y;
 }
+
+/* Programmatic focus on a full-screen welcome shell should not draw a box. */
+.sq-focus-target:focus,
+.sq-focus-target:focus-visible {
+  outline: none;
+}

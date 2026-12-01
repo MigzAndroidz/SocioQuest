@@ -411,7 +411,7 @@ export const MultiplayerBoard: React.FC = () => {
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--sq-accent-gold)]">
                       {transportKind === 'supabase'
-                        ? 'Supabase Realtime Room'
+                        ? 'Live Classroom Room'
                         : 'Offline / Cross-Tab Room'}
                     </p>
                     <div className="mt-1 flex items-center gap-3">

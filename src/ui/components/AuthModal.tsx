@@ -1,10 +1,8 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   CheckCircle2,
-  Cloud,
-  HardDrive,
   Lock,
   Mail,
   Sparkles,
@@ -20,6 +18,7 @@ import { Modal } from './Modal'
 export const AuthModal: React.FC = () => {
   const {
     authModalOpen,
+    authIntent,
     loading,
     cloudConfigured,
     authError,
@@ -38,7 +37,20 @@ export const AuthModal: React.FC = () => {
 
   const googleEnabled = isGoogleOAuthEnabled()
 
-  const [tab, setTab] = useState<'signin' | 'signup'>('signin')
+  const [tabOverride, setTabOverride] = useState<'signin' | 'signup' | null>(null)
+  const tab = tabOverride ?? authIntent
+
+  if (!authModalOpen && tabOverride !== null) {
+    setTabOverride(null)
+  }
+
+  useEffect(() => {
+    if (!authModalOpen) return
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById('auth-modal-title')?.focus()
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [authModalOpen])
   const [displayName, setDisplayName] = useState('')
   const [sectionCode, setSectionCode] = useState('')
   const [email, setEmail] = useState('')
@@ -81,28 +93,14 @@ export const AuthModal: React.FC = () => {
       <div className="flex flex-col">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-5 py-4 sm:px-6">
-          <div>
-            <div className="flex items-center gap-2">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--sq-accent-gold)]">
-                Optional Account
-              </p>
-              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)] px-2 py-0.5 text-[10px] font-semibold text-[var(--sq-ink-muted)]">
-                {cloudConfigured ? (
-                  <>
-                    <Cloud className="h-3 w-3 text-[var(--sq-accent-emerald)]" />
-                    <span>Supabase Cloud</span>
-                  </>
-                ) : (
-                  <>
-                    <HardDrive className="h-3 w-3" />
-                    <span>Offline Mode</span>
-                  </>
-                )}
-              </span>
-            </div>
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--sq-accent-gold)]">
+              Optional Account
+            </p>
             <h2
               id="auth-modal-title"
-              className="font-archival-serif mt-0.5 text-lg sm:text-xl font-bold text-[var(--sq-ink-primary)]"
+              tabIndex={-1}
+              className="font-archival-serif mt-0.5 text-lg font-bold leading-tight text-[var(--sq-ink-primary)] outline-none sm:text-xl"
             >
               Sign In to SocioQuest
             </h2>
@@ -182,7 +180,7 @@ export const AuthModal: React.FC = () => {
                 role="tab"
                 aria-selected={tab === 'signin'}
                 onClick={() => {
-                  setTab('signin')
+                  setTabOverride('signin')
                   clearAuthMessages()
                 }}
                 className={`min-h-[44px] cursor-pointer rounded-lg transition-colors ${
@@ -198,7 +196,7 @@ export const AuthModal: React.FC = () => {
                 role="tab"
                 aria-selected={tab === 'signup'}
                 onClick={() => {
-                  setTab('signup')
+                  setTabOverride('signup')
                   clearAuthMessages()
                 }}
                 className={`min-h-[44px] cursor-pointer rounded-lg transition-colors ${
@@ -359,7 +357,7 @@ export const AuthModal: React.FC = () => {
             <button
               type="button"
               onClick={closeAuthModal}
-              className="cursor-pointer text-xs font-semibold text-[var(--sq-ink-muted)] hover:text-[var(--sq-ink-primary)]"
+              className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center rounded-xl px-3 text-xs font-semibold text-[var(--sq-ink-muted)] hover:text-[var(--sq-ink-primary)]"
             >
               Continue playing as Guest
             </button>

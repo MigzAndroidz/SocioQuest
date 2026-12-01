@@ -2,6 +2,7 @@
 
 import React, { useEffect } from 'react'
 import { MotionConfig } from 'framer-motion'
+import { WelcomeGate } from './WelcomeGate'
 
 export const AppShellProviders: React.FC<{ children: React.ReactNode }> = ({
   children,
@@ -29,5 +30,9 @@ export const AppShellProviders: React.FC<{ children: React.ReactNode }> = ({
     }
   }, [])
 
-  return <MotionConfig reducedMotion="user">{children}</MotionConfig>
+  return (
+    <MotionConfig reducedMotion="user">
+      <WelcomeGate>{children}</WelcomeGate>
+    </MotionConfig>
+  )
 }
