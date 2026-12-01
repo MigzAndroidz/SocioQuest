@@ -78,6 +78,7 @@ import { isGoogleOAuthEnabled } from '../lib/supabaseAuth'
 import { useAuthStore } from '../state/authStore'
 import type { HistoricalCard } from '../engine'
 import { AuthModal } from '../ui/components/AuthModal'
+import { BrandLogo, HeroBrandLogo } from '../ui/components/BrandLogo'
 import {
   DraggableMysteryCard,
   formatCardStatusBadge,
@@ -91,6 +92,7 @@ import {
 } from '../ui/components/RevealPanel'
 import { SharedMysteryCard } from '../ui/components/SharedMysteryCard'
 import { Slot } from '../ui/components/Slot'
+import { MainMenu } from '../ui/screens/MainMenu'
 
 describe('Task 1 — Google OAuth gate & touch callout suppression', () => {
   const origEnv = process.env.NEXT_PUBLIC_ENABLE_GOOGLE_OAUTH
@@ -313,5 +315,41 @@ describe('Task 3 — Compact round feedback & safe-area Continue button', () => 
     expect(stageHtml).toContain('px-5')
     expect(stageHtml).toContain('pt-4')
     expect(stageHtml).toContain('pb-[calc(1.5rem+env(safe-area-inset-bottom))]')
+  })
+})
+
+describe('Task 4 — Bespoke Philippine SVG logo & MainMenu spacing/subtitles', () => {
+  it('renders bespoke 8-rayed heritage sun emblem in #D4A84F with two-tone SOCIOQUEST wordmark and duel subtitle', () => {
+    const heroHtml = renderToStaticMarkup(React.createElement(HeroBrandLogo))
+    expect(heroHtml).toContain('<svg')
+    expect(heroHtml).toContain('#D4A84F')
+    expect(heroHtml).toContain('data-emblem="philippine-heritage-sun"')
+    expect(heroHtml).toContain('SOCIO')
+    expect(heroHtml).toContain('QUEST')
+    expect(heroHtml).toContain('PHILIPPINE HISTORY TIMELINE DUEL')
+
+    const headerLogoHtml = renderToStaticMarkup(React.createElement(BrandLogo))
+    expect(headerLogoHtml).toContain('<svg')
+    expect(headerLogoHtml).toContain('#D4A84F')
+    expect(headerLogoHtml).toContain('SOCIO')
+    expect(headerLogoHtml).toContain('QUEST')
+
+    const sealSvg = fs.readFileSync(
+      path.resolve(process.cwd(), 'public/assets/branding/archival-seal.svg'),
+      'utf8'
+    )
+    expect(sealSvg).toContain('#D4A84F')
+    expect(sealSvg).toContain('data-emblem="philippine-heritage-sun"')
+  })
+
+  it('uses standardized mobile padding, p-4 menu cards, bespoke SVG hero, and unclipped chapter subtitles on MainMenu', () => {
+    const html = renderToStaticMarkup(React.createElement(MainMenu))
+    expect(html).not.toContain('/images/socioquest-logo.png')
+    expect(html).toContain('PHILIPPINE HISTORY TIMELINE DUEL')
+    expect(html).toContain('px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]')
+    expect(html).toContain('p-4')
+    expect(html).toContain(
+      'Liberal Reforms, Arsenal Uprising, and Bagumbayan Martyrdom'
+    )
   })
 })

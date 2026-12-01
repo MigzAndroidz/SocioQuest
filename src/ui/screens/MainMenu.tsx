@@ -10,7 +10,6 @@ import {
   Bot,
   Calendar,
   ChevronRight,
-  Compass,
   HelpCircle,
   Moon,
   Sun,
@@ -20,6 +19,7 @@ import { CHAPTERS, type ChapterId } from '../../data/cards.schema'
 import { useLeaderboardStore } from '../../state/leaderboardStore'
 import { useThemeStore } from '../../state/themeStore'
 import { ArchivalBackdrop } from '../components/ArchivalBackdrop'
+import { HeroBrandLogo } from '../components/BrandLogo'
 import { ProfileMenu } from '../components/ProfileMenu'
 import { SoundToggleButton } from '../components/SoundToggleButton'
 
@@ -42,13 +42,15 @@ export const MainMenu: React.FC = () => {
 
   const [selectedChapter, setSelectedChapter] = useState<ChapterId>(1)
   const [showHowToPlay, setShowHowToPlay] = useState(false)
-  const [logoLoaded, setLogoLoaded] = useState(false)
-  const [logoError, setLogoError] = useState(false)
 
   useEffect(() => {
     hydrateTheme()
     hydrateLeaderboard()
   }, [hydrateLeaderboard, hydrateTheme])
+
+  const selectedChapterMeta = CHAPTERS.find(
+    (c) => c.chapter === selectedChapter
+  )
 
   const handleLaunchChapter = () => {
     router.push(`/play?chapter=${selectedChapter}`)
@@ -58,7 +60,7 @@ export const MainMenu: React.FC = () => {
     <div className="relative min-h-dvh w-full max-w-full overflow-x-clip">
       <ArchivalBackdrop />
 
-      <div className="relative z-10 flex min-h-dvh flex-col justify-between px-4 py-4 sm:px-6 sm:py-5">
+      <div className="relative z-10 flex min-h-dvh flex-col justify-between px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-5">
         {/* Top-Right HUD */}
         <header className="mx-auto flex w-full max-w-6xl items-center justify-end gap-2">
           <div className="flex flex-wrap items-center justify-end gap-2">
@@ -117,37 +119,7 @@ export const MainMenu: React.FC = () => {
 
         {/* Center Hero Logo & Tactile Mode Buttons */}
         <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center py-4 sm:py-6">
-          {/* Hero Logo with SVG Fallback Emblem */}
-          <div className="relative mb-5 flex w-full flex-col items-center justify-center sm:mb-6">
-            {(!logoLoaded || logoError) && (
-              <div
-                aria-hidden={logoLoaded && !logoError}
-                className="flex flex-col items-center justify-center py-2"
-              >
-                <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-[var(--sq-accent-gold)] bg-[var(--sq-bg-surface)] shadow-md">
-                  <Compass
-                    className="h-10 w-10 text-[var(--sq-accent-crimson)]"
-                    aria-hidden="true"
-                  />
-                </div>
-                <h1 className="font-archival-serif mt-3 text-3xl sm:text-4xl font-extrabold tracking-wide text-[var(--sq-ink-primary)]">
-                  SocioQuest
-                </h1>
-              </div>
-            )}
-
-            {!logoError && (
-              <img
-                src="/images/socioquest-logo.png"
-                alt="SocioQuest — Philippine Revolution Timeline Game"
-                onLoad={() => setLogoLoaded(true)}
-                onError={() => setLogoError(true)}
-                className={`mx-auto h-auto w-full max-w-[300px] sm:max-w-[360px] object-contain drop-shadow-[0_10px_24px_rgba(30,41,59,0.18)] transition-opacity duration-200 ${
-                  logoLoaded ? 'opacity-100' : 'sr-only'
-                }`}
-              />
-            )}
-          </div>
+          <HeroBrandLogo className="mb-5 w-full sm:mb-6" />
 
           {/* Four Ornate Tactile Mode Buttons */}
           <nav
@@ -157,7 +129,7 @@ export const MainMenu: React.FC = () => {
             {/* 1. Play Daily Quest */}
             <Link
               href="/play?mode=daily"
-              className="group relative flex min-h-[54px] w-full items-center justify-between gap-3 rounded-xl border-2 border-[var(--sq-accent-gold)]/85 bg-gradient-to-b from-[#991B1B] to-[#7F1D1D] px-5 py-3 text-white shadow-[0_6px_18px_rgba(127,29,29,0.28)] transition-all hover:-translate-y-0.5 hover:border-[var(--sq-accent-gold)] hover:shadow-[0_10px_24px_rgba(127,29,29,0.34)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+              className="group relative flex min-h-[58px] w-full items-center justify-between gap-3 rounded-xl border-2 border-[var(--sq-accent-gold)]/85 bg-gradient-to-b from-[#991B1B] to-[#7F1D1D] p-4 text-white shadow-[0_6px_18px_rgba(127,29,29,0.28)] transition-all hover:-translate-y-0.5 hover:border-[var(--sq-accent-gold)] hover:shadow-[0_10px_24px_rgba(127,29,29,0.34)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
             >
               <span className="flex items-center gap-3">
                 <Calendar
@@ -175,14 +147,14 @@ export const MainMenu: React.FC = () => {
             </Link>
 
             {/* 2. Chapter Study with Inline Selector */}
-            <div className="rounded-xl border-2 border-[var(--sq-accent-gold)]/80 bg-[var(--sq-bg-surface)] p-3 shadow-[var(--sq-shadow-card)]">
-              <div className="mb-1.5 flex items-center justify-between gap-2 px-0.5">
+            <div className="rounded-xl border-2 border-[var(--sq-accent-gold)]/80 bg-[var(--sq-bg-surface)] p-4 shadow-[var(--sq-shadow-card)]">
+              <div className="mb-1.5 flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 font-archival-serif text-xs font-bold uppercase tracking-[0.1em] text-[var(--sq-accent-crimson)]">
                   <BookOpen className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]" aria-hidden="true" />
                   <span>Chapter Study</span>
                 </span>
                 <span className="text-[11px] font-medium text-[var(--sq-ink-muted)]">
-                  {CHAPTERS.find((c) => c.chapter === selectedChapter)?.eraSpan}
+                  {selectedChapterMeta?.eraSpan}
                 </span>
               </div>
 
@@ -211,12 +183,18 @@ export const MainMenu: React.FC = () => {
                   <ChevronRight className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]" aria-hidden="true" />
                 </button>
               </div>
+
+              {selectedChapterMeta?.subtitle && (
+                <p className="mt-2.5 text-xs leading-relaxed text-[var(--sq-ink-secondary)]">
+                  {selectedChapterMeta.subtitle}
+                </p>
+              )}
             </div>
 
             {/* 3. Vs AI Mode */}
             <Link
               href="/vs-ai"
-              className="group relative flex min-h-[54px] w-full items-center justify-between gap-3 rounded-xl border-2 border-[var(--sq-accent-gold)]/85 bg-gradient-to-b from-[#991B1B] to-[#7F1D1D] px-5 py-3 text-white shadow-[0_6px_18px_rgba(127,29,29,0.28)] transition-all hover:-translate-y-0.5 hover:border-[var(--sq-accent-gold)] hover:shadow-[0_10px_24px_rgba(127,29,29,0.34)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+              className="group relative flex min-h-[58px] w-full items-center justify-between gap-3 rounded-xl border-2 border-[var(--sq-accent-gold)]/85 bg-gradient-to-b from-[#991B1B] to-[#7F1D1D] p-4 text-white shadow-[0_6px_18px_rgba(127,29,29,0.28)] transition-all hover:-translate-y-0.5 hover:border-[var(--sq-accent-gold)] hover:shadow-[0_10px_24px_rgba(127,29,29,0.34)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
             >
               <span className="flex items-center gap-3">
                 <Bot
@@ -236,7 +214,7 @@ export const MainMenu: React.FC = () => {
             {/* 4. Multiplayer */}
             <Link
               href="/multiplayer"
-              className="group relative flex min-h-[54px] w-full items-center justify-between gap-3 rounded-xl border-2 border-[var(--sq-accent-gold)]/85 bg-gradient-to-b from-[#991B1B] to-[#7F1D1D] px-5 py-3 text-white shadow-[0_6px_18px_rgba(127,29,29,0.28)] transition-all hover:-translate-y-0.5 hover:border-[var(--sq-accent-gold)] hover:shadow-[0_10px_24px_rgba(127,29,29,0.34)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+              className="group relative flex min-h-[58px] w-full items-center justify-between gap-3 rounded-xl border-2 border-[var(--sq-accent-gold)]/85 bg-gradient-to-b from-[#991B1B] to-[#7F1D1D] p-4 text-white shadow-[0_6px_18px_rgba(127,29,29,0.28)] transition-all hover:-translate-y-0.5 hover:border-[var(--sq-accent-gold)] hover:shadow-[0_10px_24px_rgba(127,29,29,0.34)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
             >
               <span className="flex items-center gap-3">
                 <Users
