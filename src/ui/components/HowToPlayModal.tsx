@@ -85,9 +85,8 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({
                 3. Full Keyboard Support
               </p>
               <p className="mt-0.5 text-[13px] leading-relaxed">
-                Press <kbd className="rounded border border-[var(--sq-border-strong)] px-1.5 py-0.5 text-[11px]">Space</kbd> or{' '}
-                <kbd className="rounded border border-[var(--sq-border-strong)] px-1.5 py-0.5 text-[11px]">Enter</kbd> on the mystery card (or click{' '}
-                <span className="font-semibold">Keyboard Place</span>), choose a slot with{' '}
+                Press <kbd className="rounded border border-[var(--sq-border-strong)] px-1.5 py-0.5 text-[11px]">Tab</kbd> to{' '}
+                <span className="font-semibold">Keyboard Place</span> on the mystery card, choose a slot with{' '}
                 <kbd className="rounded border border-[var(--sq-border-strong)] px-1.5 py-0.5 text-[11px]">←</kbd>{' '}
                 <kbd className="rounded border border-[var(--sq-border-strong)] px-1.5 py-0.5 text-[11px]">→</kbd>, and press{' '}
                 <kbd className="rounded border border-[var(--sq-border-strong)] px-1.5 py-0.5 text-[11px]">Enter</kbd> to confirm.

@@ -33,6 +33,7 @@
   --sq-stage-max: 42rem;
   --sq-card-max: 26rem;
   --sq-drag-card: 13.75rem;
+  --sq-mystery-card: 13.5rem;
   --sq-safe-x: max(var(--sq-space-page), env(safe-area-inset-left));
   --sq-safe-x-end: max(var(--sq-space-page), env(safe-area-inset-right));
   --sq-safe-top: max(0.5rem, env(safe-area-inset-top));
