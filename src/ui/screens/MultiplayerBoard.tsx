@@ -304,18 +304,19 @@ export const MultiplayerBoard: React.FC = () => {
             {/* Row 1: Brand + Home / Menu + Sign In + Utility Menu */}
             <div
               data-testid="gameplay-header-row-1"
-              className="flex items-center justify-between gap-2 lg:flex-1"
+              className="flex items-center justify-between gap-1.5 sm:gap-2 lg:flex-1"
             >
               <BrandLogo subtitle="2–4P Shared-Card Duel" />
 
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                 <Link
                   href="/"
                   aria-label="Home / Menu"
-                  className="min-h-[44px] inline-flex items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-primary)] shadow-2xs hover:border-[var(--sq-accent-gold)]"
+                  className="min-h-[44px] inline-flex items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-primary)] shadow-2xs hover:border-[var(--sq-accent-gold)]"
                 >
                   <Home className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-crimson)]" aria-hidden="true" />
-                  <span>Home / Menu</span>
+                  <span className="sm:hidden">Home</span>
+                  <span className="hidden sm:inline">Home / Menu</span>
                 </Link>
 
                 <ProfileMenu />
@@ -342,7 +343,7 @@ export const MultiplayerBoard: React.FC = () => {
               >
                 <Link
                   href="/play"
-                  className="min-h-[40px] sm:min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]"
+                  className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]"
                 >
                   <Calendar
                     className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
@@ -352,7 +353,7 @@ export const MultiplayerBoard: React.FC = () => {
                 </Link>
                 <Link
                   href="/vs-ai"
-                  className="min-h-[40px] sm:min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]"
+                  className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]"
                 >
                   <Swords
                     className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-crimson)]"
@@ -360,7 +361,7 @@ export const MultiplayerBoard: React.FC = () => {
                   />
                   <span>Vs AI</span>
                 </Link>
-                <span className="min-h-[40px] sm:min-h-[44px] inline-flex items-center gap-1 rounded-full bg-[var(--sq-ink-primary)] px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-bg-canvas)] shadow-xs">
+                <span className="min-h-[44px] inline-flex items-center gap-1 rounded-full bg-[var(--sq-ink-primary)] px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-bg-canvas)] shadow-xs">
                   <Users
                     className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
                     aria-hidden="true"
@@ -373,7 +374,7 @@ export const MultiplayerBoard: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void leaveRoom()}
-                  className="min-h-[40px] sm:min-h-[44px] inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-accent-crimson)] hover:border-[var(--sq-accent-crimson)]"
+                  className="min-h-[44px] inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-accent-crimson)] hover:border-[var(--sq-accent-crimson)]"
                 >
                   <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Leave</span>

@@ -45,7 +45,7 @@ export const EraRuler: React.FC<EraRulerProps> = ({
 
   return (
     <div
-      className="mx-auto mt-1 flex w-full max-w-xl items-center gap-2.5 px-4 text-[10.5px] font-semibold tabular-nums text-[var(--sq-ink-muted)]"
+      className="mx-auto mt-1 flex w-full max-w-xl items-center gap-2.5 px-5 sm:px-6 text-[10.5px] font-semibold tabular-nums text-[var(--sq-ink-muted)]"
       aria-label="Era timeline scale"
     >
       <span className="shrink-0">{startLabel}</span>

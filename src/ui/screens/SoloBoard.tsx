@@ -16,7 +16,6 @@ import {
   type DragEndEvent,
   type KeyboardCoordinateGetter,
 } from '@dnd-kit/core'
-import { AnimatePresence } from 'framer-motion'
 import {
   BookOpen,
   Calendar,
@@ -168,7 +167,7 @@ export const ChapterDropdownMenu: React.FC<ChapterDropdownMenuProps> = ({
 }) => (
   <div
     role="menu"
-    className="absolute left-0 right-0 top-full z-40 mx-auto mt-2 w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-surface)] p-1.5 shadow-xl sm:left-0 sm:right-auto sm:mx-0"
+    className="absolute left-1/2 -translate-x-1/2 top-full z-40 mt-2 w-[calc(100vw-2rem)] max-w-sm rounded-2xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-surface)] p-1.5 shadow-xl sm:left-0 sm:translate-x-0"
   >
     <p className="px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[var(--sq-accent-gold)]">
       Chapter Study Mode (Ch. 1–4)
@@ -290,7 +289,7 @@ export const SoloBoard: React.FC = () => {
 
   useEffect(() => {
     if (!chapterMenuOpen) return
-    const handleOutside = (e: MouseEvent) => {
+    const handleOutside = (e: PointerEvent) => {
       if (
         chapterMenuRef.current &&
         !chapterMenuRef.current.contains(e.target as Node)
@@ -301,10 +300,10 @@ export const SoloBoard: React.FC = () => {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setChapterMenuOpen(false)
     }
-    window.addEventListener('mousedown', handleOutside)
+    window.addEventListener('pointerdown', handleOutside)
     window.addEventListener('keydown', handleEsc)
     return () => {
-      window.removeEventListener('mousedown', handleOutside)
+      window.removeEventListener('pointerdown', handleOutside)
       window.removeEventListener('keydown', handleEsc)
     }
   }, [chapterMenuOpen])
@@ -410,22 +409,23 @@ export const SoloBoard: React.FC = () => {
             {/* TOP MINIMAL HUD (MAX 2 ROWS)                                    */}
             {/* =============================================================== */}
             <header className="relative sm:sticky sm:top-0 z-30 border-b border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)]/92 backdrop-blur-md">
-              <div className="mx-auto flex max-w-6xl flex-col gap-1.5 px-5 py-2 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+              <div className="mx-auto flex max-w-6xl flex-col gap-1.5 px-5 py-2 sm:px-6">
                 {/* Row 1: Brand + Home / Menu + Sign In + Utility Menu */}
                 <div
                   data-testid="gameplay-header-row-1"
-                  className="flex items-center justify-between gap-2 lg:flex-1"
+                  className="flex items-center justify-between gap-1.5 sm:gap-2"
                 >
                   <BrandLogo onClick={() => selectDailyMode()} />
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                     <Link
                       href="/"
                       aria-label="Home / Menu"
-                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-primary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-primary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
                     >
                       <Home className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-crimson)]" aria-hidden="true" />
-                      <span>Home / Menu</span>
+                      <span className="sm:hidden">Home</span>
+                      <span className="hidden sm:inline">Home / Menu</span>
                     </Link>
 
                     <ProfileMenu onSelectChapter={(ch) => selectChapterMode(ch)} />
@@ -447,7 +447,7 @@ export const SoloBoard: React.FC = () => {
                 {/* Row 2: Mode/Chapter Switcher + Hearts + ScoreBar */}
                 <div
                   data-testid="gameplay-header-row-2"
-                  className="relative flex items-center justify-between gap-1.5 sm:static lg:gap-2"
+                  className="relative flex items-center justify-between gap-1.5 sm:gap-2"
                 >
                   <div
                     className="inline-flex items-center rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
@@ -461,14 +461,14 @@ export const SoloBoard: React.FC = () => {
                         setKeyboardSlotIndex(null)
                         selectDailyMode()
                       }}
-                      className={`min-h-[40px] sm:min-h-[44px] inline-flex cursor-pointer items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
+                      className={`min-h-[44px] inline-flex cursor-pointer items-center gap-1 rounded-full px-1.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
                         uiMode === 'daily'
                           ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)] shadow-xs'
                           : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
                       }`}
                     >
                       <Calendar
-                        className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
+                        className="hidden sm:inline h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
                         aria-hidden="true"
                       />
                       <span className="sm:hidden">Daily</span>
@@ -481,13 +481,13 @@ export const SoloBoard: React.FC = () => {
                         onClick={() => setChapterMenuOpen((prev) => !prev)}
                         aria-expanded={chapterMenuOpen}
                         aria-haspopup="menu"
-                        className={`min-h-[40px] sm:min-h-[44px] inline-flex cursor-pointer items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
+                        className={`min-h-[44px] inline-flex cursor-pointer items-center gap-0.5 sm:gap-1 rounded-full px-1.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
                           uiMode === 'chapter'
                             ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
                             : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
                         }`}
                       >
-                        <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <BookOpen className="hidden sm:inline h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         <span>
                           {uiMode === 'chapter'
                             ? `Ch. ${chapter}`
@@ -501,27 +501,25 @@ export const SoloBoard: React.FC = () => {
                         />
                       </button>
 
-                      <AnimatePresence>
-                        {chapterMenuOpen && (
-                          <ChapterDropdownMenu
-                            uiMode={uiMode}
-                            chapter={chapter}
-                            onSelectChapter={(ch) => {
-                              setChapterMenuOpen(false)
-                              setKeyboardSlotIndex(null)
-                              selectChapterMode(ch)
-                            }}
-                          />
-                        )}
-                      </AnimatePresence>
+                      {chapterMenuOpen && (
+                        <ChapterDropdownMenu
+                          uiMode={uiMode}
+                          chapter={chapter}
+                          onSelectChapter={(ch) => {
+                            setChapterMenuOpen(false)
+                            setKeyboardSlotIndex(null)
+                            selectChapterMode(ch)
+                          }}
+                        />
+                      )}
                     </div>
 
                     <Link
                       href="/vs-ai"
-                      className="min-h-[40px] sm:min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-1.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
                     >
                       <Swords
-                        className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-crimson)]"
+                        className="hidden sm:inline h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-crimson)]"
                         aria-hidden="true"
                       />
                       <span>Vs AI</span>
@@ -529,17 +527,17 @@ export const SoloBoard: React.FC = () => {
 
                     <Link
                       href="/multiplayer"
-                      className="min-h-[40px] sm:min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-1.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
                     >
                       <Users
-                        className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
+                        className="hidden sm:inline h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
                         aria-hidden="true"
                       />
                       <span>Race</span>
                     </Link>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                     <Hearts
                       lives={game.lives ?? SOLO_MAX_LIVES}
                       maxLives={game.maxLives ?? SOLO_MAX_LIVES}
@@ -558,10 +556,10 @@ export const SoloBoard: React.FC = () => {
                         type="button"
                         onClick={() => setShowResults(true)}
                         aria-label="Open round results"
-                        className="min-h-[40px] sm:min-h-[44px] min-w-[40px] inline-flex cursor-pointer items-center justify-center gap-1 rounded-full bg-[var(--sq-accent-gold)] px-2.5 sm:px-3 py-1 text-xs font-bold text-[var(--sq-accent-gold-ink)] shadow-xs transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+                        className="hidden sm:inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1 rounded-full bg-[var(--sq-accent-gold)] px-3 py-1 text-xs font-bold text-[var(--sq-accent-gold-ink)] shadow-xs transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
                       >
                         <Trophy className="h-4 w-4" aria-hidden="true" />
-                        <span className="hidden sm:inline">Results</span>
+                        <span>Results</span>
                       </button>
                     )}
                   </div>
@@ -607,6 +605,16 @@ export const SoloBoard: React.FC = () => {
                         {activeChapterMeta?.title}
                       </span>
                     </>
+                  )}
+                  {roundFinished && (
+                    <button
+                      type="button"
+                      onClick={() => setShowResults(true)}
+                      className="sm:hidden min-h-[36px] inline-flex cursor-pointer items-center gap-1 rounded-full bg-[var(--sq-accent-gold)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--sq-accent-gold-ink)] shadow-xs"
+                    >
+                      <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Results</span>
+                    </button>
                   )}
                 </div>
 

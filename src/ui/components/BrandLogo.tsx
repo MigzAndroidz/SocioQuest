@@ -133,10 +133,10 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   className = '',
 }) => {
   const inner = (
-    <span className="inline-flex items-center gap-2 select-none">
-      <HeritageSunEmblem className="h-8 w-8 shrink-0" />
+    <span className="inline-flex items-center gap-1.5 sm:gap-2 select-none">
+      <HeritageSunEmblem className="h-6 w-6 sm:h-8 sm:w-8 shrink-0" />
       <span className="flex flex-col text-left leading-none">
-        <span className="font-archival-serif text-sm sm:text-lg font-extrabold tracking-[0.06em] text-[var(--sq-ink-primary)]">
+        <span className="font-archival-serif text-xs sm:text-lg font-extrabold tracking-[0.02em] sm:tracking-[0.06em] text-[var(--sq-ink-primary)]">
           SOCIO<span className="text-[var(--sq-accent-crimson)]">QUEST</span>
         </span>
         <span className="hidden sm:block text-[9.5px] font-semibold tracking-[0.14em] uppercase text-[var(--sq-ink-muted)] mt-0.5">

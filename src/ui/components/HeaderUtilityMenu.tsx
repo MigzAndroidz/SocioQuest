@@ -33,6 +33,7 @@ export const HeaderUtilityMenu: React.FC<HeaderUtilityMenuProps> = ({
 }) => {
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement | null>(null)
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
   const { muted, hydrateSound, toggleMuted } = useSoundStore()
 
   useEffect(() => {
@@ -41,18 +42,21 @@ export const HeaderUtilityMenu: React.FC<HeaderUtilityMenuProps> = ({
 
   useEffect(() => {
     if (!open) return
-    const handleOutside = (e: MouseEvent) => {
+    const handleOutside = (e: PointerEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setOpen(false)
       }
     }
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'Escape') {
+        setOpen(false)
+        triggerRef.current?.focus()
+      }
     }
-    window.addEventListener('mousedown', handleOutside)
+    window.addEventListener('pointerdown', handleOutside)
     window.addEventListener('keydown', handleEsc)
     return () => {
-      window.removeEventListener('mousedown', handleOutside)
+      window.removeEventListener('pointerdown', handleOutside)
       window.removeEventListener('keydown', handleEsc)
     }
   }, [open])
@@ -107,6 +111,7 @@ export const HeaderUtilityMenu: React.FC<HeaderUtilityMenuProps> = ({
       {/* Mobile compact quick-actions trigger */}
       <div className="relative sm:hidden" ref={menuRef}>
         <button
+          ref={triggerRef}
           type="button"
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}

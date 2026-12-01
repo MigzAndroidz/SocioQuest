@@ -89,6 +89,7 @@ import {
 } from '../ui/components/Card'
 import { formatCardStatusBadge } from '../ui/components/cardBadgeHelpers'
 import { Hand } from '../ui/components/Hand'
+import { HeaderUtilityMenu } from '../ui/components/HeaderUtilityMenu'
 import { MysteryStage } from '../ui/components/MysteryStage'
 import {
   CorrectFeedbackToast,
@@ -225,10 +226,12 @@ describe('Task 2 — Timeline card sizing, non-truncating badges & touch select-
           placedOrder: 2,
         },
         isCompacted: true,
+        ownerLabel: 'Alexandria',
       })
     )
     expect(htmlMissCompact).toContain('min-w-[168px]')
     expect(htmlMissCompact).toContain('Policy · MISS')
+    expect(htmlMissCompact).toContain('max-w-[44px] truncate')
   })
 
   it('applies select-none and sq-no-callout to mystery cards, placement slots, and hand cards', () => {
@@ -396,6 +399,24 @@ describe('Task 5 — Gameplay 2-row header, Chapters dropdown width & Vs AI comp
     )
     expect(dropdownHtml).toContain('w-[calc(100vw-2rem)]')
     expect(dropdownHtml).toContain('max-w-sm')
+    expect(dropdownHtml).toContain('left-1/2 -translate-x-1/2')
+
+    expect(row1Html).toContain('sm:hidden">Home</span>')
+    expect(html).not.toContain('lg:flex-row')
+  })
+
+  it('renders HeaderUtilityMenu with mobile popover trigger and desktop inline actions', () => {
+    const utilHtml = renderToStaticMarkup(
+      React.createElement(HeaderUtilityMenu, {
+        theme: 'light',
+        onToggleTheme: () => {},
+        onOpenLeaderboard: () => {},
+        onOpenHowToPlay: () => {},
+      })
+    )
+    expect(utilHtml).toContain('aria-label="More options"')
+    expect(utilHtml).toContain('aria-label="Open Leaderboard"')
+    expect(utilHtml).toContain('aria-label="How to Play"')
   })
 
   it('places VsAiBoard scorecards side-by-side (grid-cols-2 gap-2), collapses selectors once match starts, and standardizes padding', () => {
@@ -443,6 +464,9 @@ describe('Task 5 — Gameplay 2-row header, Chapters dropdown width & Vs AI comp
 
     const startedHtml = renderToStaticMarkup(React.createElement(VsAiBoard))
     expect(startedHtml).toContain('data-testid="vsai-config-summary"')
+    const summaryStart = startedHtml.indexOf('data-testid="vsai-config-summary"')
+    const summaryHtml = startedHtml.slice(summaryStart, summaryStart + 1200)
+    expect(summaryHtml).toContain('min-h-[44px]')
     expect(startedHtml).not.toContain('aria-label="AI Difficulty"')
   })
 

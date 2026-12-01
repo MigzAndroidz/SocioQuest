@@ -221,6 +221,11 @@ export const VsAiBoard: React.FC = () => {
     ? CHAPTERS.find((c) => c.chapter === chapterFilter)
     : null
 
+  const handleStartNewRace = useCallback(() => {
+    setConfigExpanded(false)
+    initMatch()
+  }, [initMatch])
+
   return (
     <div className="relative min-h-dvh w-full max-w-full overflow-x-clip">
       <ArchivalBackdrop />
@@ -251,18 +256,19 @@ export const VsAiBoard: React.FC = () => {
                 {/* Row 1: Brand + Home / Menu + Sign In + Utility Menu */}
                 <div
                   data-testid="gameplay-header-row-1"
-                  className="flex items-center justify-between gap-2 lg:flex-1"
+                  className="flex items-center justify-between gap-1.5 sm:gap-2 lg:flex-1"
                 >
                   <BrandLogo subtitle="2-Player AI Race" />
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                     <Link
                       href="/"
                       aria-label="Home / Menu"
-                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-primary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)]"
+                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-primary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)]"
                     >
                       <Home className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-crimson)]" aria-hidden="true" />
-                      <span>Home / Menu</span>
+                      <span className="sm:hidden">Home</span>
+                      <span className="hidden sm:inline">Home / Menu</span>
                     </Link>
 
                     <ProfileMenu />
@@ -289,7 +295,7 @@ export const VsAiBoard: React.FC = () => {
                   >
                     <Link
                       href="/play"
-                      className="min-h-[40px] sm:min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)]"
+                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)]"
                     >
                       <Calendar
                         className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
@@ -298,7 +304,7 @@ export const VsAiBoard: React.FC = () => {
                       <span className="sm:hidden">Solo</span>
                       <span className="hidden sm:inline">Daily / Chapters</span>
                     </Link>
-                    <span className="min-h-[40px] sm:min-h-[44px] inline-flex items-center gap-1 rounded-full bg-[var(--sq-ink-primary)] px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-bg-canvas)] shadow-xs">
+                    <span className="min-h-[44px] inline-flex items-center gap-1 rounded-full bg-[var(--sq-ink-primary)] px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-bg-canvas)] shadow-xs">
                       <Swords
                         className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
                         aria-hidden="true"
@@ -307,7 +313,7 @@ export const VsAiBoard: React.FC = () => {
                     </span>
                     <Link
                       href="/multiplayer"
-                      className="min-h-[40px] sm:min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)]"
+                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)]"
                     >
                       <Users
                         className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
@@ -323,7 +329,7 @@ export const VsAiBoard: React.FC = () => {
                         type="button"
                         onClick={() => setShowResults(true)}
                         aria-label="Open match results"
-                        className="min-h-[40px] sm:min-h-[44px] min-w-[40px] inline-flex cursor-pointer items-center justify-center gap-1 rounded-full bg-[var(--sq-accent-gold)] px-2.5 sm:px-3 py-1 text-xs font-bold text-[var(--sq-accent-gold-ink)] shadow-xs hover:opacity-90"
+                        className="min-h-[44px] min-w-[44px] inline-flex cursor-pointer items-center justify-center gap-1 rounded-full bg-[var(--sq-accent-gold)] px-2.5 sm:px-3 py-1 text-xs font-bold text-[var(--sq-accent-gold-ink)] shadow-xs hover:opacity-90"
                       >
                         <Trophy className="h-4 w-4" aria-hidden="true" />
                         <span className="hidden sm:inline">Results</span>
@@ -332,11 +338,8 @@ export const VsAiBoard: React.FC = () => {
 
                     <button
                       type="button"
-                      onClick={() => {
-                        setConfigExpanded(false)
-                        initMatch()
-                      }}
-                      className="min-h-[40px] sm:min-h-[44px] inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-primary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)]"
+                      onClick={handleStartNewRace}
+                      className="min-h-[44px] inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-primary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)]"
                     >
                       <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>New Race</span>
@@ -429,7 +432,7 @@ export const VsAiBoard: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setConfigExpanded(false)}
-                          className="min-h-[40px] cursor-pointer rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-3 py-1 text-[11px] font-semibold text-[var(--sq-ink-secondary)] hover:border-[var(--sq-accent-gold)]"
+                          className="min-h-[44px] cursor-pointer rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-3 py-1 text-[11px] font-semibold text-[var(--sq-ink-secondary)] hover:border-[var(--sq-accent-gold)]"
                         >
                           Done
                         </button>
@@ -465,7 +468,7 @@ export const VsAiBoard: React.FC = () => {
                 /* Compact 1-row summary bar once match starts */
                 <div
                   data-testid="vsai-config-summary"
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)]/90 px-3 py-1.5 text-xs shadow-2xs"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)]/90 px-3 py-1 text-xs shadow-2xs"
                 >
                   <div className="flex min-w-0 items-center gap-1.5 truncate text-[11px] sm:text-xs">
                     <span className="font-bold text-[var(--sq-ink-primary)]">
@@ -485,7 +488,7 @@ export const VsAiBoard: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setConfigExpanded(true)}
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)] px-2.5 py-1 text-[11px] font-semibold text-[var(--sq-ink-primary)] transition-colors hover:border-[var(--sq-accent-gold)]"
+                    className="min-h-[44px] inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)] px-3 py-1 text-[11px] font-semibold text-[var(--sq-ink-primary)] transition-colors hover:border-[var(--sq-accent-gold)]"
                   >
                     <SlidersHorizontal className="h-3 w-3 text-[var(--sq-accent-gold)]" aria-hidden="true" />
                     <span>Change</span>
@@ -701,7 +704,7 @@ export const VsAiBoard: React.FC = () => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => initMatch()}
+                      onClick={handleStartNewRace}
                       className="min-h-[44px] inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-canvas)] px-4 py-2 text-xs font-semibold text-[var(--sq-ink-primary)]"
                     >
                       <RotateCcw className="h-4 w-4" />
@@ -889,7 +892,7 @@ export const VsAiBoard: React.FC = () => {
             </div>
             <button
               type="button"
-              onClick={() => initMatch()}
+              onClick={handleStartNewRace}
               className="min-h-[44px] inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[var(--sq-accent-crimson)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
             >
               <RotateCcw className="h-4 w-4" />

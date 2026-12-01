@@ -23,14 +23,14 @@ export const ScoreBar: React.FC<ScoreBarProps> = ({
 
   return (
     <div
-      className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-2.5 sm:px-3 py-1 text-xs font-semibold tabular-nums transition-all duration-200 ${
+      className={`inline-flex min-h-[36px] items-center gap-1 sm:gap-1.5 rounded-full border px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap tabular-nums transition-all duration-200 ${
         hotStreak
           ? 'border-[var(--sq-accent-emerald)]/70 bg-[var(--sq-bg-surface)] text-[var(--sq-ink-primary)] ring-1 ring-[var(--sq-accent-emerald)]/35 shadow-[0_0_16px_rgba(22,163,74,0.28)]'
           : 'border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-primary)] shadow-2xs'
       }`}
     >
       <span aria-label={`${placedCount} of ${totalCount} cards placed`}>
-        {placedCount} / {totalCount}
+        {placedCount}/{totalCount}
       </span>
       <span className="hidden sm:inline text-[var(--sq-border-strong)]">·</span>
       <span
@@ -41,10 +41,10 @@ export const ScoreBar: React.FC<ScoreBarProps> = ({
       </span>
       {hotStreak && (
         <>
-          <span className="text-[var(--sq-border-strong)]">·</span>
+          <span className="hidden sm:inline text-[var(--sq-border-strong)]">·</span>
           <span
             aria-label={`${streak} in a row streak`}
-            className="inline-flex items-center gap-0.5 rounded-full bg-[var(--sq-accent-emerald)]/15 px-1.5 py-0.5 text-[10.5px] font-bold text-[var(--sq-accent-emerald)]"
+            className="hidden sm:inline-flex items-center gap-0.5 rounded-full bg-[var(--sq-accent-emerald)]/15 px-1.5 py-0.5 text-[10.5px] font-bold text-[var(--sq-accent-emerald)]"
           >
             <Flame className="h-3 w-3" aria-hidden="true" />
             <span>{streak}x</span>

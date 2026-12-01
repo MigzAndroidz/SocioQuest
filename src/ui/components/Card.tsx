@@ -167,18 +167,21 @@ export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
         </h3>
 
         <div
-          className={`flex items-center justify-between gap-1.5 border-t border-[var(--sq-border-subtle)] ${
+          className={`flex min-w-0 items-center justify-between gap-1 border-t border-[var(--sq-border-subtle)] ${
             isCompacted ? 'mt-1 pt-1.5' : 'mt-2 pt-2'
           }`}
         >
           <span
-            className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[10px] font-bold tracking-tight ${badgeToneClasses}`}
+            className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[10px] font-bold tracking-tight ${badgeToneClasses}`}
           >
             <CategoryIcon category={card.category} className="h-3 w-3 shrink-0" />
             <span>{categoryStatusBadge}</span>
           </span>
           {!isSeed && ownerLabel && (
-            <span className="shrink-0 text-[9.5px] font-bold uppercase tracking-wider text-[var(--sq-ink-muted)]">
+            <span
+              title={ownerLabel}
+              className="max-w-[44px] truncate text-[9.5px] font-bold uppercase tracking-wider text-[var(--sq-ink-muted)]"
+            >
               {ownerLabel}
             </span>
           )}

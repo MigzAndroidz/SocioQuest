@@ -14,7 +14,7 @@ export const Hearts: React.FC<HeartsProps> = ({ lives, maxLives = 3 }) => {
 
   return (
     <div
-      className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2.5 py-1 shadow-2xs"
+      className="inline-flex min-h-[36px] items-center gap-0.5 sm:gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2 sm:px-2.5 py-1 shadow-2xs"
       aria-label={`${lives} of ${maxLives} hearts remaining`}
       role="status"
     >
@@ -34,7 +34,7 @@ export const Hearts: React.FC<HeartsProps> = ({ lives, maxLives = 3 }) => {
           >
             <Heart
               aria-hidden="true"
-              className={`h-4 w-4 ${
+              className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${
                 active
                   ? 'fill-[var(--sq-accent-crimson)] text-[var(--sq-accent-crimson)]'
                   : 'fill-transparent text-[var(--sq-ink-muted)] opacity-50'
