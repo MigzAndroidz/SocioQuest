@@ -1,11 +1,22 @@
 # SocioQuest Official Branding Assets
 
-Place the official high-resolution SocioQuest assets in this directory (`public/assets/branding/`).
+The master logo is `socioquest-logo-master.jpg` (1536×1024, black background): a Katipunero, the Philippine flag, the sun, a stone church, and the SocioQuest wordmark with a compass in the Q. Commit replacements of that file as-is. Do not re-encode it.
 
-## Logo Replacement Guide
+## Where the logo is used
 
-- **`socioquest-logo.png`** — Currently a temporary `444x244` crop from `board-reference.jpg` preserving the original emblem, typography, colors, compass symbol, and proportions.
-  - Replace this file directly with the official high-resolution **transparent PNG** logo (keeping the filename `socioquest-logo.png`).
-  - The UI `<BrandLogo />` component uses `object-contain` and never stretches, crops, or alters the logo's proportions.
-- **`board-reference.jpg`** — Visual reference artwork used only to establish the Philippine historical atmosphere and color palette (parchment, deep navy blue, revolutionary red, antique gold, warm brown). Not reproduced as the game board.
-- **`compass-watermark.svg`** & **`archipelago-watermark.svg`** — Subtle cartographic background accents used at low opacity behind the parchment UI so they never interfere with gameplay or readability.
+- **Wide logo** (`socioquest-logo-master.jpg`) — home hero, welcome screen, boot loading state, and the multiplayer loading state.
+- **Square mark** (`public/icons/`) — favicon, apple touch icon, PWA icons, and the compact header mark. The mark is a crop of the Katipunero, flag, and sun so it stays recognizable at 32px.
+- **Open Graph / Twitter** — `public/og-image.png` (1200×630), the full logo centered on black.
+- **Android launcher** — `android/app/src/main/res/`. This repository has no Capacitor, TWA, Expo, or Gradle app. The installed Android surface is the PWA. The `res/` tree is the launcher set to copy into a future native project: densities `mdpi`–`xxxhdpi`, adaptive icon (transparent foreground inside the safe zone plus black `@color/ic_launcher_background`), round icon, and `drawable-nodpi/splash.png`.
+
+`board-reference.jpg` is atmosphere reference only. `compass-watermark.svg` and `archipelago-watermark.svg` are low-opacity background textures.
+
+## Regenerate icons
+
+After replacing `socioquest-logo-master.jpg`:
+
+```powershell
+npm run icons
+```
+
+`scripts/generate-brand-icons.mjs` reads the master and rewrites the web icons, favicon, Open Graph image, and Android `res` files. Pass `--preview path.png` to also write a contact sheet. The square crop is `MARK_CROP` at the top of that script.

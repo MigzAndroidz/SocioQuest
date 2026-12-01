@@ -7,7 +7,7 @@ import { readGuestChoice, rememberGuestChoice } from '../../state/entryChoice'
 import { useAuthStore } from '../../state/authStore'
 import { ArchivalBackdrop } from './ArchivalBackdrop'
 import { AuthModal } from './AuthModal'
-import { HeroBrandLogo } from './BrandLogo'
+import { HeroBrandLogo, WideLogo } from './BrandLogo'
 
 interface WelcomeChoiceProps {
   cloudConfigured: boolean
@@ -139,11 +139,12 @@ export const WelcomeGate: React.FC<{ children: React.ReactNode }> = ({
   if (!booted) {
     return (
       <div
-        className="relative min-h-dvh w-full pt-[env(safe-area-inset-top)]"
+        className="relative flex min-h-dvh w-full items-center justify-center sq-page-x pt-[env(safe-area-inset-top)]"
         aria-busy="true"
       >
         <span className="sr-only">Loading SocioQuest</span>
         <ArchivalBackdrop />
+        <WideLogo className="relative z-10 max-h-[180px] max-w-[420px]" />
       </div>
     )
   }

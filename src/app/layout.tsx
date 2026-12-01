@@ -24,10 +24,14 @@ export const viewport: Viewport = {
   themeColor: '#FAF6EE',
 }
 
+const title = 'SocioQuest — Philippine Revolution Timeline Game'
+const description =
+  'A minimalist educational timeline puzzle game for learning the Philippine Revolution (1869–1901).'
+
 export const metadata: Metadata = {
-  title: 'SocioQuest — Philippine Revolution Timeline Game',
-  description:
-    'A minimalist educational timeline puzzle game for learning the Philippine Revolution (1869–1901).',
+  metadataBase: new URL('https://socioquest-ph.vercel.app'),
+  title,
+  description,
   applicationName: 'SocioQuest',
   appleWebApp: {
     capable: true,
@@ -35,8 +39,31 @@ export const metadata: Metadata = {
     title: 'SocioQuest',
   },
   icons: {
-    icon: '/assets/branding/archival-seal.svg',
-    apple: '/assets/branding/socioquest-logo.png',
+    icon: [
+      { url: '/icons/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/icons/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
+  openGraph: {
+    title,
+    description,
+    siteName: 'SocioQuest',
+    type: 'website',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'SocioQuest logo with a Katipunero, the Philippine flag, the sun, and a stone church',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title,
+    description,
+    images: ['/og-image.png'],
   },
 }
 
