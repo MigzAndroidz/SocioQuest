@@ -129,7 +129,7 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -4, scale: 0.97 }}
               transition={{ duration: 0.14 }}
-              className="absolute right-0 top-[calc(100%+8px)] z-50 w-72 rounded-2xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-surface)] p-2 shadow-xl"
+              className="absolute right-0 top-[calc(100%+8px)] z-50 w-[min(18rem,calc(100vw-2.5rem))] rounded-2xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-surface)] p-2 shadow-xl"
             >
               {/* Player Header */}
               <div className="rounded-xl bg-[var(--sq-bg-elevated)]/80 px-3 py-2.5">
@@ -165,7 +165,7 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
                     setMenuOpen(false)
                     openProfileModal()
                   }}
-                  className="flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left font-semibold text-[var(--sq-ink-primary)] transition-colors hover:bg-[var(--sq-bg-elevated)]"
+                  className="flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left font-semibold text-[var(--sq-ink-primary)] transition-colors hover:bg-[var(--sq-bg-elevated)]"
                 >
                   <UserCircle2 className="h-4 w-4 text-[var(--sq-accent-gold)]" />
                   <span>Profile &amp; Stats</span>
@@ -177,7 +177,7 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
                     role="menuitem"
                     aria-expanded={archiveOpen}
                     onClick={() => setArchiveOpen((prev) => !prev)}
-                    className="flex min-h-[40px] w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left font-semibold text-[var(--sq-ink-primary)] transition-colors hover:bg-[var(--sq-bg-elevated)]"
+                    className="flex min-h-[44px] w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left font-semibold text-[var(--sq-ink-primary)] transition-colors hover:bg-[var(--sq-bg-elevated)]"
                   >
                     <span className="inline-flex items-center gap-2.5">
                       <BookOpen className="h-4 w-4 text-[var(--sq-accent-crimson)]" />
@@ -232,7 +232,7 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
                       section: user.sectionCode ?? 'all',
                     })
                   }}
-                  className="flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left font-semibold text-[var(--sq-ink-primary)] transition-colors hover:bg-[var(--sq-bg-elevated)]"
+                  className="flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left font-semibold text-[var(--sq-ink-primary)] transition-colors hover:bg-[var(--sq-bg-elevated)]"
                 >
                   <Award className="h-4 w-4 text-[var(--sq-accent-gold)]" />
                   <span>Class Leagues / Leaderboard</span>
@@ -248,7 +248,7 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
                   setMenuOpen(false)
                   void logout()
                 }}
-                className="flex min-h-[40px] w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-[var(--sq-accent-crimson)] transition-colors hover:bg-[var(--sq-accent-crimson)]/10"
+                className="flex min-h-[44px] w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-[var(--sq-accent-crimson)] transition-colors hover:bg-[var(--sq-accent-crimson)]/10"
               >
                 <LogOut className="h-4 w-4" />
                 <span>Sign Out</span>

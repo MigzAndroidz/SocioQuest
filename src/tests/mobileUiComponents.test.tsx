@@ -240,6 +240,10 @@ describe('Task 2 — Timeline card sizing, non-truncating badges & touch select-
     )
     expect(mysteryHtml).toContain('select-none')
     expect(mysteryHtml).toContain('sq-no-callout')
+    expect(mysteryHtml).toContain('sq-drag-handle')
+    expect(mysteryHtml).toContain('sq-scroll-y')
+    expect(mysteryHtml).not.toContain('touch-action:none')
+    expect(mysteryHtml).not.toContain('touch-action: none')
 
     const sharedHtml = renderToStaticMarkup(
       React.createElement(SharedMysteryCard, { card: SAMPLE_UPRISING_CARD })
@@ -257,6 +261,9 @@ describe('Task 2 — Timeline card sizing, non-truncating badges & touch select-
     )
     expect(slotBetweenHtml).toContain('select-none')
     expect(slotBetweenHtml).toContain('sq-no-callout')
+    expect(slotBetweenHtml).toContain('h-12 w-12')
+    expect(slotBetweenHtml).not.toContain('scale-110')
+    expect(slotBetweenHtml).not.toContain('hover:scale')
 
     const slotEarlierHtml = renderToStaticMarkup(
       React.createElement(Slot, {
@@ -324,7 +331,7 @@ describe('Task 3 — Compact round feedback & safe-area Continue button', () => 
         onReplayChapter: () => {},
       })
     )
-    expect(stageHtml).toContain('px-5')
+    expect(stageHtml).toContain('sq-page-x')
     expect(stageHtml).toContain('pt-4')
     expect(stageHtml).toContain('pb-[calc(1.5rem+env(safe-area-inset-bottom))]')
   })
@@ -358,7 +365,7 @@ describe('Task 4 — Bespoke Philippine SVG logo & MainMenu spacing/subtitles', 
     const html = renderToStaticMarkup(React.createElement(MainMenu))
     expect(html).not.toContain('/images/socioquest-logo.png')
     expect(html).toContain('PHILIPPINE HISTORY TIMELINE DUEL')
-    expect(html).toContain('px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]')
+    expect(html).toContain('sq-page-x pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]')
     expect(html).toContain('p-4')
     expect(html).toContain(
       'Liberal Reforms, Arsenal Uprising, and Bagumbayan Martyrdom'
@@ -442,7 +449,7 @@ describe('Task 5 — Gameplay 2-row header, Chapters dropdown width & Vs AI comp
     expect(preMoveHtml).toContain('data-testid="gameplay-header-row-2"')
     expect(preMoveHtml).toContain('grid-cols-2 gap-2')
     expect(preMoveHtml).toContain('aria-label="AI Difficulty"')
-    expect(preMoveHtml).toContain('px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]')
+    expect(preMoveHtml).toContain('sq-page-x pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]')
 
     // After first move starts the match
     useVersusAiStore.setState({
@@ -479,6 +486,6 @@ describe('Task 5 — Gameplay 2-row header, Chapters dropdown width & Vs AI comp
     const html = renderToStaticMarkup(React.createElement(MultiplayerBoard))
     expect(html).toContain('data-testid="gameplay-header-row-1"')
     expect(html).toContain('data-testid="gameplay-header-row-2"')
-    expect(html).toContain('px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]')
+    expect(html).toContain('sq-page-x pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]')
   })
 })

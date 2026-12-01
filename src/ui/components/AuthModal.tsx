@@ -185,7 +185,7 @@ export const AuthModal: React.FC = () => {
                   setTab('signin')
                   clearAuthMessages()
                 }}
-                className={`min-h-[36px] cursor-pointer rounded-lg transition-colors ${
+                className={`min-h-[44px] cursor-pointer rounded-lg transition-colors ${
                   tab === 'signin'
                     ? 'bg-[var(--sq-bg-surface)] text-[var(--sq-ink-primary)] shadow-2xs'
                     : 'text-[var(--sq-ink-muted)] hover:text-[var(--sq-ink-primary)]'
@@ -201,7 +201,7 @@ export const AuthModal: React.FC = () => {
                   setTab('signup')
                   clearAuthMessages()
                 }}
-                className={`min-h-[36px] cursor-pointer rounded-lg transition-colors ${
+                className={`min-h-[44px] cursor-pointer rounded-lg transition-colors ${
                   tab === 'signup'
                     ? 'bg-[var(--sq-bg-surface)] text-[var(--sq-ink-primary)] shadow-2xs'
                     : 'text-[var(--sq-ink-muted)] hover:text-[var(--sq-ink-primary)]'

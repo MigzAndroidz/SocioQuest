@@ -34,7 +34,7 @@ export const Hand: React.FC<HandProps> = ({
       </div>
 
       <div
-        className="flex flex-wrap gap-2"
+        className="flex min-w-0 flex-wrap gap-2"
         role="listbox"
         aria-label="Cards in your hand"
       >
@@ -48,7 +48,7 @@ export const Hand: React.FC<HandProps> = ({
               aria-selected={isSelected}
               disabled={disabled}
               onClick={() => onSelectCard(card.id)}
-              className={`min-h-[44px] flex-1 min-w-[138px] cursor-pointer rounded-xl border px-3 py-2 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] select-none sq-no-callout ${
+              className={`min-h-[44px] min-w-0 flex-[1_1_9.5rem] cursor-pointer rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] select-none sq-no-callout ${
                 disabled ? 'opacity-55 cursor-default' : ''
               } ${
                 isSelected

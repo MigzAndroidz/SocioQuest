@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Cinzel, Inter } from 'next/font/google'
 import { AppShellProviders } from '../ui/components/AppShellProviders'
 import './globals.css'
@@ -16,6 +16,13 @@ const inter = Inter({
   variable: '--font-inter',
   display: 'swap',
 })
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#FAF6EE',
+}
 
 export const metadata: Metadata = {
   title: 'SocioQuest — Philippine Revolution Timeline Game',
@@ -40,9 +47,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${cinzel.variable} ${inter.variable}`}>
-      <head>
-        <meta name="theme-color" content="#FAF6EE" />
-      </head>
       <body className="sq-parchment-canvas font-ui-sans antialiased selection:bg-[#C59B27]/25">
         <AppShellProviders>{children}</AppShellProviders>
       </body>

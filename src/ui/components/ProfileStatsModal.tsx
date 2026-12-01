@@ -128,12 +128,12 @@ export const ProfileStatsModal: React.FC<ProfileStatsModalProps> = ({
                 value={sectionValue}
                 onChange={(e) => setSectionDraft(e.target.value)}
                 placeholder="e.g., BSED-1A"
-                className="mt-1 min-h-[38px] w-full rounded-lg border border-[var(--sq-border-strong)] bg-[var(--sq-bg-canvas)] px-3 py-1.5 text-sm text-[var(--sq-ink-primary)] focus:border-[var(--sq-accent-gold)] focus:outline-none"
+                className="mt-1 min-h-[44px] w-full rounded-lg border border-[var(--sq-border-strong)] bg-[var(--sq-bg-canvas)] px-3 py-2 text-sm text-[var(--sq-ink-primary)] focus:border-[var(--sq-accent-gold)] focus:outline-none"
               />
             </div>
             <button
               type="submit"
-              className="min-h-[38px] inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--sq-ink-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--sq-bg-canvas)] hover:opacity-90"
+              className="min-h-[44px] inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[var(--sq-ink-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--sq-bg-canvas)] hover:opacity-90"
             >
               {savedFlag ? (
                 <>
@@ -232,7 +232,7 @@ export const ProfileStatsModal: React.FC<ProfileStatsModalProps> = ({
                     <button
                       type="button"
                       onClick={() => handleJumpChapter(ch.chapter as ChapterId)}
-                      className="min-h-[34px] inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--sq-border-strong)] bg-[var(--sq-bg-canvas)] px-2.5 py-1 text-[11px] font-semibold text-[var(--sq-ink-primary)] hover:border-[var(--sq-accent-gold)]"
+                      className="min-h-[44px] inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--sq-border-strong)] bg-[var(--sq-bg-canvas)] px-3 py-1 text-[11px] font-semibold text-[var(--sq-ink-primary)] hover:border-[var(--sq-accent-gold)]"
                     >
                       <Play className="h-3 w-3 text-[var(--sq-accent-crimson)]" />
                       <span>{completed ? 'Replay' : 'Study'}</span>
@@ -249,7 +249,7 @@ export const ProfileStatsModal: React.FC<ProfileStatsModalProps> = ({
           <button
             type="button"
             onClick={closeProfileModal}
-            className="min-h-[40px] cursor-pointer rounded-xl bg-[var(--sq-ink-primary)] px-4 py-1.5 text-xs font-semibold text-[var(--sq-bg-canvas)]"
+            className="min-h-[44px] cursor-pointer rounded-xl bg-[var(--sq-ink-primary)] px-4 py-2 text-xs font-semibold text-[var(--sq-bg-canvas)]"
           >
             Done
           </button>

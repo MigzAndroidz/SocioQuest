@@ -383,7 +383,7 @@ export const SoloBoard: React.FC = () => {
   const correctCount = game.guessHistory.filter(Boolean).length
 
   return (
-    <div className="relative min-h-dvh w-full max-w-full overflow-x-clip">
+    <div className="relative box-border min-h-dvh w-full max-w-full overflow-x-clip pt-[env(safe-area-inset-top)]">
       <ArchivalBackdrop />
 
       {/* Screen-reader live region announcing placement & keyboard slot changes */}
@@ -404,16 +404,16 @@ export const SoloBoard: React.FC = () => {
           collisionDetection={timelineCollisionDetection}
           onDragEnd={handleDragEnd}
         >
-          <div className="relative z-10 flex min-h-dvh flex-col justify-between">
+          <div className="sq-board-column relative z-10 flex min-h-dvh flex-col justify-between">
             {/* =============================================================== */}
             {/* TOP MINIMAL HUD (MAX 2 ROWS)                                    */}
             {/* =============================================================== */}
             <header className="relative sm:sticky sm:top-0 z-30 border-b border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)]/92 backdrop-blur-md">
-              <div className="mx-auto flex max-w-6xl flex-col gap-1.5 px-5 py-2 sm:px-6">
+              <div className="mx-auto flex max-w-6xl flex-col gap-2 sq-page-x py-2">
                 {/* Row 1: Brand + Home / Menu + Sign In + Utility Menu */}
                 <div
                   data-testid="gameplay-header-row-1"
-                  className="flex items-center justify-between gap-1.5 sm:gap-2"
+                  className="flex min-w-0 items-center justify-between gap-1.5 sm:gap-2"
                 >
                   <BrandLogo onClick={() => selectDailyMode()} />
 
@@ -447,10 +447,10 @@ export const SoloBoard: React.FC = () => {
                 {/* Row 2: Mode/Chapter Switcher + Hearts + ScoreBar */}
                 <div
                   data-testid="gameplay-header-row-2"
-                  className="relative flex items-center justify-between gap-1.5 sm:gap-2"
+                  className="relative flex min-w-0 max-w-full flex-wrap items-center justify-between gap-2"
                 >
                   <div
-                    className="inline-flex items-center rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
+                    className="inline-flex max-w-full items-center rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
                     role="group"
                     aria-label="Game Mode Selector"
                   >
@@ -461,7 +461,7 @@ export const SoloBoard: React.FC = () => {
                         setKeyboardSlotIndex(null)
                         selectDailyMode()
                       }}
-                      className={`min-h-[44px] inline-flex cursor-pointer items-center gap-1 rounded-full px-1.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
+                      className={`min-h-[44px] inline-flex cursor-pointer items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
                         uiMode === 'daily'
                           ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)] shadow-xs'
                           : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
@@ -481,7 +481,7 @@ export const SoloBoard: React.FC = () => {
                         onClick={() => setChapterMenuOpen((prev) => !prev)}
                         aria-expanded={chapterMenuOpen}
                         aria-haspopup="menu"
-                        className={`min-h-[44px] inline-flex cursor-pointer items-center gap-0.5 sm:gap-1 rounded-full px-1.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
+                        className={`min-h-[44px] inline-flex cursor-pointer items-center gap-0.5 rounded-full px-2 sm:gap-1 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
                           uiMode === 'chapter'
                             ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
                             : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
@@ -516,7 +516,7 @@ export const SoloBoard: React.FC = () => {
 
                     <Link
                       href="/vs-ai"
-                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-1.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
                     >
                       <Swords
                         className="hidden sm:inline h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-crimson)]"
@@ -527,7 +527,7 @@ export const SoloBoard: React.FC = () => {
 
                     <Link
                       href="/multiplayer"
-                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-1.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
                     >
                       <Users
                         className="hidden sm:inline h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
@@ -570,9 +570,9 @@ export const SoloBoard: React.FC = () => {
             {/* =============================================================== */}
             {/* CENTER STAGE: HORIZONTAL TIMELINE TRACK & ERA RULER             */}
             {/* =============================================================== */}
-            <main className="flex flex-1 flex-col justify-center py-2 sm:py-3">
+            <main className="flex min-w-0 flex-1 flex-col justify-center py-2 sm:py-4">
               {/* Mode / Chapter Subtitle + Difficulty Filter */}
-              <div className="mx-auto mb-1 flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-5 sm:px-6">
+              <div className="mx-auto mb-2 flex w-full min-w-0 max-w-6xl flex-wrap items-center justify-between gap-2 sq-page-x">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--sq-ink-muted)]">
                   {uiMode === 'daily' ? (
                     <>
@@ -610,7 +610,7 @@ export const SoloBoard: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setShowResults(true)}
-                      className="sm:hidden min-h-[36px] inline-flex cursor-pointer items-center gap-1 rounded-full bg-[var(--sq-accent-gold)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--sq-accent-gold-ink)] shadow-xs"
+                      className="sm:hidden min-h-[44px] inline-flex cursor-pointer items-center gap-1 rounded-full bg-[var(--sq-accent-gold)] px-3 py-1 text-[11px] font-bold text-[var(--sq-accent-gold-ink)] shadow-xs"
                     >
                       <Trophy className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Results</span>

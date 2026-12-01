@@ -267,7 +267,7 @@ export const Result: React.FC<ResultModalProps> = ({
                   role="tab"
                   aria-selected={reviewTab === 'all'}
                   onClick={() => setReviewTab('all')}
-                  className={`min-h-[36px] cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                  className={`min-h-[44px] cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                     reviewTab === 'all'
                       ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)]'
                       : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
@@ -280,7 +280,7 @@ export const Result: React.FC<ResultModalProps> = ({
                   role="tab"
                   aria-selected={reviewTab === 'missed'}
                   onClick={() => setReviewTab('missed')}
-                  className={`min-h-[36px] cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                  className={`min-h-[44px] cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                     reviewTab === 'missed'
                       ? 'bg-[var(--sq-accent-crimson)] text-white'
                       : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'

@@ -10,6 +10,8 @@
     color: var(--sq-ink-primary);
     font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
     min-height: 100%;
+    min-height: 100dvh;
+    max-width: 100%;
     overflow-x: clip;
   }
 }

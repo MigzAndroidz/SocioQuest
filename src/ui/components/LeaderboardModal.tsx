@@ -134,7 +134,7 @@ export const LeaderboardModal: React.FC = () => {
                   key={m}
                   type="button"
                   onClick={() => setModeFilter(m)}
-                  className={`min-h-[36px] cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                  className={`min-h-[44px] cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                     modeFilter === m
                       ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)]'
                       : 'border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)] hover:border-[var(--sq-accent-gold)]'
@@ -150,7 +150,7 @@ export const LeaderboardModal: React.FC = () => {
             <button
               type="button"
               onClick={() => setChapterFilter('all')}
-              className={`min-h-[34px] cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+              className={`min-h-[44px] cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
                 chapterFilter === 'all'
                   ? 'bg-[var(--sq-accent-crimson)] text-white'
                   : 'border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)]'
@@ -163,7 +163,7 @@ export const LeaderboardModal: React.FC = () => {
                 key={ch.chapter}
                 type="button"
                 onClick={() => setChapterFilter(ch.chapter as ChapterId)}
-                className={`min-h-[34px] cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                className={`min-h-[44px] cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
                   chapterFilter === ch.chapter
                     ? 'bg-[var(--sq-accent-crimson)] text-white'
                     : 'border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)]'
@@ -187,7 +187,7 @@ export const LeaderboardModal: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSectionFilter('all')}
-                className={`min-h-[30px] cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                className={`min-h-[44px] cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
                   sectionFilter === 'all'
                     ? 'bg-[var(--sq-accent-gold)] text-[var(--sq-accent-gold-ink)]'
                     : 'border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)]'
@@ -200,7 +200,7 @@ export const LeaderboardModal: React.FC = () => {
                   key={sec}
                   type="button"
                   onClick={() => setSectionFilter(sec)}
-                  className={`min-h-[30px] cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                  className={`min-h-[44px] cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
                     sectionFilter.toLowerCase() === sec.toLowerCase()
                       ? 'bg-[var(--sq-accent-gold)] text-[var(--sq-accent-gold-ink)]'
                       : 'border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)]'
@@ -302,7 +302,7 @@ export const LeaderboardModal: React.FC = () => {
           <button
             type="button"
             onClick={closeModal}
-            className="min-h-[40px] cursor-pointer rounded-xl bg-[var(--sq-ink-primary)] px-4 py-1.5 text-xs font-semibold text-[var(--sq-bg-canvas)]"
+            className="min-h-[44px] cursor-pointer rounded-xl bg-[var(--sq-ink-primary)] px-4 py-2 text-xs font-semibold text-[var(--sq-bg-canvas)]"
           >
             Close
           </button>

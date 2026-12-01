@@ -37,9 +37,10 @@ export const Modal: React.FC<ModalProps> = ({
           animate={{ opacity: 1 }}
           exit={reducedMotion ? { opacity: 0 } : { opacity: 0 }}
           transition={{ duration: reducedMotion ? 0 : 0.16 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F172A]/55 p-3 sm:p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#0F172A]/55 backdrop-blur-[2px]"
           onClick={onClose}
         >
+          <div className="flex min-h-full items-end justify-center px-[var(--sq-safe-x)] pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-[max(0.75rem,env(safe-area-inset-top))] sm:items-center sm:px-4">
           <motion.div
             initial={
               reducedMotion
@@ -57,10 +58,11 @@ export const Modal: React.FC<ModalProps> = ({
             role="dialog"
             aria-modal="true"
             aria-labelledby={labelledBy}
-            className={`w-full ${maxWidthClass} overflow-hidden rounded-2xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-canvas)] text-[var(--sq-ink-primary)] shadow-2xl`}
+            className={`my-auto w-full ${maxWidthClass} max-h-[min(92dvh,880px)] overflow-y-auto rounded-2xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-canvas)] text-[var(--sq-ink-primary)] shadow-2xl`}
           >
             {children}
           </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>
