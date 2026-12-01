@@ -38,6 +38,10 @@ export function isAuthCloudConfigured(): boolean {
   return isSupabaseConfigured()
 }
 
+export function isGoogleOAuthEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_ENABLE_GOOGLE_OAUTH === 'true'
+}
+
 export function computeInitials(
   displayName?: string | null,
   email?: string | null

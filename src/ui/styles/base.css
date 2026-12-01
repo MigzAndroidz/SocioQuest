@@ -5,6 +5,12 @@
   color: var(--sq-ink-primary);
 }
 
+.sq-no-callout {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
