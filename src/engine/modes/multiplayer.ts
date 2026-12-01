@@ -60,6 +60,54 @@ function getTrueChronologicalSlot(
   return idx === -1 ? timeline.length : idx
 }
 
+/**
+ * Speed bonus tie-break: lowest response time, then lower cumulative
+ * `totalTimeMs` from earlier rounds, then the earlier roster seat.
+ */
+function selectSpeedBonusWinner(
+  players: readonly PlayerState[],
+  provisional: Record<string, DuelSubmission>
+): string | null {
+  const rosterIndex = new Map(players.map((player, index) => [player.id, index]))
+  const correctIds = players
+    .filter((player) => provisional[player.id]?.isCorrect)
+    .map((player) => player.id)
+  if (correctIds.length === 0) return null
+
+  const ranked = [...correctIds].sort((aId, bId) => {
+    const timeDiff =
+      provisional[aId].responseTimeMs - provisional[bId].responseTimeMs
+    if (timeDiff !== 0) return timeDiff
+    const aPlayer = players.find((player) => player.id === aId)
+    const bPlayer = players.find((player) => player.id === bId)
+    const cumulativeDiff =
+      (aPlayer?.totalTimeMs ?? 0) - (bPlayer?.totalTimeMs ?? 0)
+    if (cumulativeDiff !== 0) return cumulativeDiff
+    return (rosterIndex.get(aId) ?? 0) - (rosterIndex.get(bId) ?? 0)
+  })
+
+  return ranked[0] ?? null
+}
+
+/**
+ * Archival verdict copy shown after every simultaneous round.
+ * Two or more correct players: "Both Correct! +50 Speed Bonus ⚡".
+ * Exactly one: "{Name} Only!" (for example "Player 1 Only!").
+ * None: "Both Missed".
+ */
+export function buildDuelVerdictBanner(
+  players: readonly PlayerState[],
+  submissions: Record<string, DuelSubmission>
+): string {
+  const active = players.filter(
+    (player) => !player.forfeited && submissions[player.id]
+  )
+  const correct = active.filter((player) => submissions[player.id]?.isCorrect)
+  if (correct.length === 0) return 'Both Missed'
+  if (correct.length >= 2) return 'Both Correct! +50 Speed Bonus ⚡'
+  return `${correct[0]?.name ?? 'Player 1'} Only!`
+}
+
 export function rankDuelPlayers(players: readonly PlayerState[]): PlayerState[] {
   return [...players].sort((a, b) => {
     if (a.forfeited !== b.forfeited) return a.forfeited ? 1 : -1
@@ -208,10 +256,8 @@ export function resolveDuelRound(state: GameState, nowMs: number): GameState {
   const currentSubs = state.submissions ?? {}
   const trueSlotIndex = getTrueChronologicalSlot(state.timeline, card)
 
-  // First pass: determine correctness and fastest correct player
+  // First pass: score correctness without revealing picks to anyone yet.
   const provisional: Record<string, DuelSubmission> = {}
-  let fastestCorrectPlayerId: string | null = null
-  let fastestCorrectTimeMs = Infinity
 
   for (const player of state.players) {
     if (player.forfeited) continue
@@ -226,11 +272,6 @@ export function resolveDuelRound(state: GameState, nowMs: number): GameState {
       rawSub!.slotIndex !== null &&
       isValidChronologicalSlot(state.timeline, card, rawSub!.slotIndex)
 
-    if (isCorrect && responseTimeMs < fastestCorrectTimeMs) {
-      fastestCorrectTimeMs = responseTimeMs
-      fastestCorrectPlayerId = player.id
-    }
-
     provisional[player.id] = {
       slotIndex: hasLockedIn ? rawSub!.slotIndex : null,
       hasLockedIn,
@@ -241,6 +282,15 @@ export function resolveDuelRound(state: GameState, nowMs: number): GameState {
       timedOut: !hasLockedIn,
     }
   }
+
+  const fastestCorrectPlayerId = selectSpeedBonusWinner(
+    state.players,
+    provisional
+  )
+  const fastestCorrectTimeMs =
+    fastestCorrectPlayerId !== null
+      ? provisional[fastestCorrectPlayerId].responseTimeMs
+      : Infinity
 
   // Second pass: award +100 base points & +50 speed bonus
   const evaluatedSubs: Record<string, DuelSubmission> = {}
@@ -293,6 +343,7 @@ export function resolveDuelRound(state: GameState, nowMs: number): GameState {
     trueSlotIndex,
     fastestCorrectPlayerId,
     submissions: evaluatedSubs,
+    verdictBanner: buildDuelVerdictBanner(updatedPlayers, evaluatedSubs),
     revealedAt: nowMs,
   }
 

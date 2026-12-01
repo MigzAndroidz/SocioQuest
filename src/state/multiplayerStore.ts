@@ -116,13 +116,7 @@ function playRevealCueForPlayer(
 function buildRevealAnnouncement(game: GameState): string {
   const summary = game.lastRoundSummary
   if (!summary) return ''
-  const winner = summary.fastestCorrectPlayerId
-    ? game.players.find((p) => p.id === summary.fastestCorrectPlayerId)
-    : null
-
-  return winner
-    ? `Round ${summary.roundNumber} revealed: ${summary.card.displayDate}. ${winner.name} was fastest (+150 pts).`
-    : `Round ${summary.roundNumber} revealed: ${summary.card.title} occurred on ${summary.card.displayDate}.`
+  return `Round ${summary.roundNumber}: ${summary.verdictBanner}. ${summary.card.title}, ${summary.card.displayDate}.`
 }
 
 function recordMultiplayerLeaderboard(
@@ -437,7 +431,7 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
     set({
       localLockedSlotIndex: slotIndex,
       localLockedRound: currentRound,
-      announcement: 'Pick locked in. Waiting for other players…',
+      announcement: 'Locked In ✓. Waiting for other players.',
     })
 
     const intent: MoveIntent = {

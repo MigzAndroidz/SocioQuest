@@ -849,9 +849,8 @@ export const MultiplayerBoard: React.FC = () => {
                             </span>
                           )
                         ) : isLocked ? (
-                          <span className="inline-flex items-center gap-0.5 rounded-full bg-[var(--sq-accent-emerald)]/15 px-2 py-0.5 text-[10px] font-bold text-[var(--sq-accent-emerald)]">
-                            <Check className="h-2.5 w-2.5" aria-hidden="true" />
-                            Locked In
+                          <span className="inline-flex items-center rounded-full bg-[var(--sq-accent-emerald)]/15 px-2 py-0.5 text-[10px] font-bold text-[var(--sq-accent-emerald)]">
+                            Locked In ✓
                           </span>
                         ) : (
                           <span className="inline-block rounded-full bg-[var(--sq-bg-elevated)] px-2 py-0.5 text-[10px] font-semibold text-[var(--sq-ink-muted)]">
@@ -871,6 +870,7 @@ export const MultiplayerBoard: React.FC = () => {
                 canPlace={canPlace}
                 newlyPlacedCardId={newlyPlacedCardId}
                 inspectedCardId={inspectedCard?.id ?? null}
+                trackLabel="Shared Timeline"
                 keyboardSlotIndex={
                   keyboardSlotIndex !== null
                     ? keyboardSlotIndex
@@ -929,17 +929,20 @@ export const MultiplayerBoard: React.FC = () => {
                   </div>
                 </div>
               ) : roundPhase === 'reveal' && game.lastRoundSummary ? (
-                /* Round Reveal Banner */
-                <div className="mx-auto max-w-2xl rounded-2xl border-2 border-[var(--sq-accent-gold)]/70 bg-[var(--sq-bg-surface)] p-4 shadow-md">
+                /* Archival parchment verdict. The card is already in its true slot. */
+                <div className="sq-parchment-wear mx-auto max-w-2xl rounded-2xl border-2 border-[var(--sq-accent-gold)]/70 p-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--sq-accent-gold)]">
-                        Round {game.lastRoundSummary.roundNumber} Reveal ·{' '}
+                        Round {game.lastRoundSummary.roundNumber} Verdict ·{' '}
                         {game.lastRoundSummary.card.displayDate}
                       </p>
-                      <h3 className="text-sm sm:text-base font-bold text-[var(--sq-ink-primary)]">
-                        {game.lastRoundSummary.card.title}
+                      <h3 className="font-archival-serif text-lg sm:text-xl font-bold text-[var(--sq-ink-primary)]">
+                        {game.lastRoundSummary.verdictBanner}
                       </h3>
+                      <p className="mt-1 text-sm font-semibold text-[var(--sq-ink-primary)]">
+                        {game.lastRoundSummary.card.title}
+                      </p>
                       <p className="mt-1 text-xs leading-relaxed text-[var(--sq-ink-secondary)]">
                         {game.lastRoundSummary.card.explanation}
                       </p>
@@ -995,9 +998,7 @@ export const MultiplayerBoard: React.FC = () => {
                   {hasLockedIn && (
                     <div className="mx-auto flex max-w-[440px] items-center justify-center gap-2 rounded-xl border border-[var(--sq-accent-emerald)]/50 bg-[var(--sq-bg-surface)] px-4 py-2.5 text-xs font-bold text-[var(--sq-accent-emerald)] shadow-xs">
                       <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>
-                        Pick Locked In! Waiting for opponents to place this card…
-                      </span>
+                      <span>Locked In ✓. Waiting for the other players.</span>
                     </div>
                   )}
                   <DraggableMysteryCard

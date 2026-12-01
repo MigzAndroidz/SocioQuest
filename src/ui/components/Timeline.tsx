@@ -13,6 +13,7 @@ interface TimelineProps {
   newlyPlacedCardId: string | null
   inspectedCardId: string | null
   keyboardSlotIndex: number | null
+  trackLabel?: string
   getOwnerLabel?: (entry: TimelineEntry) => string | undefined
   onPlaceAtSlot: (slotIndex: number) => void
   onSelectCard: (card: HistoricalCard) => void
@@ -24,6 +25,7 @@ export const Timeline: React.FC<TimelineProps> = ({
   newlyPlacedCardId,
   inspectedCardId,
   keyboardSlotIndex,
+  trackLabel = 'Timeline Track',
   getOwnerLabel,
   onPlaceAtSlot,
   onSelectCard,
@@ -63,12 +65,16 @@ export const Timeline: React.FC<TimelineProps> = ({
   }
 
   return (
-    <div className="relative mx-auto w-full max-w-6xl px-3 sm:px-4 md:px-6">
+    <div
+      role="region"
+      aria-label={trackLabel}
+      className="relative mx-auto w-full max-w-6xl px-3 sm:px-4 md:px-6"
+    >
       {/* Top toolbar: Status count & view mode toggle controls */}
       <div className="mb-1 flex items-center justify-between gap-2 px-1 text-xs">
         <div className="flex items-center gap-1.5 text-[var(--sq-ink-muted)]">
           <span className="font-semibold text-[var(--sq-ink-primary)]">
-            Timeline Track
+            {trackLabel}
           </span>
           <span>·</span>
           <span>

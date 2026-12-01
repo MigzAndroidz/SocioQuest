@@ -228,7 +228,7 @@ export const DraggableMysteryCard: React.FC<DraggableMysteryCardProps> = ({
         {...listeners}
         {...attributes}
         aria-label={`Mystery event: ${card.title}. ${card.blurb} Drag onto a timeline slot, or press Space to choose a slot with arrow keys.`}
-        className={`rounded-2xl border bg-[var(--sq-bg-surface)] px-4 sm:px-5 pb-4 pt-5 shadow-[var(--sq-shadow-mystery)] transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] select-none ${
+        className={`sq-parchment-wear relative rounded-2xl border px-4 sm:px-5 pb-4 pt-5 transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] select-none ${
           isDragging
             ? 'scale-[1.03] cursor-grabbing border-[var(--sq-accent-gold)] ring-2 ring-[var(--sq-accent-gold)]/45 shadow-2xl'
             : keyboardActive
@@ -239,8 +239,8 @@ export const DraggableMysteryCard: React.FC<DraggableMysteryCardProps> = ({
         }`}
       >
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--sq-ink-muted)]">
-            <CategoryIcon category={card.category} className="h-3.5 w-3.5 shrink-0" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-[var(--sq-accent-gold)]/50 bg-[var(--sq-bg-elevated)] px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-[var(--sq-ink-primary)]">
+            <CategoryIcon category={card.category} className="h-7 w-7 shrink-0" />
             {card.category}
           </span>
           <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--sq-ink-muted)]">

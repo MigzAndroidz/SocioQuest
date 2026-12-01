@@ -28,6 +28,26 @@
   box-shadow: var(--sq-shadow-card);
 }
 
+/* Subtle worn corners on shared mystery cards and the duel verdict banner. */
+.sq-parchment-wear {
+  background-color: var(--sq-bg-surface);
+  background-image:
+    linear-gradient(
+      148deg,
+      transparent 0 70%,
+      color-mix(in srgb, var(--sq-accent-gold) 22%, transparent) 100%
+    ),
+    linear-gradient(
+      318deg,
+      transparent 0 76%,
+      color-mix(in srgb, var(--sq-ink-muted) 18%, transparent) 100%
+    );
+  box-shadow:
+    inset 10px 0 16px color-mix(in srgb, var(--sq-accent-gold) 10%, transparent),
+    inset -12px 0 18px color-mix(in srgb, var(--sq-ink-primary) 6%, transparent),
+    var(--sq-shadow-mystery);
+}
+
 .sq-watermark {
   transition: opacity 0.2s ease, filter 0.2s ease;
 }

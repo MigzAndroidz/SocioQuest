@@ -1,0 +1,34 @@
+---
+description: SocioQuest pure engine, pure-game screens, dual input, parchment styling, and PowerShell verification
+alwaysApply: true
+---
+
+# SocioQuest
+
+## Pure engine
+
+Keep `src/engine/` 100% pure TypeScript. Never import React, DOM APIs, `window`, `document`, `localStorage`, or network clients there.
+
+```ts
+// ❌ BAD — src/engine/modes/multiplayer.ts
+import { useState } from 'react'
+
+// ✅ GOOD
+import { getDateSortKey } from '../deck'
+```
+
+## Pure game screens
+
+Player-facing screens are only the game. Do not add research consent gates, pre/post-tests, survey forms, or URDO labels to menus, boards, or results.
+
+## Dual input and styling
+
+Preserve both `@dnd-kit/core` drag-and-drop and one-click `< Earlier`, `+`, `Later >` placement. Keep the light parchment and dark archival navy tokens in `src/ui/styles/tokens.css`.
+
+## Verification
+
+Use Windows PowerShell 5.1 syntax. Chain commands with `;`, not `&&`.
+
+```powershell
+npm test ; npm run lint ; npm run build
+```

@@ -3,6 +3,7 @@ import {
   advanceDuelRound,
   applyDuelRoundTimeout,
   BASE_CORRECT_POINTS,
+  buildDuelVerdictBanner,
   createMultiplayerGameState,
   DUEL_REVEAL_DURATION_MS,
   DUEL_ROUND_DURATION_MS,
@@ -293,5 +294,151 @@ describe('Multiplayer Simultaneous Shared-Card Duel Engine', () => {
     expect(hostNext.accepted).toBe(true)
     expect(hostNext.state.roundNumber).toBe(2)
     expect(hostNext.state.roundPhase).toBe('picking')
+  })
+
+  it('awards the speed bonus to the earlier seat when response times match at 0 cumulative time', () => {
+    let state = createMultiplayerGameState({
+      mode: 'multiplayer',
+      chapter: 2,
+      seed: 'duel-seat-tie-seed',
+      players: [
+        { id: 'p1', name: 'Player 1', isHost: true },
+        { id: 'p2', name: 'Player 2' },
+      ],
+      nowMs: 1_000,
+    })
+    const card = state.activeCard!
+    const slot = getCanonicalSlotIndex(state.timeline, card)
+    state = submitDuelPick(state, {
+      playerId: 'p2',
+      cardId: card.id,
+      slotIndex: slot,
+      nowMs: 2_000,
+      responseTimeMs: 2_000,
+    })
+    state = submitDuelPick(state, {
+      playerId: 'p1',
+      cardId: card.id,
+      slotIndex: slot,
+      nowMs: 2_000,
+      responseTimeMs: 2_000,
+    })
+    expect(state.lastRoundSummary?.fastestCorrectPlayerId).toBe('p1')
+    expect(state.lastRoundSummary?.verdictBanner).toBe(
+      'Both Correct! +50 Speed Bonus ⚡'
+    )
+    expect(state.players.find((p) => p.id === 'p1')?.points).toBe(
+      BASE_CORRECT_POINTS + SPEED_BONUS_POINTS
+    )
+    expect(state.players.find((p) => p.id === 'p2')?.points).toBe(
+      BASE_CORRECT_POINTS
+    )
+  })
+
+  it('keeps simultaneous picks hidden, then breaks a speed-bonus tie and names the verdict', () => {
+    let state = createMultiplayerGameState({
+      mode: 'multiplayer',
+      chapter: 1,
+      seed: 'duel-tie-seed',
+      players: [
+        { id: 'p1', name: 'Player 1', isHost: true },
+        { id: 'p2', name: 'Player 2' },
+      ],
+      nowMs: 50_000,
+    })
+
+    const firstCard = state.activeCard!
+    const firstSlot = getCanonicalSlotIndex(state.timeline, firstCard)
+    const wrongSlot = firstSlot === 0 ? 1 : 0
+
+    // Both lock the same round before reveal. Player 2 is quicker, so they
+    // carry the lower cumulative time into the tie on the next card.
+    state = submitDuelPick(state, {
+      playerId: 'p1',
+      cardId: firstCard.id,
+      slotIndex: firstSlot,
+      nowMs: 53_000,
+      responseTimeMs: 3_000,
+    })
+    const hidden = sanitizeDuelStateForBroadcast(state)
+    expect(hidden.roundPhase).toBe('picking')
+    expect(hidden.submissions?.p1?.hasLockedIn).toBe(true)
+    expect(hidden.submissions?.p1?.slotIndex).toBeNull()
+
+    state = submitDuelPick(state, {
+      playerId: 'p2',
+      cardId: firstCard.id,
+      slotIndex: firstSlot,
+      nowMs: 51_000,
+      responseTimeMs: 1_000,
+    })
+    expect(state.roundPhase).toBe('reveal')
+    expect(state.lastRoundSummary?.verdictBanner).toBe(
+      'Both Correct! +50 Speed Bonus ⚡'
+    )
+    expect(state.lastRoundSummary?.fastestCorrectPlayerId).toBe('p2')
+    expect(state.timeline[state.lastRoundSummary!.trueSlotIndex].card.id).toBe(
+      firstCard.id
+    )
+
+    state = advanceDuelRound(state, 54_000)
+    const secondCard = state.activeCard!
+    const secondSlot = getCanonicalSlotIndex(state.timeline, secondCard)
+
+    // Identical correct times: Player 2 wins the +50 because their earlier
+    // round left them with the lower totalTimeMs.
+    state = submitDuelPick(state, {
+      playerId: 'p1',
+      cardId: secondCard.id,
+      slotIndex: secondSlot,
+      nowMs: 56_000,
+      responseTimeMs: 2_000,
+    })
+    state = submitDuelPick(state, {
+      playerId: 'p2',
+      cardId: secondCard.id,
+      slotIndex: secondSlot,
+      nowMs: 56_000,
+      responseTimeMs: 2_000,
+    })
+    expect(state.lastRoundSummary?.fastestCorrectPlayerId).toBe('p2')
+    expect(state.players.find((p) => p.id === 'p2')?.points).toBe(
+      BASE_CORRECT_POINTS + SPEED_BONUS_POINTS + BASE_CORRECT_POINTS + SPEED_BONUS_POINTS
+    )
+    expect(state.players.find((p) => p.id === 'p1')?.points).toBe(
+      BASE_CORRECT_POINTS + BASE_CORRECT_POINTS
+    )
+
+    state = advanceDuelRound(state, 60_000)
+    const thirdCard = state.activeCard!
+    const thirdSlot = getCanonicalSlotIndex(state.timeline, thirdCard)
+    state = submitDuelPick(state, {
+      playerId: 'p1',
+      cardId: thirdCard.id,
+      slotIndex: thirdSlot,
+      nowMs: 61_000,
+      responseTimeMs: 1_000,
+    })
+    state = submitDuelPick(state, {
+      playerId: 'p2',
+      cardId: thirdCard.id,
+      slotIndex: wrongSlot,
+      nowMs: 61_200,
+      responseTimeMs: 1_200,
+    })
+    expect(state.lastRoundSummary?.verdictBanner).toBe('Player 1 Only!')
+    expect(buildDuelVerdictBanner(state.players, state.lastRoundSummary!.submissions)).toBe(
+      'Player 1 Only!'
+    )
+
+    state = advanceDuelRound(state, 65_000)
+    const missedCard = state.activeCard!
+    state = applyDuelRoundTimeout(state, 65_000 + DUEL_ROUND_DURATION_MS)
+    expect(state.roundPhase).toBe('reveal')
+    expect(state.submissions?.p1?.timedOut).toBe(true)
+    expect(state.submissions?.p1?.slotIndex).toBeNull()
+    expect(state.submissions?.p2?.pointsEarned).toBe(0)
+    expect(state.lastRoundSummary?.verdictBanner).toBe('Both Missed')
+    expect(state.timeline.some((entry) => entry.card.id === missedCard.id)).toBe(true)
   })
 })

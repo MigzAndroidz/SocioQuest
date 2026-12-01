@@ -66,6 +66,8 @@ export interface DuelRoundSummary {
   trueSlotIndex: number
   fastestCorrectPlayerId: string | null
   submissions: Record<string, DuelSubmission>
+  /** Archival parchment banner: both correct, one player only, or both missed. */
+  verdictBanner: string
   revealedAt: number
 }
 

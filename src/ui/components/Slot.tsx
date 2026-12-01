@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { useDroppable } from '@dnd-kit/core'
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 
 interface SlotProps {
   slotIndex: number
@@ -83,13 +83,7 @@ export const Slot: React.FC<SlotProps> = ({
             : 'cursor-pointer border-[var(--sq-border-strong)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-primary)] shadow-xs hover:scale-105 hover:border-[var(--sq-accent-gold)] hover:bg-[var(--sq-accent-gold)]/20'
       }`}
     >
-      {variant === 'earlier' && (
-        <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-      )}
-      <span>{variant === 'earlier' ? 'Earlier' : 'Later'}</span>
-      {variant === 'later' && (
-        <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-      )}
+      <span>{variant === 'earlier' ? '< Earlier' : 'Later >'}</span>
     </button>
   )
 }
