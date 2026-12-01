@@ -42,14 +42,14 @@ export const SharedMysteryCard: React.FC<SharedMysteryCardProps> = ({
   }
 
   return (
-    <article className="mx-auto w-full max-w-[440px] overflow-hidden rounded-2xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-surface)] shadow-[var(--sq-shadow-mystery)]">
+    <article className="mx-auto w-full max-w-[440px] overflow-hidden rounded-2xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-surface)] shadow-[var(--sq-shadow-mystery)] select-none sq-no-callout">
       <div
         ref={setNodeRef}
         style={style}
         {...listeners}
         {...attributes}
         aria-label={`Mystery event: ${card.title}. ${card.blurb} Drag onto a timeline slot, or click Earlier, plus, or Later.`}
-        className={`bg-[var(--sq-bg-surface)] px-4 pb-4 pt-4 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] sm:px-5 ${
+        className={`bg-[var(--sq-bg-surface)] px-4 pb-4 pt-4 select-none sq-no-callout focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] sm:px-5 ${
           isDragging
             ? 'cursor-grabbing ring-2 ring-[var(--sq-accent-gold)]'
             : keyboardActive

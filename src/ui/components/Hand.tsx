@@ -24,7 +24,7 @@ export const Hand: React.FC<HandProps> = ({
   if (cards.length === 0) return null
 
   return (
-    <div className="mx-auto mb-2.5 w-full max-w-2xl">
+    <div className="mx-auto mb-2.5 w-full max-w-2xl select-none sq-no-callout">
       <div className="mb-1.5 flex items-center justify-between px-1 text-[11px] font-semibold text-[var(--sq-ink-muted)]">
         <span className="inline-flex items-center gap-1.5">
           <Layers className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]" aria-hidden="true" />
@@ -48,7 +48,7 @@ export const Hand: React.FC<HandProps> = ({
               aria-selected={isSelected}
               disabled={disabled}
               onClick={() => onSelectCard(card.id)}
-              className={`min-h-[44px] flex-1 min-w-[138px] cursor-pointer rounded-xl border px-3 py-2 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
+              className={`min-h-[44px] flex-1 min-w-[138px] cursor-pointer rounded-xl border px-3 py-2 text-left transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] select-none sq-no-callout ${
                 disabled ? 'opacity-55 cursor-default' : ''
               } ${
                 isSelected

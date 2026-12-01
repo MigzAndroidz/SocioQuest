@@ -76,7 +76,7 @@ export const Slot: React.FC<SlotProps> = ({
         onClick={() => onSelect(slotIndex)}
         aria-label={label}
         title={label}
-        className={`relative z-10 inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
+        className={`relative z-10 inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] select-none sq-no-callout ${
           isCompacted ? 'h-11 w-11' : ''
         } ${
           disabled && !isMyPending && !isLocked
@@ -102,7 +102,7 @@ export const Slot: React.FC<SlotProps> = ({
       disabled={disabled}
       onClick={() => onSelect(slotIndex)}
       aria-label={label}
-      className={`relative z-10 inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-1 rounded-full border font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
+      className={`relative z-10 inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-1 rounded-full border font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] select-none sq-no-callout ${
         isCompacted
           ? 'px-2.5 py-1.5 text-[11px]'
           : 'px-3.5 py-2 text-xs'

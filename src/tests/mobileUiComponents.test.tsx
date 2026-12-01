@@ -76,7 +76,16 @@ vi.mock('zustand', async (importOriginal) => {
 
 import { isGoogleOAuthEnabled } from '../lib/supabaseAuth'
 import { useAuthStore } from '../state/authStore'
+import type { HistoricalCard } from '../engine'
 import { AuthModal } from '../ui/components/AuthModal'
+import {
+  DraggableMysteryCard,
+  formatCardStatusBadge,
+  PlacedTimelineCard,
+} from '../ui/components/Card'
+import { Hand } from '../ui/components/Hand'
+import { SharedMysteryCard } from '../ui/components/SharedMysteryCard'
+import { Slot } from '../ui/components/Slot'
 
 describe('Task 1 — Google OAuth gate & touch callout suppression', () => {
   const origEnv = process.env.NEXT_PUBLIC_ENABLE_GOOGLE_OAUTH
@@ -129,5 +138,126 @@ describe('Task 1 — Google OAuth gate & touch callout suppression', () => {
     expect(baseCss).toContain('.sq-no-callout')
     expect(baseCss).toContain('-webkit-touch-callout: none')
     expect(baseCss).toContain('user-select: none')
+  })
+})
+
+const SAMPLE_UPRISING_CARD: HistoricalCard = {
+  id: 'ch1-02',
+  chapter: 1,
+  title: 'The Cavite Arsenal Mutiny',
+  blurb: 'Soldiers and arsenal workers rose up in Cavite.',
+  category: 'Uprising & Conflict',
+  isoDate: '1872-01-20',
+  sortKey: 18720120,
+  year: 1872,
+  displayDate: 'January 20, 1872',
+  explanation: 'Sparked harsh reprisals that implicated Gomburza.',
+  verified: true,
+  difficulty: 1,
+}
+
+const SAMPLE_POLICY_CARD: HistoricalCard = {
+  ...SAMPLE_UPRISING_CARD,
+  id: 'ch1-01',
+  title: 'Liberal Governor-General Reforms',
+  category: 'Colonial Policy',
+  isoDate: '1869-06-23',
+  sortKey: 18690623,
+  year: 1869,
+  displayDate: 'June 23, 1869',
+}
+
+describe('Task 2 — Timeline card sizing, non-truncating badges & touch select-none', () => {
+  it('formats concise non-truncating category + status badges', () => {
+    expect(formatCardStatusBadge('Uprising & Conflict', false, true)).toBe(
+      'Uprising · OK'
+    )
+    expect(formatCardStatusBadge('Colonial Policy', false, false)).toBe(
+      'Policy · MISS'
+    )
+    expect(formatCardStatusBadge('Propaganda & Literature', false, true)).toBe(
+      'Literature · OK'
+    )
+    expect(formatCardStatusBadge('Katipunan & Republic', true, true)).toBe(
+      'Katipunan · SEED'
+    )
+  })
+
+  it('widens placed timeline cards to min-w-[168px], removes category truncation, and applies select-none sq-no-callout', () => {
+    const htmlOk = renderToStaticMarkup(
+      React.createElement(PlacedTimelineCard, {
+        entry: {
+          card: SAMPLE_UPRISING_CARD,
+          isSeed: false,
+          wasCorrect: true,
+          placedAtTurn: 1,
+        },
+      })
+    )
+    expect(htmlOk).toContain('min-w-[168px]')
+    expect(htmlOk).toContain('select-none')
+    expect(htmlOk).toContain('sq-no-callout')
+    expect(htmlOk).toContain('Uprising · OK')
+    expect(htmlOk).not.toContain('truncate')
+
+    const htmlMissCompact = renderToStaticMarkup(
+      React.createElement(PlacedTimelineCard, {
+        entry: {
+          card: SAMPLE_POLICY_CARD,
+          isSeed: false,
+          wasCorrect: false,
+          placedAtTurn: 2,
+        },
+        isCompacted: true,
+      })
+    )
+    expect(htmlMissCompact).toContain('min-w-[168px]')
+    expect(htmlMissCompact).toContain('Policy · MISS')
+  })
+
+  it('applies select-none and sq-no-callout to mystery cards, placement slots, and hand cards', () => {
+    const mysteryHtml = renderToStaticMarkup(
+      React.createElement(DraggableMysteryCard, { card: SAMPLE_UPRISING_CARD })
+    )
+    expect(mysteryHtml).toContain('select-none')
+    expect(mysteryHtml).toContain('sq-no-callout')
+
+    const sharedHtml = renderToStaticMarkup(
+      React.createElement(SharedMysteryCard, { card: SAMPLE_UPRISING_CARD })
+    )
+    expect(sharedHtml).toContain('select-none')
+    expect(sharedHtml).toContain('sq-no-callout')
+
+    const slotBetweenHtml = renderToStaticMarkup(
+      React.createElement(Slot, {
+        slotIndex: 1,
+        variant: 'between',
+        label: 'Between cards',
+        onSelect: () => {},
+      })
+    )
+    expect(slotBetweenHtml).toContain('select-none')
+    expect(slotBetweenHtml).toContain('sq-no-callout')
+
+    const slotEarlierHtml = renderToStaticMarkup(
+      React.createElement(Slot, {
+        slotIndex: 0,
+        variant: 'earlier',
+        label: 'Earlier',
+        onSelect: () => {},
+      })
+    )
+    expect(slotEarlierHtml).toContain('select-none')
+    expect(slotEarlierHtml).toContain('sq-no-callout')
+
+    const handHtml = renderToStaticMarkup(
+      React.createElement(Hand, {
+        cards: [SAMPLE_UPRISING_CARD],
+        selectedCardId: SAMPLE_UPRISING_CARD.id,
+        onSelectCard: () => {},
+      })
+    )
+    expect(handHtml).toContain('select-none')
+    expect(handHtml).toContain('sq-no-callout')
   })
 })

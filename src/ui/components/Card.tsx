@@ -4,9 +4,30 @@ import React from 'react'
 import { useDraggable } from '@dnd-kit/core'
 import { motion, useReducedMotion } from 'framer-motion'
 import { Anchor, Check, GripHorizontal, HelpCircle, X } from 'lucide-react'
-import type { HistoricalCard, TimelineEntry } from '../../engine'
+import type { CardCategory, HistoricalCard, TimelineEntry } from '../../engine'
 import { formatShortDate } from '../../state/soloPersistence'
 import { CategoryIcon } from './CategoryIcon'
+
+const SHORT_CATEGORY_LABELS: Record<CardCategory, string> = {
+  'Colonial Policy': 'Policy',
+  'Uprising & Conflict': 'Uprising',
+  'Propaganda & Literature': 'Literature',
+  'Katipunan & Republic': 'Katipunan',
+}
+
+export function getShortCategoryLabel(category: CardCategory): string {
+  return SHORT_CATEGORY_LABELS[category] ?? category
+}
+
+export function formatCardStatusBadge(
+  category: CardCategory,
+  isSeed: boolean,
+  wasCorrect: boolean
+): string {
+  const shortCategory = getShortCategoryLabel(category)
+  const status = isSeed ? 'SEED' : wasCorrect ? 'OK' : 'MISS'
+  return `${shortCategory} · ${status}`
+}
 
 interface PlacedTimelineCardProps {
   entry: TimelineEntry
@@ -52,6 +73,16 @@ export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
         : 'border-[var(--sq-accent-crimson)]/40 bg-[var(--sq-bg-surface)] shadow-[var(--sq-shadow-card)]'
 
   const statusText = isSeed ? 'Seed' : wasCorrect ? 'Correct' : 'Wrong'
+  const categoryStatusBadge = formatCardStatusBadge(
+    card.category,
+    isSeed,
+    wasCorrect
+  )
+  const badgeToneClasses = isSeed
+    ? 'bg-[var(--sq-accent-gold)]/15 text-[var(--sq-ink-primary)]'
+    : wasCorrect
+      ? 'bg-[var(--sq-accent-emerald)]/12 text-[var(--sq-accent-emerald)]'
+      : 'bg-[var(--sq-accent-crimson)]/12 text-[var(--sq-accent-crimson)]'
 
   return (
     <motion.div
@@ -85,7 +116,7 @@ export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
         scale: { type: 'spring', stiffness: 380, damping: 26 },
         x: { duration: reducedMotion ? 0 : 0.45, ease: 'easeInOut' },
       }}
-      className="relative shrink-0 pt-3.5"
+      className="relative shrink-0 pt-3.5 select-none sq-no-callout"
     >
       {isNewlyPlaced && !isSeed && !reducedMotion && (
         <motion.span
@@ -137,10 +168,10 @@ export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
         type="button"
         onClick={() => onSelect?.(card)}
         aria-label={`${card.title}, ${card.displayDate}, ${statusText}. Click to inspect explanation.`}
-        className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border text-left transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${cardSurfaceClasses} ${
+        className={`group relative flex cursor-pointer flex-col justify-between rounded-xl border text-left transition-all duration-150 hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] select-none sq-no-callout ${cardSurfaceClasses} ${
           isCompacted
-            ? 'h-[114px] sm:h-[120px] w-[132px] sm:w-[154px] p-2.5 pt-3'
-            : 'h-[124px] w-[156px] sm:w-[190px] p-3 pt-3.5'
+            ? 'h-[114px] sm:h-[120px] min-w-[168px] w-[168px] sm:w-[176px] p-2.5 pt-3'
+            : 'h-[124px] min-w-[168px] w-[168px] sm:w-[196px] p-3 pt-3.5'
         } ${
           isSelected
             ? 'ring-2 ring-[var(--sq-accent-gold)] border-[var(--sq-accent-gold)]'
@@ -156,17 +187,21 @@ export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
         </h3>
 
         <div
-          className={`flex items-center justify-between gap-1 border-t border-[var(--sq-border-subtle)] ${
+          className={`flex items-center justify-between gap-1.5 border-t border-[var(--sq-border-subtle)] ${
             isCompacted ? 'mt-1 pt-1.5' : 'mt-2 pt-2'
           }`}
         >
-          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[var(--sq-ink-muted)] truncate">
+          <span
+            className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[10px] font-bold tracking-tight ${badgeToneClasses}`}
+          >
             <CategoryIcon category={card.category} className="h-3 w-3 shrink-0" />
-            <span className="truncate">{card.category}</span>
+            <span>{categoryStatusBadge}</span>
           </span>
-          <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider text-[var(--sq-ink-muted)]">
-            {isSeed ? 'Seed' : ownerLabel ?? (wasCorrect ? 'OK' : 'Miss')}
-          </span>
+          {!isSeed && ownerLabel && (
+            <span className="shrink-0 text-[9.5px] font-bold uppercase tracking-wider text-[var(--sq-ink-muted)]">
+              {ownerLabel}
+            </span>
+          )}
         </div>
       </button>
     </motion.div>
@@ -215,7 +250,7 @@ export const DraggableMysteryCard: React.FC<DraggableMysteryCardProps> = ({
       transition={{
         duration: reducedMotion ? 0 : 0.2,
       }}
-      className="relative mx-auto w-full max-w-[440px] pt-3.5"
+      className="relative mx-auto w-full max-w-[440px] pt-3.5 select-none sq-no-callout"
     >
       {/* Top-center ? Mystery Pill Badge */}
       <div className="pointer-events-none absolute left-1/2 top-0 z-20 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border border-[var(--sq-accent-gold)]/80 bg-[var(--sq-ink-primary)] px-3.5 py-0.5 text-xs font-bold tracking-wider text-[var(--sq-bg-canvas)] shadow-sm">
@@ -232,7 +267,7 @@ export const DraggableMysteryCard: React.FC<DraggableMysteryCardProps> = ({
         {...listeners}
         {...attributes}
         aria-label={`Mystery event: ${card.title}. ${card.blurb} Drag onto a timeline slot, or press Space to choose a slot with arrow keys.`}
-        className={`sq-parchment-wear relative rounded-2xl border px-4 sm:px-5 pb-4 pt-5 transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] select-none ${
+        className={`sq-parchment-wear relative rounded-2xl border px-4 sm:px-5 pb-4 pt-5 transition-shadow focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] select-none sq-no-callout ${
           isDragging
             ? 'scale-[1.03] cursor-grabbing border-[var(--sq-accent-gold)] ring-2 ring-[var(--sq-accent-gold)]/45 shadow-2xl'
             : keyboardActive
