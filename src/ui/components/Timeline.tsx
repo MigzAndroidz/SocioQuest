@@ -16,7 +16,7 @@ interface TimelineProps {
   trackLabel?: string
   getSlotLock?: (
     slotIndex: number
-  ) => Pick<SlotProps, 'isMyPending' | 'isLocked' | 'showPrivateCheck' | 'markerLabel'>
+  ) => Pick<SlotProps, 'isMyPending' | 'isLocked' | 'showPrivateCheck' | 'markers'>
   getOwnerLabel?: (entry: TimelineEntry) => string | undefined
   correctToastText?: string
   missedToastText?: string
@@ -176,7 +176,7 @@ export const Timeline: React.FC<TimelineProps> = ({
               isMyPending={lockFor(0)?.isMyPending}
               isLocked={lockFor(0)?.isLocked}
               showPrivateCheck={lockFor(0)?.showPrivateCheck}
-              markerLabel={lockFor(0)?.markerLabel}
+              markers={lockFor(0)?.markers}
               onSelect={onPlaceAtSlot}
               slotRef={(el) => {
                 if (el) slotRefs.current.set(0, el)
@@ -212,7 +212,7 @@ export const Timeline: React.FC<TimelineProps> = ({
                     isMyPending={lockFor(idx + 1)?.isMyPending}
                     isLocked={lockFor(idx + 1)?.isLocked}
                     showPrivateCheck={lockFor(idx + 1)?.showPrivateCheck}
-                    markerLabel={lockFor(idx + 1)?.markerLabel}
+                    markers={lockFor(idx + 1)?.markers}
                     onSelect={onPlaceAtSlot}
                     slotRef={(el) => {
                       if (el) slotRefs.current.set(idx + 1, el)
@@ -233,7 +233,7 @@ export const Timeline: React.FC<TimelineProps> = ({
               isMyPending={lockFor(timeline.length)?.isMyPending}
               isLocked={lockFor(timeline.length)?.isLocked}
               showPrivateCheck={lockFor(timeline.length)?.showPrivateCheck}
-              markerLabel={lockFor(timeline.length)?.markerLabel}
+              markers={lockFor(timeline.length)?.markers}
               onSelect={onPlaceAtSlot}
               slotRef={(el) => {
                 if (el) slotRefs.current.set(timeline.length, el)
@@ -266,7 +266,7 @@ export const Timeline: React.FC<TimelineProps> = ({
                 isMyPending={lockFor(0)?.isMyPending}
                 isLocked={lockFor(0)?.isLocked}
                 showPrivateCheck={lockFor(0)?.showPrivateCheck}
-                markerLabel={lockFor(0)?.markerLabel}
+                markers={lockFor(0)?.markers}
                 onSelect={onPlaceAtSlot}
                 slotRef={(el) => {
                   if (el) slotRefs.current.set(0, el)
@@ -302,7 +302,7 @@ export const Timeline: React.FC<TimelineProps> = ({
                       isMyPending={lockFor(idx + 1)?.isMyPending}
                       isLocked={lockFor(idx + 1)?.isLocked}
                       showPrivateCheck={lockFor(idx + 1)?.showPrivateCheck}
-                      markerLabel={lockFor(idx + 1)?.markerLabel}
+                      markers={lockFor(idx + 1)?.markers}
                       onSelect={onPlaceAtSlot}
                       slotRef={(el) => {
                         if (el) slotRefs.current.set(idx + 1, el)
@@ -323,7 +323,7 @@ export const Timeline: React.FC<TimelineProps> = ({
                 isMyPending={lockFor(timeline.length)?.isMyPending}
                 isLocked={lockFor(timeline.length)?.isLocked}
                 showPrivateCheck={lockFor(timeline.length)?.showPrivateCheck}
-                markerLabel={lockFor(timeline.length)?.markerLabel}
+                markers={lockFor(timeline.length)?.markers}
                 onSelect={onPlaceAtSlot}
                 slotRef={(el) => {
                   if (el) slotRefs.current.set(timeline.length, el)

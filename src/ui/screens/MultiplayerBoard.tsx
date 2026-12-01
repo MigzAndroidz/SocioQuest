@@ -242,21 +242,24 @@ export const MultiplayerBoard: React.FC = () => {
     (slotIndex: number) => {
       if (roundPhase === 'reveal' && game?.lastRoundSummary) {
         const trueSlot = game.lastRoundSummary.trueSlotIndex
-        const names = Object.entries(game.lastRoundSummary.submissions)
+        const markers = Object.entries(game.lastRoundSummary.submissions)
           .filter(
             ([, sub]) =>
               sub.slotIndex !== null &&
               revealedMarkerSlot(sub.slotIndex, trueSlot) === slotIndex
           )
-          .map(([playerId]) => {
+          .map(([playerId, sub]) => {
             const player = game.players.find((entry) => entry.id === playerId)
-            return player?.name.split(' ')[0] ?? 'Player'
+            return {
+              label: player?.name.split(' ')[0] ?? 'Player',
+              correct: sub.isCorrect,
+            }
           })
         return {
-          isLocked: names.length > 0,
+          isLocked: markers.length > 0,
           isMyPending: false,
           showPrivateCheck: false,
-          markerLabel: names.join(' · ') || undefined,
+          markers,
         }
       }
       const mine =
@@ -897,20 +900,14 @@ export const MultiplayerBoard: React.FC = () => {
                           </span>
                         ) : roundPhase === 'reveal' && revealSub ? (
                           revealSub.isCorrect ? (
-                            <span
-                              className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                                revealSub.gotSpeedBonus
-                                  ? 'bg-[var(--sq-accent-gold)] text-[var(--sq-accent-gold-ink)]'
-                                  : 'bg-[var(--sq-accent-emerald)]/15 text-[var(--sq-accent-emerald)]'
-                              }`}
-                            >
+                            <span className="inline-flex items-center gap-0.5 rounded-full bg-[var(--sq-result-correct-fill)] px-2 py-0.5 text-[10px] font-bold text-[var(--sq-result-on-fill)]">
                               {revealSub.gotSpeedBonus && (
                                 <Zap className="h-2.5 w-2.5" aria-hidden="true" />
                               )}
                               +{revealSub.pointsEarned} pts
                             </span>
                           ) : (
-                            <span className="inline-block rounded-full bg-[var(--sq-accent-crimson)]/15 px-2 py-0.5 text-[10px] font-bold text-[var(--sq-accent-crimson)]">
+                            <span className="inline-block rounded-full bg-[var(--sq-result-wrong-fill)] px-2 py-0.5 text-[10px] font-bold text-[var(--sq-result-on-fill)]">
                               {revealSub.timedOut ? 'Timed Out' : 'Missed'}
                             </span>
                           )
