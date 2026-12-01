@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useMemo } from 'react'
-import { Award, BadgeCheck, Cloud, HardDrive, RefreshCw, Timer, Users, X } from 'lucide-react'
+import { Award, BadgeCheck, RefreshCw, Timer, Users, X } from 'lucide-react'
 import { CHAPTERS, type ChapterId } from '../../data/cards.schema'
 import { useAuthStore } from '../../state/authStore'
 import {
@@ -28,7 +28,6 @@ export const LeaderboardModal: React.FC = () => {
   const {
     open,
     loading,
-    backendKind,
     entries,
     modeFilter,
     chapterFilter,
@@ -69,40 +68,21 @@ export const LeaderboardModal: React.FC = () => {
     >
       <div className="flex max-h-[90dvh] flex-col">
         {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-5 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--sq-accent-gold)]/20 text-[var(--sq-accent-gold)]">
-              <Award className="h-5 w-5" aria-hidden="true" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--sq-accent-gold)]">
-                  Class &amp; Solo Rankings
-                </p>
-                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)] px-2 py-0.5 text-[10px] font-semibold text-[var(--sq-ink-muted)]">
-                  {backendKind === 'supabase' ? (
-                    <>
-                      <Cloud className="h-3 w-3 text-[var(--sq-accent-emerald)]" />
-                      <span>Supabase Sync</span>
-                    </>
-                  ) : (
-                    <>
-                      <HardDrive className="h-3 w-3" />
-                      <span>Offline Local</span>
-                    </>
-                  )}
-                </span>
-              </div>
-              <h2
-                id="leaderboard-modal-title"
-                className="font-archival-serif text-lg sm:text-xl font-bold text-[var(--sq-ink-primary)]"
-              >
-                SocioQuest Leaderboard
-              </h2>
-            </div>
+        <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-5 py-4 sm:px-6">
+          <div className="col-start-1 row-start-1 flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--sq-accent-gold)]/20 text-[var(--sq-accent-gold)] sm:row-span-2">
+            <Award className="h-5 w-5" aria-hidden="true" />
           </div>
+          <p className="col-start-2 row-start-1 text-[11px] font-bold uppercase leading-snug tracking-[0.08em] text-[var(--sq-accent-gold)] sm:tracking-[0.14em]">
+            Class &amp; Solo Rankings
+          </p>
+          <h2
+            id="leaderboard-modal-title"
+            className="col-span-3 col-start-1 row-start-2 mt-1 font-archival-serif text-lg font-bold leading-tight text-[var(--sq-ink-primary)] sm:col-span-1 sm:col-start-2 sm:mt-0 sm:text-xl"
+          >
+            SocioQuest Leaderboard
+          </h2>
 
-          <div className="flex items-center gap-1">
+          <div className="col-start-3 row-start-1 flex items-center gap-1">
             <button
               type="button"
               onClick={() => void refreshLeaderboard()}
