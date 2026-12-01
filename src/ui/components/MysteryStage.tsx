@@ -44,7 +44,7 @@ export const MysteryStage: React.FC<MysteryStageProps> = ({
   return (
     <section
       aria-label="Active Mystery Event Stage"
-      className="relative z-20 mx-auto w-full max-w-2xl px-3 sm:px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-1 sm:pb-6"
+      className="relative z-20 mx-auto w-full max-w-2xl px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pb-6"
     >
       <CorrectFeedbackToast
         card={pendingNote ? null : correctToastCard}

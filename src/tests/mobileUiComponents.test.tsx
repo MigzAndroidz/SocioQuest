@@ -84,6 +84,11 @@ import {
   PlacedTimelineCard,
 } from '../ui/components/Card'
 import { Hand } from '../ui/components/Hand'
+import { MysteryStage } from '../ui/components/MysteryStage'
+import {
+  CorrectFeedbackToast,
+  HistoricalNotePanel,
+} from '../ui/components/RevealPanel'
 import { SharedMysteryCard } from '../ui/components/SharedMysteryCard'
 import { Slot } from '../ui/components/Slot'
 
@@ -259,5 +264,54 @@ describe('Task 2 — Timeline card sizing, non-truncating badges & touch select-
     )
     expect(handHtml).toContain('select-none')
     expect(handHtml).toContain('sq-no-callout')
+  })
+})
+
+describe('Task 3 — Compact round feedback & safe-area Continue button', () => {
+  it('compacts HistoricalNotePanel and anchors Continue above env(safe-area-inset-bottom)', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(HistoricalNotePanel, {
+        card: SAMPLE_UPRISING_CARD,
+        isRoundEnding: false,
+        onContinue: () => {},
+      })
+    )
+    expect(html).toContain('p-3.5')
+    expect(html).toContain('sticky')
+    expect(html).toContain('env(safe-area-inset-bottom)')
+    expect(html).toContain('Continue')
+    expect(html).toContain('w-full sm:w-auto')
+  })
+
+  it('compacts CorrectFeedbackToast and standardizes MysteryStage safe-area padding', () => {
+    const toastHtml = renderToStaticMarkup(
+      React.createElement(CorrectFeedbackToast, {
+        card: SAMPLE_UPRISING_CARD,
+        onDismiss: () => {},
+      })
+    )
+    expect(toastHtml).toContain('py-1.5')
+    expect(toastHtml).toContain('Correct (+1)')
+
+    const stageHtml = renderToStaticMarkup(
+      React.createElement(MysteryStage, {
+        uiMode: 'daily',
+        chapter: 1,
+        dateKey: '2026-12-01',
+        activeCard: SAMPLE_UPRISING_CARD,
+        correctToastCard: null,
+        pendingNote: null,
+        roundFinished: false,
+        keyboardActive: false,
+        onToggleKeyboardPicker: () => {},
+        onDismissCorrectToast: () => {},
+        onDismissPendingNote: () => {},
+        onOpenResults: () => {},
+        onReplayChapter: () => {},
+      })
+    )
+    expect(stageHtml).toContain('px-5')
+    expect(stageHtml).toContain('pt-4')
+    expect(stageHtml).toContain('pb-[calc(1.5rem+env(safe-area-inset-bottom))]')
   })
 })
