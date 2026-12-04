@@ -283,7 +283,7 @@ export const MultiplayerBoard: React.FC = () => {
   const connectedCount = participants.filter((p) => p.connected).length
 
   return (
-    <div className="relative box-border min-h-dvh w-full max-w-full overflow-x-clip pt-[env(safe-area-inset-top)]">
+    <div className="sq-felt relative box-border min-h-dvh w-full max-w-full overflow-x-clip pt-[env(safe-area-inset-top)]">
       <ArchivalBackdrop />
 
       <div

@@ -79,7 +79,7 @@ export const HeroBrandLogo: React.FC<HeroBrandLogoProps> = ({
   className = '',
 }) => (
   <div
-    className={`flex w-full flex-col items-center justify-center text-center select-none ${className}`}
+    className={`sq-hero-lockup flex w-full flex-col items-center justify-center text-center select-none ${className}`}
   >
     <h1 className="w-full max-w-[300px]">
       <WideLogo

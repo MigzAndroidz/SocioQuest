@@ -35,7 +35,7 @@ export const WelcomeChoice: React.FC<WelcomeChoiceProps> = ({
       aria-modal="true"
       aria-labelledby="welcome-title"
       tabIndex={-1}
-      className="sq-focus-target relative box-border min-h-dvh w-full overflow-x-clip pt-[env(safe-area-inset-top)] outline-none"
+      className="sq-felt sq-focus-target relative box-border min-h-dvh w-full overflow-x-clip pt-[env(safe-area-inset-top)] outline-none"
     >
       <ArchivalBackdrop />
       <main className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[var(--sq-menu-max)] flex-col justify-center sq-page-x py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
@@ -139,7 +139,7 @@ export const WelcomeGate: React.FC<{ children: React.ReactNode }> = ({
   if (!booted) {
     return (
       <div
-        className="relative flex min-h-dvh w-full items-center justify-center sq-page-x pt-[env(safe-area-inset-top)]"
+        className="sq-felt relative flex min-h-dvh w-full items-center justify-center sq-page-x pt-[env(safe-area-inset-top)]"
         aria-busy="true"
       >
         <span className="sr-only">Loading SocioQuest</span>

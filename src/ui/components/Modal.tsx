@@ -58,7 +58,7 @@ export const Modal: React.FC<ModalProps> = ({
             role="dialog"
             aria-modal="true"
             aria-labelledby={labelledBy}
-            className={`my-auto w-full ${maxWidthClass} max-h-[min(92dvh,880px)] overflow-y-auto rounded-2xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-canvas)] text-[var(--sq-ink-primary)] shadow-2xl`}
+            className={`sq-glass-sheet my-auto w-full ${maxWidthClass} max-h-[min(92dvh,880px)] overflow-y-auto rounded-2xl border border-[var(--sq-border-strong)] bg-[var(--sq-bg-canvas)] text-[var(--sq-ink-primary)] shadow-2xl`}
           >
             {children}
           </motion.div>
