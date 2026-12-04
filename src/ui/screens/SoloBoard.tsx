@@ -35,6 +35,7 @@ import { useLeaderboardStore } from '../../state/leaderboardStore'
 import { describeSlotPosition } from '../../state/soloPersistence'
 import { useThemeStore } from '../../state/themeStore'
 import { ArchivalBackdrop } from '../components/ArchivalBackdrop'
+import { usePinOverflowPlayfield } from '../components/usePinOverflowPlayfield'
 import { BrandLogo } from '../components/BrandLogo'
 import { EraRuler } from '../components/EraRuler'
 import { HeaderUtilityMenu } from '../components/HeaderUtilityMenu'
@@ -253,6 +254,8 @@ export const SoloBoard: React.FC = () => {
   const openLeaderboard = useLeaderboardStore((s) => s.openModal)
   const hydrateLeaderboard = useLeaderboardStore((s) => s.hydrateLocal)
 
+  const playShellRef = useRef<HTMLDivElement | null>(null)
+  usePinOverflowPlayfield(playShellRef, initialized)
   const [chapterMenuOpen, setChapterMenuOpen] = useState(false)
   const [keyboardSlotIndex, setKeyboardSlotIndex] = useState<number | null>(null)
   const chapterMenuRef = useRef<HTMLDivElement | null>(null)
@@ -383,7 +386,7 @@ export const SoloBoard: React.FC = () => {
   const correctCount = game.guessHistory.filter(Boolean).length
 
   return (
-    <div className="relative box-border min-h-dvh w-full max-w-full overflow-x-clip pt-[env(safe-area-inset-top)]">
+    <div className="sq-play-root relative">
       <ArchivalBackdrop />
 
       {/* Screen-reader live region announcing placement & keyboard slot changes */}
@@ -404,24 +407,24 @@ export const SoloBoard: React.FC = () => {
           collisionDetection={timelineCollisionDetection}
           onDragEnd={handleDragEnd}
         >
-          <div className="sq-board-column relative z-10 flex min-h-dvh flex-col justify-between">
+          <div ref={playShellRef} className="sq-play-shell sq-board-column relative z-10">
             {/* =============================================================== */}
             {/* TOP MINIMAL HUD (MAX 2 ROWS)                                    */}
             {/* =============================================================== */}
-            <header className="relative sm:sticky sm:top-0 z-30 border-b border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)]/92 backdrop-blur-md">
+            <header className="relative z-30 shrink-0 border-b border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)]/92 backdrop-blur-md sm:sticky sm:top-0">
               <div className="mx-auto flex max-w-6xl flex-col gap-2 sq-page-x py-2">
                 {/* Row 1: Brand + Home / Menu + Sign In + Utility Menu */}
                 <div
                   data-testid="gameplay-header-row-1"
-                  className="flex min-w-0 items-center justify-between gap-1.5 sm:gap-2"
+                  className="flex min-w-0 flex-nowrap items-center justify-between gap-1 sm:gap-2"
                 >
                   <BrandLogo onClick={() => selectDailyMode()} />
 
-                  <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                  <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                     <Link
                       href="/"
                       aria-label="Home / Menu"
-                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-primary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+                      className="sq-header-btn text-[var(--sq-ink-primary)]"
                     >
                       <Home className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-crimson)]" aria-hidden="true" />
                       <span className="sm:hidden">Home</span>
@@ -447,10 +450,11 @@ export const SoloBoard: React.FC = () => {
                 {/* Row 2: Mode/Chapter Switcher + Hearts + ScoreBar */}
                 <div
                   data-testid="gameplay-header-row-2"
-                  className="relative flex min-w-0 max-w-full flex-wrap items-center justify-between gap-2"
+                  className="relative flex min-w-0 max-w-full items-center gap-2"
                 >
+                  <div className="sq-chip-scroller">
                   <div
-                    className="inline-flex max-w-full items-center rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
+                    className="sq-mode-bar"
                     role="group"
                     aria-label="Game Mode Selector"
                   >
@@ -461,7 +465,7 @@ export const SoloBoard: React.FC = () => {
                         setKeyboardSlotIndex(null)
                         selectDailyMode()
                       }}
-                      className={`min-h-[44px] inline-flex cursor-pointer items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
+                      className={`sq-mode-tab cursor-pointer transition-colors ${
                         uiMode === 'daily'
                           ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)] shadow-xs'
                           : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
@@ -481,7 +485,7 @@ export const SoloBoard: React.FC = () => {
                         onClick={() => setChapterMenuOpen((prev) => !prev)}
                         aria-expanded={chapterMenuOpen}
                         aria-haspopup="menu"
-                        className={`min-h-[44px] inline-flex cursor-pointer items-center gap-0.5 rounded-full px-2 sm:gap-1 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${
+                        className={`sq-mode-tab cursor-pointer transition-colors ${
                           uiMode === 'chapter'
                             ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
                             : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
@@ -516,7 +520,7 @@ export const SoloBoard: React.FC = () => {
 
                     <Link
                       href="/vs-ai"
-                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+                      className="sq-mode-tab text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)]"
                     >
                       <Swords
                         className="hidden sm:inline h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-crimson)]"
@@ -527,7 +531,7 @@ export const SoloBoard: React.FC = () => {
 
                     <Link
                       href="/multiplayer"
-                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+                      className="sq-mode-tab text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)]"
                     >
                       <Users
                         className="hidden sm:inline h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
@@ -536,8 +540,9 @@ export const SoloBoard: React.FC = () => {
                       <span>Race</span>
                     </Link>
                   </div>
+                  </div>
 
-                  <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                  <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                     <Hearts
                       lives={game.lives ?? SOLO_MAX_LIVES}
                       maxLives={game.maxLives ?? SOLO_MAX_LIVES}
@@ -570,9 +575,9 @@ export const SoloBoard: React.FC = () => {
             {/* =============================================================== */}
             {/* CENTER STAGE: HORIZONTAL TIMELINE TRACK & ERA RULER             */}
             {/* =============================================================== */}
-            <main className="flex min-w-0 flex-1 flex-col justify-center py-2 sm:py-4">
+            <main className="sq-play-field">
               {/* Mode / Chapter Subtitle + Difficulty Filter */}
-              <div className="mx-auto mb-2 flex w-full min-w-0 max-w-6xl flex-wrap items-center justify-between gap-2 sq-page-x">
+              <div className="mx-auto flex w-full min-w-0 max-w-6xl flex-wrap items-center justify-between gap-2 sq-page-x">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--sq-ink-muted)]">
                   {uiMode === 'daily' ? (
                     <>

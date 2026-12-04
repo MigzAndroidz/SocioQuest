@@ -72,7 +72,7 @@ export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
       transition={{
         layout: { type: 'spring', stiffness: 360, damping: 30 },
       }}
-      className={`relative shrink-0 pt-3.5 select-none sq-no-callout ${widthClass} ${
+      className={`relative z-10 shrink-0 select-none sq-no-callout ${widthClass} ${
         isSelected ? 'sq-placed-selected' : ''
       }`}
     >
@@ -91,7 +91,25 @@ export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
         </motion.span>
       )}
 
-      <div className={`sq-placed-scene ${heightClass} ${toneClass} ${fresh ? 'sq-placed-fresh' : ''}`}>
+      <div className="pointer-events-none relative z-30 mb-1 flex justify-center">
+        <div
+          className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border font-bold tracking-tight shadow-sm ${pillClasses} ${
+            isCompacted ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[11px]'
+          }`}
+        >
+          {isSeed ? (
+            <Anchor className="h-3 w-3 shrink-0" aria-hidden="true" />
+          ) : wasCorrect ? (
+            <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
+          ) : (
+            <X className="h-3 w-3 shrink-0" aria-hidden="true" />
+          )}
+          <span>{shortDate}</span>
+          <span className="sr-only">({statusText})</span>
+        </div>
+      </div>
+
+      <div className={`sq-placed-scene relative z-0 ${heightClass} ${toneClass} ${fresh ? 'sq-placed-fresh' : ''}`}>
         <motion.div
           className="sq-placed-tilt"
           style={{ transformStyle: 'preserve-3d' }}
@@ -122,24 +140,6 @@ export const PlacedTimelineCard: React.FC<PlacedTimelineCardProps> = ({
             ease: [0.22, 0.84, 0.28, 1] as const,
           }}
         >
-          <div className="pointer-events-none absolute inset-x-0 -top-3.5 z-20 flex justify-center">
-            <div
-              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border font-bold tracking-tight shadow-sm ${pillClasses} ${
-                isCompacted ? 'px-2 py-0.5 text-[10px]' : 'px-2.5 py-0.5 text-[11px]'
-              }`}
-            >
-              {isSeed ? (
-                <Anchor className="h-3 w-3 shrink-0" aria-hidden="true" />
-              ) : wasCorrect ? (
-                <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
-              ) : (
-                <X className="h-3 w-3 shrink-0" aria-hidden="true" />
-              )}
-              <span>{shortDate}</span>
-              <span className="sr-only">({statusText})</span>
-            </div>
-          </div>
-
           <button
             type="button"
             onClick={() => onSelect?.(card)}
@@ -200,7 +200,7 @@ export const MysteryDragPreview: React.FC<{ card: HistoricalCard }> = ({
     <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--sq-accent-gold)]">
       {card.category}
     </p>
-    <p className="mt-1 line-clamp-2 text-sm font-bold leading-snug text-[var(--sq-ink-primary)]">
+    <p className="mt-1 line-clamp-3 text-sm font-bold leading-snug text-[var(--sq-ink-primary)]">
       {card.title}
     </p>
   </div>
@@ -307,7 +307,7 @@ export const DraggableMysteryCard: React.FC<DraggableMysteryCardProps> = ({
               <span className="sr-only">Drag onto a timeline slot</span>
             </div>
 
-            <div className="sq-scroll-y px-3 pb-3 pt-2">
+            <div className="sq-scroll-y px-3 pb-2 pt-1.5">
               <p className="inline-flex max-w-full items-center gap-1 rounded-full border border-[var(--sq-accent-gold)]/50 bg-[var(--sq-bg-elevated)] px-2 py-0.5 text-[10px] font-bold uppercase leading-tight tracking-wide text-[var(--sq-ink-primary)]">
                 <CategoryIcon category={card.category} className="h-3.5 w-3.5 shrink-0" />
                 <span className="line-clamp-2">{card.category}</span>

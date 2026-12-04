@@ -38,8 +38,8 @@ export const WelcomeChoice: React.FC<WelcomeChoiceProps> = ({
       className="sq-focus-target relative box-border min-h-dvh w-full overflow-x-clip pt-[env(safe-area-inset-top)] outline-none"
     >
       <ArchivalBackdrop />
-      <main className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[var(--sq-menu-max)] flex-col justify-center sq-page-x py-8 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-        <HeroBrandLogo className="mb-6" />
+      <main className="relative z-10 mx-auto flex min-h-dvh w-full max-w-[var(--sq-menu-max)] flex-col justify-center sq-page-x py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+        <HeroBrandLogo className="mb-4" />
         <h2
           id="welcome-title"
           className="font-archival-serif text-center text-xl font-bold text-[var(--sq-ink-primary)] sm:text-2xl"
@@ -56,7 +56,7 @@ export const WelcomeChoice: React.FC<WelcomeChoiceProps> = ({
         </p>
 
         <div
-          className="mx-auto mt-6 w-full max-w-sm space-y-3"
+          className="mx-auto mt-4 w-full max-w-sm space-y-3"
           role="group"
           aria-describedby="welcome-description"
         >
@@ -144,7 +144,7 @@ export const WelcomeGate: React.FC<{ children: React.ReactNode }> = ({
       >
         <span className="sr-only">Loading SocioQuest</span>
         <ArchivalBackdrop />
-        <WideLogo className="relative z-10 max-h-[180px] max-w-[420px]" />
+        <WideLogo className="relative z-10 max-h-[120px] max-w-[240px]" />
       </div>
     )
   }

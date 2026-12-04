@@ -9,6 +9,7 @@ interface HandProps {
   cards: readonly HistoricalCard[]
   selectedCardId: string | null
   disabled?: boolean
+  className?: string
   onSelectCard: (cardId: string) => void
 }
 
@@ -19,12 +20,13 @@ export const Hand: React.FC<HandProps> = ({
   cards,
   selectedCardId,
   disabled = false,
+  className = '',
   onSelectCard,
 }) => {
   if (cards.length === 0) return null
 
   return (
-    <div className="mx-auto mb-2.5 w-full max-w-2xl select-none sq-no-callout">
+    <div className={`mx-auto mb-3 w-full max-w-2xl select-none sq-no-callout ${className}`}>
       <div className="mb-1.5 flex items-center justify-between px-1 text-[11px] font-semibold text-[var(--sq-ink-muted)]">
         <span className="inline-flex items-center gap-1.5">
           <Layers className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]" aria-hidden="true" />
@@ -34,7 +36,7 @@ export const Hand: React.FC<HandProps> = ({
       </div>
 
       <div
-        className="flex min-w-0 flex-wrap gap-2"
+        className="flex min-w-0 gap-2 overflow-x-auto overscroll-x-contain sm:flex-wrap sm:overflow-visible"
         role="listbox"
         aria-label="Cards in your hand"
       >
@@ -48,7 +50,7 @@ export const Hand: React.FC<HandProps> = ({
               aria-selected={isSelected}
               disabled={disabled}
               onClick={() => onSelectCard(card.id)}
-              className={`min-h-[44px] min-w-0 flex-[1_1_9.5rem] cursor-pointer rounded-xl border px-3 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] select-none sq-no-callout ${
+              className={`h-auto min-h-[44px] w-[10.5rem] shrink-0 cursor-pointer rounded-xl border px-3 py-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] select-none sq-no-callout sm:w-auto sm:min-w-[9.5rem] sm:flex-[1_1_9.5rem] ${
                 disabled ? 'opacity-55 cursor-default' : ''
               } ${
                 isSelected
@@ -67,7 +69,7 @@ export const Hand: React.FC<HandProps> = ({
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 text-xs font-semibold leading-snug text-[var(--sq-ink-primary)] line-clamp-2">
+              <p className="mt-1 text-xs font-semibold leading-snug text-[var(--sq-ink-primary)] line-clamp-3">
                 {card.title}
               </p>
             </button>

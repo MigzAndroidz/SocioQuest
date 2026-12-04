@@ -20,7 +20,7 @@ export const WideLogo: React.FC<WideLogoProps> = ({
     width={1536}
     height={1024}
     draggable={false}
-    className={`h-auto w-full object-contain ${className}`}
+    className={`h-auto w-auto max-w-full object-contain ${className}`}
   />
 )
 
@@ -61,7 +61,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       <button
         type="button"
         onClick={onClick}
-        className={`inline-flex min-h-[44px] cursor-pointer items-center rounded-lg px-1 py-0.5 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${className}`}
+        className={`inline-flex h-11 min-h-[44px] cursor-pointer items-center rounded-lg px-1 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)] ${className}`}
       >
         {inner}
       </button>
@@ -81,10 +81,10 @@ export const HeroBrandLogo: React.FC<HeroBrandLogoProps> = ({
   <div
     className={`flex w-full flex-col items-center justify-center text-center select-none ${className}`}
   >
-    <h1 className="w-full max-w-[420px]">
+    <h1 className="w-full max-w-[300px]">
       <WideLogo
         alt="SocioQuest"
-        className="mx-auto max-h-[168px] sm:max-h-[210px]"
+        className="mx-auto max-h-[112px] max-w-[200px] sm:max-h-[156px] sm:max-w-[280px]"
       />
     </h1>
     <div className="mt-2 flex items-center gap-2.5">

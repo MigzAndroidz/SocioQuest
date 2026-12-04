@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import {
@@ -43,6 +43,7 @@ import { describeSlotPosition, formatShortDate } from '../../state/soloPersisten
 import { useThemeStore } from '../../state/themeStore'
 import { useVersusAiStore } from '../../state/versusAiStore'
 import { ArchivalBackdrop } from '../components/ArchivalBackdrop'
+import { usePinOverflowPlayfield } from '../components/usePinOverflowPlayfield'
 import { BrandLogo } from '../components/BrandLogo'
 import { DraggableMysteryCard } from '../components/Card'
 import {
@@ -79,6 +80,87 @@ function formatMs(ms: number): string {
   return `${secs}s`
 }
 
+function DifficultyChips({
+  aiSkill,
+  onSelect,
+}: {
+  aiSkill: AiSkill
+  onSelect: (skill: AiSkill) => void
+}) {
+  return (
+    <div
+      className="inline-flex shrink-0 items-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)]"
+      role="group"
+      aria-label="AI Difficulty"
+    >
+      {SKILL_OPTIONS.map((opt) => {
+        const active = aiSkill === opt.value
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            onClick={() => onSelect(opt.value)}
+            className={`h-11 min-h-[44px] cursor-pointer rounded-full px-3 text-[11px] font-semibold transition-colors ${
+              active
+                ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)]'
+                : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
+            }`}
+          >
+            {opt.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function ChapterChips({
+  chapterFilter,
+  onSelect,
+}: {
+  chapterFilter: ChapterId | null
+  onSelect: (chapter: ChapterId | null) => void
+}) {
+  return (
+    <div
+      className="inline-flex shrink-0 items-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)]"
+      role="group"
+      aria-label="Chapter Deck Scope"
+    >
+      {CHAPTERS.map((ch) => {
+        const active = chapterFilter === ch.chapter
+        return (
+          <button
+            key={ch.chapter}
+            type="button"
+            onClick={() => onSelect(ch.chapter as ChapterId)}
+            title={`Chapter ${ch.chapter}: ${ch.title} (${ch.eraSpan})`}
+            className={`h-11 min-h-[44px] cursor-pointer rounded-full px-3 text-[11px] font-semibold transition-colors ${
+              active
+                ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
+                : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
+            }`}
+          >
+            Ch. {ch.chapter}
+          </button>
+        )
+      })}
+      <button
+        type="button"
+        onClick={() => onSelect(null)}
+        title="Quick Blitz: 12 curated cards across all 4 chapters"
+        className={`h-11 min-h-[44px] cursor-pointer rounded-full px-3 text-[11px] font-semibold transition-colors ${
+          chapterFilter === null
+            ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
+            : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
+        }`}
+      >
+        Quick Blitz
+      </button>
+    </div>
+  )
+}
+
 export const VsAiBoard: React.FC = () => {
   const reducedMotion = useReducedMotion()
   const {
@@ -108,6 +190,8 @@ export const VsAiBoard: React.FC = () => {
   const { theme, hydrateTheme, toggleTheme } = useThemeStore()
   const openLeaderboard = useLeaderboardStore((s) => s.openModal)
   const hydrateLeaderboard = useLeaderboardStore((s) => s.hydrateLocal)
+  const playShellRef = useRef<HTMLDivElement | null>(null)
+  usePinOverflowPlayfield(playShellRef, initialized)
   const [keyboardSlotIndex, setKeyboardSlotIndex] = useState<number | null>(null)
   const [configExpanded, setConfigExpanded] = useState(false)
 
@@ -227,7 +311,7 @@ export const VsAiBoard: React.FC = () => {
   }, [initMatch])
 
   return (
-    <div className="relative box-border min-h-dvh w-full max-w-full overflow-x-clip pt-[env(safe-area-inset-top)]">
+    <div className="sq-play-root relative">
       <ArchivalBackdrop />
 
       <div
@@ -247,24 +331,24 @@ export const VsAiBoard: React.FC = () => {
           collisionDetection={timelineCollisionDetection}
           onDragEnd={handleDragEnd}
         >
-          <div className="sq-board-column relative z-10 flex min-h-dvh flex-col justify-between">
+          <div ref={playShellRef} className="sq-play-shell sq-board-column relative z-10">
             {/* ============================================================= */}
             {/* TOP MINIMAL HUD (MAX 2 ROWS)                                  */}
             {/* ============================================================= */}
-            <header className="relative sm:sticky sm:top-0 z-30 border-b border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)]/92 backdrop-blur-md">
+            <header className="relative z-30 shrink-0 border-b border-[var(--sq-border-subtle)] bg-[var(--sq-bg-canvas)]/92 backdrop-blur-md sm:sticky sm:top-0">
               <div className="mx-auto flex max-w-6xl flex-col gap-2 sq-page-x py-2 lg:flex-row lg:items-center lg:justify-between">
                 {/* Row 1: Brand + Home / Menu + Sign In + Utility Menu */}
                 <div
                   data-testid="gameplay-header-row-1"
-                  className="flex items-center justify-between gap-1.5 sm:gap-2 lg:flex-1"
+                  className="flex min-w-0 flex-nowrap items-center justify-between gap-1 sm:gap-2 lg:flex-1"
                 >
                   <BrandLogo subtitle="2-Player AI Race" />
 
-                  <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                  <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                     <Link
                       href="/"
                       aria-label="Home / Menu"
-                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-primary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)]"
+                      className="sq-header-btn text-[var(--sq-ink-primary)]"
                     >
                       <Home className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-crimson)]" aria-hidden="true" />
                       <span className="sm:hidden">Home</span>
@@ -284,52 +368,51 @@ export const VsAiBoard: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Row 2: Play Modes + New Race + Optional Results */}
+                {/* Row 2: modes, and on phones the difficulty and chapter chips */}
                 <div
                   data-testid="gameplay-header-row-2"
-                  className="flex min-w-0 max-w-full flex-wrap items-center justify-between gap-2"
+                  className="flex min-w-0 max-w-full items-center gap-2"
                 >
-                  <nav
-                    aria-label="Play Modes"
-                    className="inline-flex max-w-full items-center rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
-                  >
-                    <Link
-                      href="/play"
-                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)]"
-                    >
-                      <Calendar
-                        className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
-                        aria-hidden="true"
-                      />
-                      <span className="sm:hidden">Solo</span>
-                      <span className="hidden sm:inline">Daily / Chapters</span>
-                    </Link>
-                    <span className="min-h-[44px] inline-flex items-center gap-1 rounded-full bg-[var(--sq-ink-primary)] px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-bg-canvas)] shadow-xs">
-                      <Swords
-                        className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
-                        aria-hidden="true"
-                      />
-                      <span>Vs AI</span>
-                    </span>
-                    <Link
-                      href="/multiplayer"
-                      className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)]"
-                    >
-                      <Users
-                        className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
-                        aria-hidden="true"
-                      />
-                      <span>Race</span>
-                    </Link>
-                  </nav>
+                  <div className="sq-chip-scroller">
+                    <nav aria-label="Play Modes" className="sq-mode-bar">
+                      <Link
+                        href="/play"
+                        className="sq-mode-tab text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)]"
+                      >
+                        <Calendar
+                          className="hidden h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)] sm:inline"
+                          aria-hidden="true"
+                        />
+                        <span className="sm:hidden">Solo</span>
+                        <span className="hidden sm:inline">Daily / Chapters</span>
+                      </Link>
+                      <span className="sq-mode-tab bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)] shadow-xs">
+                        <Swords
+                          className="hidden h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)] sm:inline"
+                          aria-hidden="true"
+                        />
+                        <span>Vs AI</span>
+                      </span>
+                      <Link
+                        href="/multiplayer"
+                        className="sq-mode-tab text-[var(--sq-ink-secondary)] transition-colors hover:text-[var(--sq-ink-primary)]"
+                      >
+                        <Users
+                          className="hidden h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)] sm:inline"
+                          aria-hidden="true"
+                        />
+                        <span>Race</span>
+                      </Link>
+                    </nav>
+                  </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                     {game.status === 'finished' && (
                       <button
                         type="button"
                         onClick={() => setShowResults(true)}
                         aria-label="Open match results"
-                        className="min-h-[44px] min-w-[44px] inline-flex cursor-pointer items-center justify-center gap-1 rounded-full bg-[var(--sq-accent-gold)] px-2.5 sm:px-3 py-1 text-xs font-bold text-[var(--sq-accent-gold-ink)] shadow-xs hover:opacity-90"
+                        className="inline-flex h-11 min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1 rounded-full bg-[var(--sq-accent-gold)] px-2.5 text-xs font-bold text-[var(--sq-accent-gold-ink)] shadow-xs hover:opacity-90 sm:px-3"
                       >
                         <Trophy className="h-4 w-4" aria-hidden="true" />
                         <span className="hidden sm:inline">Results</span>
@@ -339,7 +422,7 @@ export const VsAiBoard: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleStartNewRace}
-                      className="min-h-[44px] inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-primary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)]"
+                      className="sq-header-btn text-[var(--sq-ink-primary)]"
                     >
                       <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                       <span>New Race</span>
@@ -352,87 +435,30 @@ export const VsAiBoard: React.FC = () => {
             {/* ============================================================= */}
             {/* RACE CONFIG BAR & 2-PLAYER HAND RACE SCOREBOARD               */}
             {/* ============================================================= */}
-            <div className="mx-auto mt-3 w-full min-w-0 max-w-6xl space-y-3 sq-page-x">
+            <div className="sq-play-field">
               {showSelectors ? (
                 <>
-                  {/* AI Difficulty + Chapter Filter Strip */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div
-                      className="inline-flex flex-wrap items-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)] p-0.5"
-                      role="group"
-                      aria-label="AI Difficulty"
-                    >
-                      {SKILL_OPTIONS.map((opt) => {
-                        const active = aiSkill === opt.value
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            onClick={() => {
-                              setConfigExpanded(false)
-                              setAiSkill(opt.value)
-                            }}
-                            className={`min-h-[44px] cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
-                              active
-                                ? 'bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)]'
-                                : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        )
-                      })}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <div
-                        className="inline-flex flex-wrap items-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-elevated)] p-0.5"
-                        role="group"
-                        aria-label="Chapter Deck Scope"
-                      >
-                        {CHAPTERS.map((ch) => {
-                          const active = chapterFilter === ch.chapter
-                          return (
-                            <button
-                              key={ch.chapter}
-                              type="button"
-                              onClick={() => {
-                                setConfigExpanded(false)
-                                setChapterFilter(ch.chapter as ChapterId)
-                              }}
-                              title={`Chapter ${ch.chapter}: ${ch.title} (${ch.eraSpan})`}
-                              className={`min-h-[44px] cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
-                                active
-                                  ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
-                                  : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
-                              }`}
-                            >
-                              Ch. {ch.chapter}
-                            </button>
-                          )
-                        })}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setConfigExpanded(false)
-                            setChapterFilter(null)
-                          }}
-                          title="Quick Blitz: 12 curated cards across all 4 chapters"
-                              className={`min-h-[44px] cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
-                            chapterFilter === null
-                              ? 'bg-[var(--sq-accent-crimson)] text-white shadow-xs'
-                              : 'text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]'
-                          }`}
-                        >
-                          Quick Blitz
-                        </button>
-                      </div>
-
+                  <div className="mx-auto flex w-full min-w-0 max-w-6xl items-center gap-2 overflow-x-auto overscroll-x-contain sq-page-x sm:flex-wrap sm:justify-between sm:overflow-visible">
+                    <DifficultyChips
+                      aiSkill={aiSkill}
+                      onSelect={(skill) => {
+                        setConfigExpanded(false)
+                        setAiSkill(skill)
+                      }}
+                    />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <ChapterChips
+                        chapterFilter={chapterFilter}
+                        onSelect={(chapter) => {
+                          setConfigExpanded(false)
+                          setChapterFilter(chapter)
+                        }}
+                      />
                       {hasMatchStarted && (
                         <button
                           type="button"
                           onClick={() => setConfigExpanded(false)}
-                          className="min-h-[44px] cursor-pointer rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-3 py-1 text-[11px] font-semibold text-[var(--sq-ink-secondary)] hover:border-[var(--sq-accent-gold)]"
+                          className="h-11 min-h-[44px] cursor-pointer rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-3 text-[11px] font-semibold text-[var(--sq-ink-secondary)] hover:border-[var(--sq-accent-gold)]"
                         >
                           Done
                         </button>
@@ -440,8 +466,7 @@ export const VsAiBoard: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Active Chapter / Mode Description Banner */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--sq-ink-muted)]">
+                  <div className="sq-chapter-banner mx-auto flex w-full min-w-0 max-w-6xl flex-wrap items-center justify-between gap-2 sq-page-x text-xs text-[var(--sq-ink-muted)]">
                     <p className="min-w-0 leading-snug">
                       {activeChapterMeta ? (
                         <>
@@ -466,6 +491,7 @@ export const VsAiBoard: React.FC = () => {
                 </>
               ) : (
                 /* Compact 1-row summary bar once match starts */
+                <div className="mx-auto w-full min-w-0 max-w-6xl sq-page-x">
                 <div
                   data-testid="vsai-config-summary"
                   className="flex items-center justify-between gap-2 rounded-xl border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)]/90 px-3 py-1 text-xs shadow-2xs"
@@ -494,13 +520,14 @@ export const VsAiBoard: React.FC = () => {
                     <span>Change</span>
                   </button>
                 </div>
+                </div>
               )}
 
               {/* 2-Player Side-by-Side Scoreboard */}
-              <div className="mx-auto grid w-full max-w-3xl grid-cols-2 gap-2">
+              <div className="mx-auto grid w-full max-w-3xl grid-cols-2 gap-2 sq-page-x">
                 {/* Human Player Card */}
                 <div
-                  className={`flex min-w-0 items-center justify-between gap-2 rounded-xl border p-2.5 sm:px-3.5 sm:py-2.5 transition-all ${
+                  className={`flex min-w-0 items-center justify-between gap-2 rounded-xl border p-2 sm:p-3 transition-all ${
                     (human?.streak ?? 0) >= 2
                       ? 'border-[var(--sq-accent-emerald)]/70 bg-[var(--sq-bg-surface)] ring-2 ring-[var(--sq-accent-emerald)]/30 shadow-[0_0_16px_rgba(22,163,74,0.24)]'
                       : isHumanTurn
@@ -514,7 +541,7 @@ export const VsAiBoard: React.FC = () => {
                     </span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1">
-                        <span className="truncate text-xs font-bold text-[var(--sq-ink-primary)]">
+                        <span className="line-clamp-2 w-full min-w-0 text-xs font-bold leading-snug text-[var(--sq-ink-primary)]">
                           {human?.name ?? 'You'}
                         </span>
                         {(human?.streak ?? 0) >= 2 && (
@@ -549,7 +576,7 @@ export const VsAiBoard: React.FC = () => {
 
                 {/* AI Opponent Card */}
                 <div
-                  className={`flex min-w-0 items-center justify-between gap-2 rounded-xl border p-2.5 sm:px-3.5 sm:py-2.5 transition-all ${
+                  className={`flex min-w-0 items-center justify-between gap-2 rounded-xl border p-2 sm:p-3 transition-all ${
                     aiThinking
                       ? 'border-[var(--sq-accent-crimson)] bg-[var(--sq-bg-surface)] ring-2 ring-[var(--sq-accent-crimson)]/25 shadow-xs'
                       : 'border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)]/80'
@@ -561,7 +588,7 @@ export const VsAiBoard: React.FC = () => {
                     </span>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1">
-                        <span className="truncate text-xs font-bold text-[var(--sq-ink-primary)]">
+                        <span className="line-clamp-2 w-full min-w-0 text-xs font-bold leading-snug text-[var(--sq-ink-primary)]">
                           {ai?.name ?? 'AI Opponent'}
                         </span>
                         {aiThinking && (
@@ -600,12 +627,11 @@ export const VsAiBoard: React.FC = () => {
                   </div>
                 </div>
               </div>
-            </div>
 
             {/* ============================================================= */}
             {/* CENTER: SHARED TIMELINE TRACK & ERA RULER                     */}
             {/* ============================================================= */}
-            <main className="flex min-w-0 flex-1 flex-col justify-center py-2 sm:py-4">
+            <main className="contents">
               <Timeline
                 timeline={game.timeline}
                 canPlace={canPlace}
@@ -630,13 +656,14 @@ export const VsAiBoard: React.FC = () => {
                 onClose={() => inspectCard(null)}
               />
             </main>
+            </div>
 
             {/* ============================================================= */}
             {/* BOTTOM: FEEDBACK STRIP, 4-CARD HAND & DRAGGABLE MYSTERY CARD  */}
             {/* ============================================================= */}
             <section
               aria-label="Your Hand and Active Card"
-              className="relative z-20 mx-auto w-full min-w-0 max-w-3xl sq-page-x pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pt-2 sm:pb-6"
+              className="sq-play-tray relative z-20 mx-auto w-full min-w-0 max-w-6xl sq-page-x pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:pb-3"
             >
               <AnimatePresence mode="wait">
                 {lastFeedback && (
@@ -725,20 +752,25 @@ export const VsAiBoard: React.FC = () => {
                 </div>
               ) : (
                 <>
-                  <Hand
-                    cards={human?.hand ?? []}
-                    selectedCardId={activeCard?.id ?? null}
-                    disabled={!canPlace}
-                    onSelectCard={(id) => selectCard(id)}
-                  />
-                  {activeCard && (
-                    <DraggableMysteryCard
-                      card={activeCard}
+                  <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-center lg:gap-4">
+                    <Hand
+                      cards={human?.hand ?? []}
+                      selectedCardId={activeCard?.id ?? null}
                       disabled={!canPlace}
-                      keyboardActive={keyboardSlotIndex !== null}
-                      onToggleKeyboardPicker={handleToggleKeyboardPicker}
+                      className="mb-0 lg:max-w-none lg:flex-1"
+                      onSelectCard={(id) => selectCard(id)}
                     />
-                  )}
+                    {activeCard && (
+                      <div className="mx-auto w-full max-w-[var(--sq-mystery-card)] shrink-0 lg:mx-0">
+                        <DraggableMysteryCard
+                          card={activeCard}
+                          disabled={!canPlace}
+                          keyboardActive={keyboardSlotIndex !== null}
+                          onToggleKeyboardPicker={handleToggleKeyboardPicker}
+                        />
+                      </div>
+                    )}
+                  </div>
                 </>
               )}
             </section>

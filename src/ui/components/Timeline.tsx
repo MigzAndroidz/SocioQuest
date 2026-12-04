@@ -243,14 +243,14 @@ export const Timeline: React.FC<TimelineProps> = ({
         /* Horizontal scroll track with glowing line and smooth auto-scroll */
         <div
           ref={scrollRef}
-          className="timeline-scroll relative w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-2xl py-1.5 sm:py-2"
+          className="timeline-scroll relative w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-2xl py-2"
         >
-          <div className="mx-auto flex w-max items-center px-3 py-3 sm:px-6 sm:py-4">
+          <div className="mx-auto flex w-max items-center px-3 py-2 sm:px-4">
             <div className="relative flex items-center gap-2.5 sm:gap-3">
               {/* Glowing horizontal track line */}
               <div
                 aria-hidden="true"
-                className="sq-timeline-line pointer-events-none absolute left-4 right-4 top-[calc(50%+6px)] h-[2px] -translate-y-1/2"
+                className="sq-timeline-line pointer-events-none absolute left-4 right-4 top-[calc(50%+12px)] h-[2px] -translate-y-1/2"
               />
 
               <Slot
