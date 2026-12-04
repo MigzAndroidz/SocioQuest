@@ -79,3 +79,159 @@ select:focus-visible,
 .sq-focus-target:focus-visible {
   outline: none;
 }
+
+/* Header actions share one 44px height and one padding step. */
+.sq-header-btn {
+  display: inline-flex;
+  height: 2.75rem;
+  min-height: 2.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding-inline: 0.5rem;
+  border-radius: 9999px;
+  border: 1px solid var(--sq-border-subtle);
+  background: var(--sq-bg-surface);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 1px 1px rgba(30, 41, 59, 0.05);
+}
+
+@media (min-width: 640px) {
+  .sq-header-btn {
+    padding-inline: 0.75rem;
+    font-size: 0.75rem;
+  }
+}
+
+.sq-header-btn:hover {
+  border-color: var(--sq-accent-gold);
+}
+
+.sq-header-icon {
+  width: 2.75rem;
+  padding-inline: 0;
+}
+
+.sq-mode-bar {
+  display: inline-flex;
+  height: 2.75rem;
+  max-width: 100%;
+  flex-shrink: 0;
+  align-items: stretch;
+  border-radius: 9999px;
+  border: 1px solid var(--sq-border-strong);
+  background: var(--sq-bg-elevated);
+  padding: 0;
+  box-shadow: 0 1px 1px rgba(30, 41, 59, 0.05);
+}
+
+.sq-mode-tab {
+  display: inline-flex;
+  height: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 9999px;
+  padding-inline: 0.5rem;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .sq-mode-tab {
+    gap: 0.375rem;
+    padding-inline: 0.75rem;
+    font-size: 0.75rem;
+  }
+}
+
+/* Phone chip rows scroll inside the bar. The page itself does not. */
+.sq-chip-scroller {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.sq-chip-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .sq-chip-scroller {
+    flex: 0 1 auto;
+    overflow: visible;
+  }
+}
+
+/* Phone: header, scrolling play field, tray. Tall phones keep the tray
+   directly under the timeline; short phones shrink the play field so the
+   card to place stays on screen. Desktop is ordinary document flow. */
+.sq-play-root {
+  box-sizing: border-box;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  padding-top: env(safe-area-inset-top);
+}
+
+.sq-play-shell {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.sq-play-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+
+@media (max-width: 639px) {
+  .sq-play-root {
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+
+  .sq-play-shell {
+    display: grid;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, max-content) auto;
+    align-content: start;
+    overflow: hidden;
+  }
+
+  .sq-play-field {
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+/* Only when the phone board is taller than the screen: the middle
+   scrolls and the hand stays on screen. Short boards stay packed. */
+@media (max-width: 639px) {
+  .sq-play-pin {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    align-content: stretch;
+  }
+}
+

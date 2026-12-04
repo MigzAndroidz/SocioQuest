@@ -98,7 +98,7 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({
             type="button"
             onClick={() => openAuthModal('signin')}
             aria-label="Sign in to save progress and verified leaderboard badge"
-            className="inline-flex h-11 cursor-pointer items-center gap-1 rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-surface)] px-2 sm:px-3.5 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-primary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+            className="sq-header-btn cursor-pointer text-[var(--sq-ink-primary)]"
           >
             <LogIn
               className="h-3.5 w-3.5 text-[var(--sq-accent-gold)]"

@@ -70,7 +70,7 @@ export const HeaderUtilityMenu: React.FC<HeaderUtilityMenuProps> = ({
           onClick={onOpenLeaderboard}
           aria-label="Open Leaderboard"
           title="Leaderboard"
-          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-accent-gold)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+          className="sq-header-btn sq-header-icon cursor-pointer text-[var(--sq-accent-gold)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
         >
           <Award className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -88,7 +88,7 @@ export const HeaderUtilityMenu: React.FC<HeaderUtilityMenuProps> = ({
           title={
             theme === 'dark' ? 'Light Parchment Theme' : 'Dark Archival Theme'
           }
-          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)] hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+          className="sq-header-btn sq-header-icon cursor-pointer text-[var(--sq-ink-secondary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)] hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
         >
           {theme === 'dark' ? (
             <Sun className="h-4 w-4 text-[var(--sq-accent-gold)]" />
@@ -102,7 +102,7 @@ export const HeaderUtilityMenu: React.FC<HeaderUtilityMenuProps> = ({
           onClick={onOpenHowToPlay}
           aria-label="How to Play"
           title="How to Play"
-          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)] hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+          className="sq-header-btn sq-header-icon cursor-pointer text-[var(--sq-ink-secondary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)] hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
         >
           <HelpCircle className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -117,7 +117,7 @@ export const HeaderUtilityMenu: React.FC<HeaderUtilityMenuProps> = ({
           aria-expanded={open}
           aria-haspopup="menu"
           aria-label="More options"
-          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] text-[var(--sq-ink-secondary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)] hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
+          className="sq-header-btn sq-header-icon cursor-pointer text-[var(--sq-ink-secondary)] shadow-2xs transition-colors hover:border-[var(--sq-accent-gold)] hover:text-[var(--sq-ink-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sq-accent-gold)]"
         >
           <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
         </button>

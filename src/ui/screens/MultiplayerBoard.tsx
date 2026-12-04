@@ -312,7 +312,7 @@ export const MultiplayerBoard: React.FC = () => {
                 <Link
                   href="/"
                   aria-label="Home / Menu"
-                  className="min-h-[44px] inline-flex items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-primary)] shadow-2xs hover:border-[var(--sq-accent-gold)]"
+                  className="sq-header-btn text-[var(--sq-ink-primary)]"
                 >
                   <Home className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-crimson)]" aria-hidden="true" />
                   <span className="sm:hidden">Home</span>
@@ -337,13 +337,10 @@ export const MultiplayerBoard: React.FC = () => {
               data-testid="gameplay-header-row-2"
               className="flex min-w-0 max-w-full flex-wrap items-center justify-between gap-2"
             >
-              <nav
-                aria-label="Play Modes"
-                className="inline-flex max-w-full items-center rounded-full border border-[var(--sq-border-strong)] bg-[var(--sq-bg-elevated)] p-0.5 shadow-2xs"
-              >
+              <nav aria-label="Play Modes" className="sq-mode-bar">
                 <Link
                   href="/play"
-                  className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]"
+                  className="sq-mode-tab text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]"
                 >
                   <Calendar
                     className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
@@ -353,7 +350,7 @@ export const MultiplayerBoard: React.FC = () => {
                 </Link>
                 <Link
                   href="/vs-ai"
-                  className="min-h-[44px] inline-flex items-center gap-1 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]"
+                  className="sq-mode-tab text-[var(--sq-ink-secondary)] hover:text-[var(--sq-ink-primary)]"
                 >
                   <Swords
                     className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-crimson)]"
@@ -361,7 +358,7 @@ export const MultiplayerBoard: React.FC = () => {
                   />
                   <span>Vs AI</span>
                 </Link>
-                <span className="min-h-[44px] inline-flex items-center gap-1 rounded-full bg-[var(--sq-ink-primary)] px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-bg-canvas)] shadow-xs">
+                <span className="sq-mode-tab bg-[var(--sq-ink-primary)] text-[var(--sq-bg-canvas)] shadow-xs">
                   <Users
                     className="h-3.5 w-3.5 shrink-0 text-[var(--sq-accent-gold)]"
                     aria-hidden="true"
@@ -375,7 +372,7 @@ export const MultiplayerBoard: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void leaveRoom()}
-                  className="min-h-[44px] inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--sq-border-subtle)] bg-[var(--sq-bg-surface)] px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap text-[var(--sq-accent-crimson)] hover:border-[var(--sq-accent-crimson)]"
+                  className="sq-header-btn cursor-pointer text-[var(--sq-accent-crimson)]"
                 >
                   <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>Leave</span>
