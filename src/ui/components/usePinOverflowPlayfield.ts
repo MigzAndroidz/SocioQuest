@@ -34,7 +34,7 @@ export function usePinOverflowPlayfield(
       const card = field?.querySelector('[data-result]')
       if (!(field instanceof HTMLElement) || !(card instanceof HTMLElement)) return
       const delta =
-        card.getBoundingClientRect().top - field.getBoundingClientRect().top - 4
+        card.getBoundingClientRect().top - field.getBoundingClientRect().top - 12
       if (Math.abs(delta) > 4) field.scrollTop += delta
     }
 

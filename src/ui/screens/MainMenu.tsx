@@ -57,7 +57,7 @@ export const MainMenu: React.FC = () => {
   }
 
   return (
-    <div className="relative box-border min-h-dvh w-full max-w-full overflow-x-clip pt-[env(safe-area-inset-top)]">
+    <div className="sq-felt relative box-border min-h-dvh w-full max-w-full overflow-x-clip pt-[env(safe-area-inset-top)]">
       <ArchivalBackdrop />
 
       <div className="relative z-10 flex min-h-dvh flex-col justify-between sq-page-x pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:py-6">

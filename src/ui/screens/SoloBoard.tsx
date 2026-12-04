@@ -386,7 +386,7 @@ export const SoloBoard: React.FC = () => {
   const correctCount = game.guessHistory.filter(Boolean).length
 
   return (
-    <div className="sq-play-root relative">
+    <div className="sq-felt sq-play-root relative">
       <ArchivalBackdrop />
 
       {/* Screen-reader live region announcing placement & keyboard slot changes */}

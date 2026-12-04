@@ -50,6 +50,19 @@
   --sq-safe-x-end: max(var(--sq-space-page), env(safe-area-inset-right));
   --sq-safe-top: max(0.5rem, env(safe-area-inset-top));
   --sq-safe-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+
+  /* Tabletop layer. Navy felt under the existing parchment faces.
+     These do not replace the light or dark theme tokens above. */
+  --sq-felt: #10182a;
+  --sq-felt-deep: #070b16;
+  --sq-felt-nap: #1a2742;
+  --sq-felt-ink: #f6f0e4;
+  --sq-felt-ink-muted: #d9ccb4;
+  --sq-felt-lamp: rgba(212, 168, 79, 0.34);
+  --sq-felt-vignette: rgba(4, 7, 14, 0.78);
+  --sq-frame-gold: #e0b84a;
+  --sq-frame-gold-deep: #7a5a16;
+  --sq-card-back: #152033;
 }
 
 [data-theme='dark'] {

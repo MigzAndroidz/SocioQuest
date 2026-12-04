@@ -311,7 +311,7 @@ export const VsAiBoard: React.FC = () => {
   }, [initMatch])
 
   return (
-    <div className="sq-play-root relative">
+    <div className="sq-felt sq-play-root relative">
       <ArchivalBackdrop />
 
       <div
@@ -524,7 +524,7 @@ export const VsAiBoard: React.FC = () => {
               )}
 
               {/* 2-Player Side-by-Side Scoreboard */}
-              <div className="mx-auto grid w-full max-w-3xl grid-cols-2 gap-2 sq-page-x">
+              <div className="sq-scoreboard mx-auto grid w-full max-w-3xl grid-cols-2 gap-2 sq-page-x">
                 {/* Human Player Card */}
                 <div
                   className={`flex min-w-0 items-center justify-between gap-2 rounded-xl border p-2 sm:p-3 transition-all ${
