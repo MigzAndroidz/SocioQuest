@@ -1,6 +1,7 @@
 export * from './types'
 export * from './rng'
 export * from './deck'
+export * from './commitPick'
 export * from './rules'
 export * from './ai'
 export * from './modes/solo'

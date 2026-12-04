@@ -1,8 +1,13 @@
 import { getDateSortKey } from './deck'
+import { verifySealedPick } from './commitPick'
 import {
   advanceDuelRound,
   createMultiplayerGameState,
+  lockDuelCommit,
+  openDuelPick,
   submitDuelPick,
+  unlockDuelCommit,
+  applyPaunahanMoveStep,
 } from './modes/multiplayer'
 import { applySoloMoveStep, createSoloGameState } from './modes/solo'
 import {
@@ -137,7 +142,7 @@ export function applyMove(state: GameState, action: MoveAction): GameState {
     throw new Error(`Cannot apply move when game status is "${state.status}".`)
   }
 
-  if (state.mode === 'multiplayer') {
+  if (state.mode === 'multiplayer' && state.multiplayerVariant !== 'paunahan') {
     const nowMs = action.nowMs ?? state.updatedAt + 1
     return submitDuelPick(state, {
       playerId: action.playerId,
@@ -217,6 +222,8 @@ export function applyMove(state: GameState, action: MoveAction): GameState {
       return applySoloMoveStep(state, resolution)
     case 'versus-ai':
       return applyVersusAiMoveStep(state, resolution)
+    case 'multiplayer':
+      return applyPaunahanMoveStep(state, resolution)
     default: {
       throw new Error(`Unsupported game mode: ${String(state.mode)}`)
     }
@@ -301,6 +308,27 @@ export function processHostMoveIntent(
     }
   }
 
+  if (state.multiplayerVariant === 'paunahan') {
+    try {
+      return {
+        accepted: true,
+        state: applyMove(state, {
+          type: 'PLACE_CARD',
+          playerId: intent.playerId,
+          cardId: intent.cardId,
+          slotIndex: intent.slotIndex,
+          nowMs,
+        }),
+      }
+    } catch (err) {
+      return {
+        accepted: false,
+        reason: err instanceof Error ? err.message : 'Invalid race move.',
+        state,
+      }
+    }
+  }
+
   try {
     const nextState = submitDuelPick(state, {
       playerId: intent.playerId,
@@ -317,6 +345,100 @@ export function processHostMoveIntent(
     return {
       accepted: false,
       reason: err instanceof Error ? err.message : 'Invalid move intent.',
+      state,
+    }
+  }
+}
+
+export interface CommitMoveIntent {
+  type: 'LOCK' | 'UNLOCK' | 'OPEN'
+  playerId: string
+  cardId: string
+  roundNumber?: number
+  commitHash?: string
+  slotIndex?: number
+  nonce?: string
+}
+
+/**
+ * Host gate for commit-reveal. LOCK and UNLOCK never carry a slot.
+ * OPEN is rejected when the hash does not match the sealed pick.
+ */
+export async function adjudicateCommitIntent(
+  state: GameState,
+  hostId: string,
+  intent: CommitMoveIntent,
+  nowMs: number
+): Promise<HostMoveAdjudication> {
+  if (state.mode !== 'multiplayer' || state.multiplayerVariant === 'paunahan') {
+    return {
+      accepted: false,
+      reason: 'Commit-reveal is only used for the same-card duel.',
+      state,
+    }
+  }
+  const host = state.players.find((player) => player.id === hostId)
+  if (!host?.isHost) {
+    return {
+      accepted: false,
+      reason: `Player "${hostId}" is not authorized as host.`,
+      state,
+    }
+  }
+
+  try {
+    if (intent.type === 'LOCK') {
+      if (!intent.commitHash) {
+        return { accepted: false, reason: 'Lock is missing a commit hash.', state }
+      }
+      return {
+        accepted: true,
+        state: lockDuelCommit(state, {
+          playerId: intent.playerId,
+          cardId: intent.cardId,
+          commitHash: intent.commitHash,
+          nowMs,
+        }),
+      }
+    }
+    if (intent.type === 'UNLOCK') {
+      return {
+        accepted: true,
+        state: unlockDuelCommit(state, { playerId: intent.playerId, nowMs }),
+      }
+    }
+    const sealed = state.submissions?.[intent.playerId]
+    if (
+      intent.slotIndex === undefined ||
+      !intent.nonce ||
+      !sealed?.commitHash ||
+      !(await verifySealedPick(
+        sealed.commitHash,
+        state.roundNumber ?? intent.roundNumber ?? 1,
+        intent.playerId,
+        intent.slotIndex,
+        intent.nonce
+      ))
+    ) {
+      return {
+        accepted: false,
+        reason: 'Opened pick does not match the sealed commit.',
+        state,
+      }
+    }
+    return {
+      accepted: true,
+      state: openDuelPick(state, {
+        playerId: intent.playerId,
+        cardId: intent.cardId,
+        slotIndex: intent.slotIndex,
+        nowMs,
+      }),
+    }
+  } catch (err) {
+    return {
+      accepted: false,
+      reason: err instanceof Error ? err.message : 'Invalid sealed pick.',
       state,
     }
   }

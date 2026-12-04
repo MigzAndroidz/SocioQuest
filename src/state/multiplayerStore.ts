@@ -2,16 +2,21 @@
 
 import { create } from 'zustand'
 import {
+  adjudicateCommitIntent,
   applyDuelRoundTimeout,
   computePlayerAccuracy,
   createGame,
   DUEL_ROUND_DURATION_MS,
+  DUEL_UNDO_WINDOW_MS,
+  makePickNonce,
   markPlayerDisconnected,
+  maybeBeginDuelUnsealing,
   processHostMoveIntent,
   pruneExpiredDisconnects,
   rankDuelPlayers,
   reconnectPlayerByNickname,
   sanitizeDuelStateForBroadcast,
+  sealPick,
   type ChapterId,
   type GameState,
   type HistoricalCard,
@@ -44,10 +49,14 @@ interface MultiplayerStore {
   localSectionCode: string
   isHost: boolean
   chapterFilter: ChapterId | null
+  matchVariant: 'same-card' | 'paunahan'
   participants: RoomParticipant[]
   game: GameState | null
   localLockedSlotIndex: number | null
   localLockedRound: number | null
+  localPickNonce: string | null
+  undoUntilMs: number | null
+  openedRound: number | null
   newlyPlacedCardId: string | null
   inspectedCard: HistoricalCard | null
   lastMoveRejection: string | null
@@ -59,6 +68,7 @@ interface MultiplayerStore {
   announcement: string
 
   setChapterFilter: (chapter: ChapterId | null) => void
+  setMatchVariant: (variant: 'same-card' | 'paunahan') => void
   createRoom: (opts: {
     nickname: string
     sectionCode?: string
@@ -74,6 +84,8 @@ interface MultiplayerStore {
   leaveRoom: () => Promise<void>
   startMatch: () => Promise<void>
   placeCardAtSlot: (slotIndex: number) => Promise<void>
+  lockPick: () => Promise<void>
+  undoPick: () => Promise<void>
   advanceToNextRound: () => Promise<void>
   handleIncomingMoveIntent: (intent: MoveIntent, nowMs?: number) => Promise<boolean>
   handleIncomingState: (nextState: GameState) => void
@@ -180,10 +192,14 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
   localSectionCode: '',
   isHost: false,
   chapterFilter: 1,
+  matchVariant: 'same-card',
   participants: [],
   game: null,
   localLockedSlotIndex: null,
   localLockedRound: null,
+  localPickNonce: null,
+  undoUntilMs: null,
+  openedRound: null,
   newlyPlacedCardId: null,
   inspectedCard: null,
   lastMoveRejection: null,
@@ -195,6 +211,7 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
   announcement: '',
 
   setChapterFilter: (chapterFilter) => set({ chapterFilter }),
+  setMatchVariant: (matchVariant) => set({ matchVariant }),
 
   createRoom: async ({ nickname, sectionCode, chapterFilter, transportOverride }) => {
     await get().leaveRoom()
@@ -381,6 +398,7 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
       })),
       seed: `mp-${state.roomCode ?? 'room'}-${nowMs}`,
       nowMs,
+      multiplayerVariant: state.matchVariant,
     })
 
     playPaperSlide()
@@ -396,7 +414,10 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
       showResults: false,
       turnSecondsLeft: Math.round(DUEL_ROUND_DURATION_MS / 1000),
       revealSecondsLeft: 0,
-      announcement: `Shared-Card Duel started! Round 1 of ${fresh.totalRounds ?? 8}: ${fresh.activeCard?.title ?? ''}.`,
+      announcement:
+        fresh.multiplayerVariant === 'paunahan'
+          ? 'Paunahan Race started. Empty your hand first.'
+          : `Same-card duel started. Round 1 of ${fresh.totalRounds ?? 8}.`,
     })
 
     await activeTransport.broadcastState(sanitizeDuelStateForBroadcast(fresh))
@@ -404,13 +425,7 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
 
   placeCardAtSlot: async (slotIndex) => {
     const state = get()
-    if (
-      !state.game ||
-      state.game.status !== 'playing' ||
-      state.game.roundPhase !== 'picking' ||
-      !state.game.activeCard ||
-      !activeTransport
-    ) {
+    if (!state.game || state.game.status !== 'playing' || !activeTransport) {
       return
     }
 
@@ -421,27 +436,113 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
     )
     if (!me || me.forfeited) return
 
-    if (state.game.submissions?.[me.id]?.hasLockedIn) {
+    if (state.game.multiplayerVariant === 'paunahan') {
+      const meTurn = state.game.players[state.game.currentTurnIndex]
+      if (!meTurn || (meTurn.id !== me.id && meTurn.name !== me.name)) return
+      const card = me.hand[0]
+      if (!card) return
+      const intent: MoveIntent = {
+        type: 'SUBMIT_PICK',
+        playerId: me.id,
+        cardId: card.id,
+        slotIndex,
+        clientTimestamp: Date.now(),
+      }
+      if (state.isHost) {
+        await get().handleIncomingMoveIntent(intent, Date.now())
+      } else if (activeTransport) {
+        await activeTransport.sendMoveIntent(intent)
+      }
       return
     }
 
-    playWoodTap()
+    if (state.game.roundPhase !== 'picking' || !state.game.activeCard) return
+    if (state.game.submissions?.[me.id]?.hasLockedIn) return
 
-    const currentRound = state.game.roundNumber ?? 1
+    playWoodTap()
     set({
       localLockedSlotIndex: slotIndex,
-      localLockedRound: currentRound,
-      announcement: 'Locked In ✓. Waiting for other players.',
+      localLockedRound: state.game.roundNumber ?? 1,
+      announcement: 'Pick saved on this device. Lock in when you are ready.',
     })
+  },
 
+  lockPick: async () => {
+    const state = get()
+    if (
+      !state.game?.activeCard ||
+      state.game.multiplayerVariant === 'paunahan' ||
+      state.game.roundPhase !== 'picking' ||
+      state.localLockedSlotIndex === null ||
+      !activeTransport
+    ) {
+      return
+    }
+    const me = state.game.players.find(
+      (player) =>
+        player.id === state.localPlayerId ||
+        player.name.trim().toLowerCase() === state.localNickname.trim().toLowerCase()
+    )
+    if (!me || state.game.submissions?.[me.id]?.hasLockedIn) return
+    const nonce = makePickNonce()
+    const roundNumber = state.game.roundNumber ?? 1
+    const commitHash = await sealPick(
+      roundNumber,
+      me.id,
+      state.localLockedSlotIndex,
+      nonce
+    )
+    const now = Date.now()
     const intent: MoveIntent = {
-      type: 'SUBMIT_PICK',
+      type: 'LOCK',
       playerId: me.id,
       cardId: state.game.activeCard.id,
-      slotIndex,
+      roundNumber,
+      commitHash,
+      clientTimestamp: now,
+    }
+    set({
+      localPickNonce: nonce,
+      undoUntilMs: now + DUEL_UNDO_WINDOW_MS,
+      announcement: 'Locked In ✓. You can undo for a few seconds.',
+    })
+    if (state.isHost) {
+      await get().handleIncomingMoveIntent(intent, now)
+    } else {
+      await activeTransport.sendMoveIntent(intent)
+    }
+  },
+
+  undoPick: async () => {
+    const state = get()
+    if (
+      !state.game?.activeCard ||
+      state.game.roundPhase !== 'picking' ||
+      !state.undoUntilMs ||
+      Date.now() > state.undoUntilMs ||
+      !activeTransport
+    ) {
+      return
+    }
+    const me = state.game.players.find(
+      (player) =>
+        player.id === state.localPlayerId ||
+        player.name.trim().toLowerCase() === state.localNickname.trim().toLowerCase()
+    )
+    if (!me) return
+    const intent: MoveIntent = {
+      type: 'UNLOCK',
+      playerId: me.id,
+      cardId: state.game.activeCard.id,
+      roundNumber: state.game.roundNumber ?? 1,
       clientTimestamp: Date.now(),
     }
-
+    set({
+      localPickNonce: null,
+      undoUntilMs: null,
+      localLockedSlotIndex: null,
+      announcement: 'Pick undone. Choose a slot again.',
+    })
     if (state.isHost) {
       await get().handleIncomingMoveIntent(intent, Date.now())
     } else {
@@ -479,12 +580,28 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
       return false
     }
 
-    const adjudication = processHostMoveIntent(
-      state.game,
-      state.localPlayerId,
-      intent,
-      nowMs
-    )
+    const adjudication =
+      intent.type === 'LOCK' || intent.type === 'UNLOCK' || intent.type === 'OPEN'
+        ? await adjudicateCommitIntent(state.game, state.localPlayerId, {
+            type: intent.type,
+            playerId: intent.playerId,
+            cardId: intent.cardId,
+            roundNumber: intent.roundNumber,
+            commitHash: intent.commitHash,
+            slotIndex: intent.slotIndex,
+            nonce: intent.nonce,
+          }, nowMs)
+        : processHostMoveIntent(
+            state.game,
+            state.localPlayerId,
+            {
+              type: intent.type === 'NEXT_ROUND' ? 'NEXT_ROUND' : 'SUBMIT_PICK',
+              playerId: intent.playerId,
+              cardId: intent.cardId,
+              slotIndex: intent.slotIndex ?? 0,
+            },
+            nowMs
+          )
 
     if (!adjudication.accepted) {
       set({ lastMoveRejection: adjudication.reason })
@@ -592,6 +709,29 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
     if (finished) {
       recordMultiplayerLeaderboard(nextState, resolvedPlayerId)
     }
+
+    if (
+      !state.isHost &&
+      nextPhase === 'unsealing' &&
+      prevPhase !== 'unsealing' &&
+      state.localPickNonce &&
+      state.localLockedSlotIndex !== null &&
+      state.openedRound !== nextRound &&
+      resolvedPlayerId &&
+      activeTransport &&
+      nextState.activeCard
+    ) {
+      set({ openedRound: nextRound })
+      void activeTransport.sendMoveIntent({
+        type: 'OPEN',
+        playerId: resolvedPlayerId,
+        cardId: nextState.activeCard.id,
+        roundNumber: nextRound,
+        slotIndex: state.localLockedSlotIndex,
+        nonce: state.localPickNonce,
+        clientTimestamp: Date.now(),
+      })
+    }
   },
 
   tickClock: async (nowMs = Date.now()) => {
@@ -601,7 +741,30 @@ export const useMultiplayerStore = create<MultiplayerStore>((set, get) => ({
     let nextGame = state.game
     if (state.isHost) {
       nextGame = pruneExpiredDisconnects(nextGame, nowMs)
+      nextGame = maybeBeginDuelUnsealing(nextGame, nowMs)
       nextGame = applyDuelRoundTimeout(nextGame, nowMs)
+      if (
+        nextGame.roundPhase === 'unsealing' &&
+        state.game.roundPhase === 'picking' &&
+        state.localLockedSlotIndex !== null &&
+        state.localPickNonce &&
+        state.localPlayerId
+      ) {
+        const opened = await adjudicateCommitIntent(
+          nextGame,
+          state.localPlayerId,
+          {
+            type: 'OPEN',
+            playerId: state.localPlayerId,
+            cardId: nextGame.activeCard?.id ?? '',
+            roundNumber: nextGame.roundNumber,
+            slotIndex: state.localLockedSlotIndex,
+            nonce: state.localPickNonce,
+          },
+          nowMs
+        )
+        if (opened.accepted) nextGame = opened.state
+      }
     }
 
     const turnSecondsLeft = nextGame.turnExpiresAt

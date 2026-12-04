@@ -147,10 +147,147 @@ export function rankDuelPlayers(players: readonly PlayerState[]): PlayerState[] 
  * Masks submitted `slotIndex` values while `roundPhase === 'picking'` so peers
  * only see `hasLockedIn: true` and cannot copy an opponent's slot pick before reveal.
  */
+export const DUEL_UNDO_WINDOW_MS = 3_000
+export const DUEL_OPEN_WINDOW_MS = 2_500
+
+function activeDuelPlayers(state: GameState): PlayerState[] {
+  return state.players.filter((player) => !player.forfeited)
+}
+
+function allActiveLocked(state: GameState): boolean {
+  const active = activeDuelPlayers(state)
+  const subs = state.submissions ?? {}
+  return active.length > 0 && active.every((player) => Boolean(subs[player.id]?.hasLockedIn))
+}
+
+export function lockDuelCommit(
+  state: GameState,
+  params: { playerId: string; cardId: string; commitHash: string; nowMs: number }
+): GameState {
+  if (state.mode !== 'multiplayer' || state.status !== 'playing') {
+    throw new Error(`Cannot lock a pick when game status is "${state.status}".`)
+  }
+  if (state.roundPhase !== 'picking') {
+    throw new Error('Picks can only be sealed while the round is open.')
+  }
+  if (!state.activeCard || state.activeCard.id !== params.cardId) {
+    throw new Error(`Card "${params.cardId}" is not the active round card.`)
+  }
+  if (!params.commitHash || params.commitHash.length < 32) {
+    throw new Error('A lock must include a commit hash, not a slot.')
+  }
+  const player = state.players.find((p) => p.id === params.playerId)
+  if (!player) throw new Error(`Player "${params.playerId}" does not belong to this match.`)
+  if (player.forfeited) throw new Error(`Player "${params.playerId}" has forfeited.`)
+  if (state.submissions?.[player.id]?.hasLockedIn) {
+    throw new Error(`Player "${player.name}" has already locked in this round.`)
+  }
+
+  const elapsed = Math.max(0, params.nowMs - (state.roundStartedAt ?? state.createdAt))
+  const submissions: Record<string, DuelSubmission> = {
+    ...(state.submissions ?? {}),
+    [player.id]: {
+      slotIndex: null,
+      hasLockedIn: true,
+      responseTimeMs: elapsed,
+      isCorrect: false,
+      pointsEarned: 0,
+      gotSpeedBonus: false,
+      commitHash: params.commitHash,
+    },
+  }
+  const next: GameState = {
+    ...state,
+    submissions,
+    updatedAt: params.nowMs,
+  }
+  return allActiveLocked(next)
+    ? { ...next, unsealNotBefore: params.nowMs + DUEL_UNDO_WINDOW_MS }
+    : { ...next, unsealNotBefore: null }
+}
+
+export function unlockDuelCommit(
+  state: GameState,
+  params: { playerId: string; nowMs: number }
+): GameState {
+  if (state.roundPhase !== 'picking') {
+    throw new Error('The undo window is closed.')
+  }
+  const sub = state.submissions?.[params.playerId]
+  if (!sub?.hasLockedIn) {
+    throw new Error('That player has not locked a pick.')
+  }
+  if (
+    state.unsealNotBefore != null &&
+    params.nowMs >= state.unsealNotBefore
+  ) {
+    throw new Error('The undo window is closed.')
+  }
+  const submissions = { ...(state.submissions ?? {}) }
+  delete submissions[params.playerId]
+  return {
+    ...state,
+    submissions,
+    unsealNotBefore: null,
+    updatedAt: params.nowMs,
+  }
+}
+
+export function beginDuelUnsealing(state: GameState, nowMs: number): GameState {
+  if (state.roundPhase !== 'picking') return state
+  return {
+    ...state,
+    roundPhase: 'unsealing',
+    unsealNotBefore: null,
+    turnExpiresAt: nowMs + DUEL_OPEN_WINDOW_MS,
+    updatedAt: nowMs,
+  }
+}
+
+export function maybeBeginDuelUnsealing(state: GameState, nowMs: number): GameState {
+  if (
+    state.roundPhase !== 'picking' ||
+    state.unsealNotBefore == null ||
+    nowMs < state.unsealNotBefore
+  ) {
+    return state
+  }
+  return beginDuelUnsealing(state, nowMs)
+}
+
+export function openDuelPick(
+  state: GameState,
+  params: { playerId: string; cardId: string; slotIndex: number; nowMs: number }
+): GameState {
+  if (state.roundPhase !== 'unsealing') {
+    throw new Error('Opens are only accepted while the round is unsealing.')
+  }
+  if (!state.activeCard || state.activeCard.id !== params.cardId) {
+    throw new Error(`Card "${params.cardId}" is not the active round card.`)
+  }
+  if (params.slotIndex < 0 || params.slotIndex > state.timeline.length) {
+    throw new Error(`Invalid slotIndex ${params.slotIndex}.`)
+  }
+  const sub = state.submissions?.[params.playerId]
+  if (!sub?.hasLockedIn || !sub.commitHash) {
+    throw new Error('That player has no sealed pick to open.')
+  }
+  if (sub.slotIndex !== null) {
+    throw new Error('That pick is already open.')
+  }
+  const submissions: Record<string, DuelSubmission> = {
+    ...(state.submissions ?? {}),
+    [params.playerId]: { ...sub, slotIndex: params.slotIndex },
+  }
+  const next: GameState = { ...state, submissions, updatedAt: params.nowMs }
+  const sealed = Object.values(submissions).filter((entry) => entry.hasLockedIn)
+  const allOpened = sealed.length > 0 && sealed.every((entry) => entry.slotIndex !== null)
+  return allOpened ? resolveDuelRound(next, params.nowMs) : next
+}
 export function sanitizeDuelStateForBroadcast(state: GameState): GameState {
   if (
     state.mode !== 'multiplayer' ||
-    state.roundPhase !== 'picking' ||
+    (state.roundPhase !== 'picking' && state.roundPhase !== 'unsealing') ||
     !state.submissions
   ) {
     return state
@@ -177,6 +314,9 @@ export function sanitizeDuelStateForBroadcast(state: GameState): GameState {
 export function createMultiplayerGameState(
   options: CreateGameOptions
 ): GameState {
+  if (options.multiplayerVariant === 'paunahan') {
+    return createPaunahanGameState(options)
+  }
   const rawPlayers = options.players ?? []
   if (
     rawPlayers.length < MIN_MULTIPLAYER_PLAYERS ||
@@ -258,10 +398,12 @@ export function createMultiplayerGameState(
     roundNumber: 1,
     totalRounds: sharedDeck.length,
     roundStartedAt: nowMs,
+    unsealNotBefore: null,
     revealExpiresAt: null,
     submissions: {},
     lastRoundSummary: null,
     lastTimeout: null,
+    multiplayerVariant: 'same-card',
     createdAt: nowMs,
     updatedAt: nowMs,
   }
@@ -441,6 +583,7 @@ export function advanceDuelRound(state: GameState, nowMs: number): GameState {
     turnExpiresAt: nowMs + DUEL_ROUND_DURATION_MS,
     revealExpiresAt: null,
     submissions: {},
+    unsealNotBefore: null,
     updatedAt: nowMs,
   }
 }
@@ -544,6 +687,17 @@ export function applyDuelRoundTimeout(state: GameState, nowMs: number): GameStat
 
   if (
     state.roundPhase === 'picking' &&
+    state.turnExpiresAt !== null &&
+    nowMs >= state.turnExpiresAt
+  ) {
+    const needsOpen = Object.values(state.submissions ?? {}).some(
+      (sub) => sub.hasLockedIn && sub.slotIndex === null && Boolean(sub.commitHash)
+    )
+    return needsOpen ? beginDuelUnsealing(state, nowMs) : resolveDuelRound(state, nowMs)
+  }
+
+  if (
+    state.roundPhase === 'unsealing' &&
     state.turnExpiresAt !== null &&
     nowMs >= state.turnExpiresAt
   ) {
@@ -681,10 +835,146 @@ export function pruneExpiredDisconnects(
   if (
     updated.roundPhase === 'picking' &&
     connected.length > 0 &&
-    connected.every((p) => Boolean(subs[p.id]?.hasLockedIn))
+    connected.every((p) => Boolean(subs[p.id]?.hasLockedIn)) &&
+    connected.every((p) => subs[p.id]?.slotIndex !== null)
   ) {
     return resolveDuelRound(updated, nowMs)
   }
 
   return updated
+}
+
+const PAUNAHAN_HAND_SIZE = 4
+const PAUNAHAN_TURN_MS = 30_000
+
+export function createPaunahanGameState(options: CreateGameOptions): GameState {
+  const rawPlayers = options.players ?? []
+  if (
+    rawPlayers.length < MIN_MULTIPLAYER_PLAYERS ||
+    rawPlayers.length > MAX_MULTIPLAYER_PLAYERS
+  ) {
+    throw new Error(
+      `Multiplayer requires ${MIN_MULTIPLAYER_PLAYERS} to ${MAX_MULTIPLAYER_PLAYERS} players (got ${rawPlayers.length}).`
+    )
+  }
+  const seed = options.seed ?? `race-${options.nowMs ?? 1}`
+  const rng = createRng(seed)
+  const prepared = buildRaceDeck(rng, {
+    chapter: options.chapter ?? null,
+    cards: options.cards ?? NATIVE_CARDS,
+    playerCount: rawPlayers.length,
+  })
+  const nowMs = options.nowMs ?? 0
+  const players: PlayerState[] = rawPlayers.map((seedPlayer, idx) => ({
+    id: seedPlayer.id?.trim() || `player-${idx + 1}`,
+    name: seedPlayer.name.trim() || `Player ${idx + 1}`,
+    sectionCode: seedPlayer.sectionCode?.trim() || undefined,
+    kind: 'human',
+    isHost: seedPlayer.isHost ?? idx === 0,
+    hand: prepared.cards.slice(idx * PAUNAHAN_HAND_SIZE, (idx + 1) * PAUNAHAN_HAND_SIZE),
+    score: 0,
+    points: 0,
+    streak: 0,
+    bestStreak: 0,
+    mistakes: 0,
+    totalTimeMs: 0,
+    connected: true,
+    disconnectedAt: null,
+    forfeited: false,
+  }))
+
+  return {
+    id: `game-${seed}`,
+    mode: 'multiplayer',
+    seed,
+    dateKey: null,
+    chapter: options.chapter ?? null,
+    status: 'playing',
+    timeline: [
+      {
+        card: prepared.seedCard,
+        isSeed: true,
+        placedByPlayerId: 'seed',
+        wasCorrect: true,
+        placedOrder: 0,
+      },
+    ],
+    drawPile: prepared.cards.slice(rawPlayers.length * PAUNAHAN_HAND_SIZE),
+    activeCard: null,
+    players,
+    currentTurnIndex: 0,
+    lives: null,
+    maxLives: null,
+    totalMysteryCards: PAUNAHAN_HAND_SIZE,
+    guessHistory: [],
+    moveLog: [],
+    lastOutcome: null,
+    winnerId: null,
+    turnNumber: 1,
+    turnDurationMs: PAUNAHAN_TURN_MS,
+    turnExpiresAt: nowMs + PAUNAHAN_TURN_MS,
+    multiplayerVariant: 'paunahan',
+    createdAt: nowMs,
+    updatedAt: nowMs,
+  }
+}
+
+export function applyPaunahanMoveStep(
+  state: GameState,
+  resolution: PlacementResolution
+): GameState {
+  const activeIdx = state.currentTurnIndex
+  const activePlayer = state.players[activeIdx]
+  if (!activePlayer) throw new Error('Paunahan race has no active player.')
+
+  const remainingHand = activePlayer.hand.filter((card) => card.id !== resolution.card.id)
+  let nextDrawPile = state.drawPile
+  let penaltyCardDrawn: HistoricalCard | null = null
+  if (!resolution.isCorrect && state.drawPile.length > 0) {
+    const [drawn, ...rest] = state.drawPile
+    penaltyCardDrawn = drawn ?? null
+    nextDrawPile = rest
+  }
+  const nextHand = penaltyCardDrawn ? [...remainingHand, penaltyCardDrawn] : remainingHand
+  const nextStreak = resolution.isCorrect ? activePlayer.streak + 1 : 0
+  const players = state.players.map((player, index) =>
+    index === activeIdx
+      ? {
+          ...player,
+          hand: nextHand,
+          score: resolution.isCorrect ? player.score + 1 : player.score,
+          streak: nextStreak,
+          bestStreak: Math.max(player.bestStreak, nextStreak),
+          mistakes: resolution.isCorrect ? player.mistakes : player.mistakes + 1,
+          totalTimeMs: player.totalTimeMs + resolution.responseTimeMs,
+        }
+      : player
+  )
+  const won = Boolean(resolution.isCorrect && nextHand.length === 0)
+  const outcome: MoveOutcome = {
+    moveNumber: state.moveLog.length + 1,
+    playerId: activePlayer.id,
+    playerName: activePlayer.name,
+    card: resolution.card,
+    chosenSlotIndex: resolution.chosenSlotIndex,
+    insertedSlotIndex: resolution.insertedSlotIndex,
+    isCorrect: resolution.isCorrect,
+    penaltyCardDrawn,
+    livesAfterMove: null,
+    responseTimeMs: resolution.responseTimeMs,
+  }
+  return {
+    ...state,
+    status: won ? 'finished' : 'playing',
+    timeline: resolution.nextTimeline,
+    drawPile: nextDrawPile,
+    players,
+    currentTurnIndex: won ? activeIdx : (activeIdx + 1) % players.length,
+    moveLog: [...state.moveLog, outcome],
+    lastOutcome: outcome,
+    winnerId: won ? activePlayer.id : null,
+    turnNumber: state.turnNumber + 1,
+    turnExpiresAt: won ? null : resolution.nowMs + PAUNAHAN_TURN_MS,
+    updatedAt: resolution.nowMs,
+  }
 }
