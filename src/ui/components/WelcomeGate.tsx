@@ -5,43 +5,7 @@ import { usePathname } from 'next/navigation'
 import { readGuestChoice, rememberGuestChoice } from '../../state/entryChoice'
 import { useAuthStore } from '../../state/authStore'
 import { AuthModal } from './AuthModal'
-
-const COVER_WIDTHS = [640, 960, 1280, 1920] as const
-
-function coverSrc(width: number, ext: 'avif' | 'webp') {
-  return `/assets/branding/cover/welcome-${width}.${ext}`
-}
-
-function coverSrcSet(ext: 'avif' | 'webp') {
-  return COVER_WIDTHS.map((width) => `${coverSrc(width, ext)} ${width}w`).join(', ')
-}
-
-/**
- * Full-bleed welcome painting. Formats are pre-encoded because
- * `images.unoptimized` skips the Next.js image optimizer, so a
- * `<picture>` srcset is what actually ships AVIF and WebP.
- * The painting is decorative; the wordmark is live text.
- */
-const WelcomeCoverArt: React.FC = () => (
-  <div className="sq-welcome__art" aria-hidden="true">
-    <picture>
-      <source type="image/avif" sizes="100vw" srcSet={coverSrcSet('avif')} />
-      <source type="image/webp" sizes="100vw" srcSet={coverSrcSet('webp')} />
-      <img
-        alt=""
-        width={1920}
-        height={988}
-        sizes="100vw"
-        src={coverSrc(1280, 'webp')}
-        srcSet={coverSrcSet('webp')}
-        fetchPriority="high"
-        decoding="async"
-        className="sq-welcome__img"
-      />
-    </picture>
-    <div className="sq-welcome__veil" />
-  </div>
-)
+import { CoverArtwork, CoverWordmark } from './CoverArtwork'
 
 interface WelcomeChoiceProps {
   cloudConfigured: boolean
@@ -71,14 +35,10 @@ export const WelcomeChoice: React.FC<WelcomeChoiceProps> = ({
       tabIndex={-1}
       className="sq-welcome sq-focus-target"
     >
-      <WelcomeCoverArt />
+      <CoverArtwork />
       <main className="sq-welcome__main sq-page-x pt-[var(--sq-safe-top)] pb-[var(--sq-safe-bottom)]">
         <div className="sq-welcome__copy">
-          <h1 className="sq-welcome__wordmark">
-            <span className="sq-welcome__socio">Socio</span>
-            <span className="sq-welcome__quest">Quest</span>
-          </h1>
-          <p className="sq-welcome__subtitle">Philippine History Timeline Duel</p>
+          <CoverWordmark />
           <h2 id="welcome-title" className="sq-welcome__choice">
             Choose how to play
           </h2>
@@ -174,7 +134,7 @@ export const WelcomeGate: React.FC<{ children: React.ReactNode }> = ({
     return (
       <div className="sq-welcome" aria-busy="true">
         <span className="sr-only">Loading SocioQuest</span>
-        <WelcomeCoverArt />
+        <CoverArtwork />
       </div>
     )
   }
