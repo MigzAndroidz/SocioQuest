@@ -55,7 +55,7 @@ export const metadata: Metadata = {
         url: '/og-image.png',
         width: 1200,
         height: 630,
-        alt: 'SocioQuest logo with a Katipunero, the Philippine flag, the sun, and a stone church',
+        alt: 'SocioQuest welcome cover: a Katipunero, the Philippine flag, a golden sun, and a stone church',
       },
     ],
   },

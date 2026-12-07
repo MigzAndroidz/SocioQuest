@@ -226,6 +226,277 @@ select:focus-visible,
   }
 }
 
+/* Welcome cover. The painting stays full-bleed; type and buttons are live HTML. */
+.sq-welcome {
+  --sq-welcome-ivory: #f5ead5;
+  --sq-welcome-gold: #f6c34e;
+  --sq-welcome-gold-line: #e0b64a;
+  --sq-welcome-ink: #f7f1e6;
+  position: relative;
+  min-height: 100dvh;
+  overflow-x: clip;
+  overflow-y: auto;
+  background: #070504;
+  color: var(--sq-welcome-ink);
+  outline: none;
+}
+
+.sq-welcome__art,
+.sq-welcome__veil {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sq-welcome__art {
+  z-index: 0;
+}
+
+.sq-welcome__art picture,
+.sq-welcome__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sq-welcome__img {
+  object-fit: cover;
+  /* Portrait crop keeps the face (left of center) and the sun disk. */
+  object-position: 44% center;
+}
+
+.sq-welcome__veil {
+  z-index: 1;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(5, 3, 2, 0.34) 0%,
+      rgba(5, 3, 2, 0.04) 16%,
+      rgba(5, 3, 2, 0.08) 34%,
+      rgba(5, 3, 2, 0.58) 62%,
+      rgba(5, 3, 2, 0.88) 84%,
+      rgba(5, 3, 2, 0.94) 100%
+    ),
+    radial-gradient(ellipse at 50% 30%, transparent 28%, rgba(0, 0, 0, 0.52) 100%);
+}
+
+.sq-welcome__main {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.sq-welcome__copy {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 46rem);
+  margin-inline: auto;
+  padding-bottom: clamp(0.25rem, 3.2vh, 2.4rem);
+  text-align: center;
+}
+
+.sq-welcome__copy::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: -14%;
+  bottom: -18%;
+  width: min(52rem, 148%);
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    rgba(6, 4, 2, 0.84) 0%,
+    rgba(6, 4, 2, 0.7) 42%,
+    rgba(6, 4, 2, 0.28) 66%,
+    rgba(6, 4, 2, 0) 76%
+  );
+  pointer-events: none;
+}
+
+.sq-welcome__wordmark {
+  margin: 0;
+  font-family: var(--font-cinzel), Georgia, serif;
+  font-size: clamp(2.45rem, 11.2vw, 6.15rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-shadow:
+    0 2px 18px rgba(0, 0, 0, 0.72),
+    0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.sq-welcome__socio {
+  color: var(--sq-welcome-ivory);
+}
+
+.sq-welcome__quest {
+  color: var(--sq-welcome-gold);
+}
+
+.sq-welcome__subtitle {
+  margin: 0.55rem 0 0;
+  font-family: var(--font-cinzel), Georgia, serif;
+  font-size: clamp(0.62rem, 1.85vw, 0.8rem);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: clamp(0.1em, 0.35vw, 0.2em);
+  text-transform: uppercase;
+  color: var(--sq-welcome-gold);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.75);
+}
+
+.sq-welcome__choice {
+  margin: 1.15rem 0 0;
+  font-family: var(--font-cinzel), Georgia, serif;
+  font-size: clamp(0.78rem, 2.15vw, 1.02rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--sq-welcome-ivory);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7);
+}
+
+.sq-welcome__rule {
+  display: block;
+  width: 5.5rem;
+  height: 1px;
+  margin: 0.5rem auto 0;
+  background: var(--sq-welcome-gold-line);
+  box-shadow: 0 0 10px rgba(224, 182, 74, 0.55);
+}
+
+.sq-welcome__lead {
+  max-width: 34rem;
+  margin: 0.75rem auto 0;
+  font-size: clamp(0.84rem, 2.35vw, 0.98rem);
+  line-height: 1.45;
+  color: var(--sq-welcome-ivory);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.72);
+  text-wrap: balance;
+}
+
+.sq-welcome__actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  width: min(100%, 34rem);
+  margin: 1.05rem auto 0;
+}
+
+.sq-welcome__guest,
+.sq-welcome__login,
+.sq-welcome__create {
+  cursor: pointer;
+  font-family: var(--font-cinzel), Georgia, serif;
+}
+
+.sq-welcome__guest,
+.sq-welcome__login {
+  flex: 1 1 0;
+  max-width: 16.5rem;
+  border-radius: 0.55rem;
+  border: 2px solid var(--sq-welcome-gold-line);
+  padding: 0.7rem 0.7rem;
+  font-size: clamp(0.72rem, 2.6vw, 0.95rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sq-welcome__guest {
+  color: #ffffff;
+  background: linear-gradient(180deg, #a32020 0%, #861818 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 10px 24px rgba(0, 0, 0, 0.4);
+}
+
+.sq-welcome__login {
+  color: var(--sq-welcome-ivory);
+  background: linear-gradient(180deg, #1c1612 0%, #0c0907 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 24px rgba(0, 0, 0, 0.4);
+}
+
+.sq-welcome__guest:hover,
+.sq-welcome__login:hover {
+  filter: brightness(1.08);
+}
+
+.sq-welcome__create {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.45rem;
+  padding: 0.35rem 0.85rem;
+  border: 0;
+  background: transparent;
+  color: var(--sq-welcome-ivory);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75);
+}
+
+.sq-welcome__create:hover {
+  color: #fff8ea;
+}
+
+@media (min-width: 768px) {
+  .sq-welcome__img {
+    object-position: center 46%;
+  }
+}
+
+@media (max-width: 359px) {
+  .sq-welcome__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sq-welcome__guest,
+  .sq-welcome__login {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sq-welcome__copy {
+    animation: sq-welcome-rise 720ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .sq-welcome__guest:active,
+  .sq-welcome__login:active {
+    transform: scale(0.985);
+  }
+}
+
+@keyframes sq-welcome-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* Only when the phone board is taller than the screen: the middle
    scrolls and the hand stays on screen. Short boards stay packed. */
 @media (max-width: 639px) {
