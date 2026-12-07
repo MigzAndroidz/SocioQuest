@@ -78,6 +78,22 @@ describe('Welcome entry and hidden sync status', () => {
     expect(og.readUInt32BE(20)).toBe(630)
   })
 
+  it('versions the service worker and claims clients so a deploy cannot keep the old shell', () => {
+    const worker = fs.readFileSync(path.resolve(process.cwd(), 'public/sw.js'), 'utf8')
+    expect(worker).toContain("const CACHE_NAME = 'socioquest-shell-v4'")
+    expect(worker).toContain('self.skipWaiting()')
+    expect(worker).toContain('self.clients.claim()')
+    expect(worker).toContain("url.pathname === '/sw.js'")
+    expect(worker).not.toContain('socioquest-shell-v3')
+
+    const shell = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/ui/components/AppShellProviders.tsx'),
+      'utf8'
+    )
+    expect(shell).toContain("addEventListener('controllerchange'")
+    expect(shell).toContain('window.location.reload()')
+  })
+
   it('offers only guest play when cloud accounts are not configured', () => {
     const html = renderToStaticMarkup(
       React.createElement(WelcomeChoice, {

@@ -138,6 +138,7 @@ describe('Task 1 — Google OAuth gate & touch callout suppression', () => {
     const htmlDisabled = renderToStaticMarkup(React.createElement(AuthModal))
     expect(htmlDisabled).not.toContain('Continue with Google')
     expect(htmlDisabled).not.toContain('or with email')
+    expect(htmlDisabled).toContain('sq-cover-panel')
 
     process.env.NEXT_PUBLIC_ENABLE_GOOGLE_OAUTH = 'true'
     const htmlEnabled = renderToStaticMarkup(React.createElement(AuthModal))
@@ -438,8 +439,11 @@ describe('Task 4 — Official SocioQuest logo & MainMenu spacing/subtitles', () 
   it('uses standardized mobile padding, p-4 menu cards, the official hero logo, and unclipped chapter subtitles on MainMenu', () => {
     const html = renderToStaticMarkup(React.createElement(MainMenu))
     expect(html).not.toContain('/images/socioquest-logo.png')
-    expect(html).toContain('/assets/branding/socioquest-logo-master.jpg')
-    expect(html).toContain('PHILIPPINE HISTORY TIMELINE DUEL')
+    expect(html).not.toContain('/assets/branding/socioquest-logo-master.jpg')
+    expect(html).toContain('/assets/branding/cover/welcome-1920.avif')
+    expect(html).toContain('>Socio<')
+    expect(html).toContain('>Quest<')
+    expect(html).toContain('Philippine History Timeline Duel')
     expect(html).toContain('sq-page-x pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]')
     expect(html).toContain('p-4')
     expect(html).toContain(

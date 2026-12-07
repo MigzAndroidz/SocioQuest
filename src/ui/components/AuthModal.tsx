@@ -88,6 +88,7 @@ export const AuthModal: React.FC = () => {
       open={authModalOpen}
       labelledBy="auth-modal-title"
       maxWidthClass="max-w-md"
+      panelClassName="sq-cover-panel"
       onClose={closeAuthModal}
     >
       <div className="flex flex-col">
@@ -341,7 +342,7 @@ export const AuthModal: React.FC = () => {
             <button
               type="submit"
               disabled={loading}
-              className="min-h-[46px] mt-1 w-full cursor-pointer rounded-xl bg-[var(--sq-ink-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--sq-bg-canvas)] transition-opacity hover:opacity-90 disabled:opacity-50"
+              className="sq-cover-submit min-h-[48px] mt-1 w-full cursor-pointer rounded-xl px-4 py-2.5 text-sm transition-opacity hover:brightness-110 disabled:opacity-50"
             >
               {loading
                 ? 'Connecting…'

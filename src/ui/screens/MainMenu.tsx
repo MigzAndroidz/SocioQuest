@@ -18,8 +18,7 @@ import {
 import { CHAPTERS, type ChapterId } from '../../data/cards.schema'
 import { useLeaderboardStore } from '../../state/leaderboardStore'
 import { useThemeStore } from '../../state/themeStore'
-import { ArchivalBackdrop } from '../components/ArchivalBackdrop'
-import { HeroBrandLogo } from '../components/BrandLogo'
+import { CoverArtwork, CoverWordmark } from '../components/CoverArtwork'
 import { ProfileMenu } from '../components/ProfileMenu'
 import { SoundToggleButton } from '../components/SoundToggleButton'
 
@@ -57,8 +56,8 @@ export const MainMenu: React.FC = () => {
   }
 
   return (
-    <div className="relative box-border min-h-dvh w-full max-w-full overflow-x-clip pt-[env(safe-area-inset-top)]">
-      <ArchivalBackdrop />
+    <div className="sq-cover-stage relative box-border min-h-dvh w-full max-w-full overflow-x-clip pt-[env(safe-area-inset-top)]">
+      <CoverArtwork veil="stage" />
 
       <div className="relative z-10 flex min-h-dvh flex-col justify-between sq-page-x pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:py-6">
         {/* Top-Right HUD */}
@@ -119,7 +118,7 @@ export const MainMenu: React.FC = () => {
 
         {/* Center Hero Logo & Tactile Mode Buttons */}
         <main className="mx-auto flex w-full max-w-[var(--sq-menu-max)] flex-1 flex-col items-center justify-center py-5 sm:py-8">
-          <HeroBrandLogo className="mb-5 w-full sm:mb-6" />
+          <CoverWordmark size="menu" />
 
           {/* Four Ornate Tactile Mode Buttons */}
           <nav

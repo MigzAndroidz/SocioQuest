@@ -16,6 +16,14 @@ export const AppShellProviders: React.FC<{ children: React.ReactNode }> = ({
       return
     }
 
+    let reloading = false
+    const onControllerChange = () => {
+      if (reloading) return
+      reloading = true
+      window.location.reload()
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', onControllerChange)
+
     const registerSw = () => {
       navigator.serviceWorker.register('/sw.js').catch(() => {
         // Offline SW registration failed silently
@@ -26,7 +34,11 @@ export const AppShellProviders: React.FC<{ children: React.ReactNode }> = ({
       registerSw()
     } else {
       window.addEventListener('load', registerSw, { once: true })
-      return () => window.removeEventListener('load', registerSw)
+    }
+
+    return () => {
+      window.removeEventListener('load', registerSw)
+      navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange)
     }
   }, [])
 

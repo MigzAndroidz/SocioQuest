@@ -497,6 +497,79 @@ select:focus-visible,
   }
 }
 
+/* Pre-game screens keep the same painting, dimmed so cards stay readable. */
+.sq-cover-stage {
+  --sq-bg-canvas: #100c09;
+  --sq-bg-surface: #16110d;
+  --sq-bg-elevated: #241c16;
+  --sq-ink-primary: #f7f1e6;
+  --sq-ink-secondary: #f3e6cc;
+  --sq-ink-muted: #cbb892;
+  --sq-border-subtle: rgba(224, 182, 74, 0.32);
+  --sq-border-strong: rgba(224, 182, 74, 0.78);
+  --sq-accent-gold: #e0b64a;
+  --sq-accent-crimson: #f6c7b8;
+  --sq-accent-emerald: #86efac;
+  background: #070504;
+  color: var(--sq-ink-primary);
+}
+
+.sq-cover-stage__veil {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(5, 3, 2, 0.28) 0%,
+      rgba(5, 3, 2, 0.42) 24%,
+      rgba(5, 3, 2, 0.74) 58%,
+      rgba(5, 3, 2, 0.9) 100%
+    ),
+    radial-gradient(ellipse at 50% 18%, transparent 16%, rgba(0, 0, 0, 0.5) 100%);
+}
+
+.sq-welcome__wordmark--menu {
+  font-size: clamp(1.85rem, 8vw, 3.35rem);
+}
+
+.sq-cover-brand {
+  width: 100%;
+  margin-bottom: 1.15rem;
+  text-align: center;
+}
+
+.sq-cover-panel {
+  --sq-bg-canvas: #100c09;
+  --sq-bg-surface: #1a1410;
+  --sq-bg-elevated: #241c16;
+  --sq-ink-primary: #f7f1e6;
+  --sq-ink-secondary: #f3e6cc;
+  --sq-ink-muted: #cbb892;
+  --sq-border-subtle: rgba(224, 182, 74, 0.32);
+  --sq-border-strong: rgba(224, 182, 74, 0.78);
+  --sq-accent-gold: #e0b64a;
+  --sq-accent-crimson: #f6c7b8;
+  --sq-accent-emerald: #86efac;
+  border: 2px solid #e0b64a;
+  background: #120e0b;
+  color: var(--sq-ink-primary);
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.sq-cover-submit {
+  border: 2px solid #e0b64a;
+  background: linear-gradient(180deg, #a32020 0%, #861818 100%);
+  color: #ffffff;
+  font-family: var(--font-cinzel), Georgia, serif;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
 /* Only when the phone board is taller than the screen: the middle
    scrolls and the hand stays on screen. Short boards stay packed. */
 @media (max-width: 639px) {
