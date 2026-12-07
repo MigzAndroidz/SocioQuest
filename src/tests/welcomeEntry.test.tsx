@@ -44,7 +44,38 @@ describe('Welcome entry and hidden sync status', () => {
     expect(html).toContain('min-h-[52px]')
     expect(html).toContain('min-h-[44px]')
     expect(html).toContain('Choose how to play')
+    expect(html).toContain('>Socio<')
+    expect(html).toContain('>Quest<')
+    expect(html).toContain('Philippine History Timeline Duel')
+    expect(html).toContain('sq-page-x')
+    expect(html).toContain('pt-[var(--sq-safe-top)]')
+    expect(html).toContain('pb-[var(--sq-safe-bottom)]')
+    expect(html).toContain('aria-hidden="true"')
+    expect(html.toLowerCase()).toContain('fetchpriority="high"')
+    expect(html).toContain('type="image/avif"')
+    expect(html).toContain('type="image/webp"')
+    expect(html).toContain('/assets/branding/cover/welcome-640.avif 640w')
+    expect(html).toContain('/assets/branding/cover/welcome-1920.webp 1920w')
+    expect(html).not.toContain('socioquest-logo-master.jpg')
+    const coverCss = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/ui/styles/base.css'),
+      'utf8'
+    )
+    expect(coverCss).toContain('object-position: 44% center')
     expect(html).not.toContain('Supabase')
+
+    const root = process.cwd()
+    for (const width of [640, 960, 1280, 1920]) {
+      for (const ext of ['avif', 'webp']) {
+        const relative = `public/assets/branding/cover/welcome-${width}.${ext}`
+        const file = path.resolve(root, relative)
+        expect(fs.existsSync(file), relative).toBe(true)
+        expect(fs.statSync(file).size, relative).toBeLessThan(200_000)
+      }
+    }
+    const og = fs.readFileSync(path.resolve(root, 'public/og-image.png'))
+    expect(og.readUInt32BE(16)).toBe(1200)
+    expect(og.readUInt32BE(20)).toBe(630)
   })
 
   it('offers only guest play when cloud accounts are not configured', () => {

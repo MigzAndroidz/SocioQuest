@@ -1,5 +1,5 @@
 /* SocioQuest Lightweight Offline Service Worker (v1) */
-const CACHE_NAME = 'socioquest-shell-v2'
+const CACHE_NAME = 'socioquest-shell-v3'
 
 const PRECACHE_URLS = [
   '/',
@@ -13,6 +13,14 @@ const PRECACHE_URLS = [
   '/assets/branding/socioquest-logo-master.jpg',
   '/assets/branding/compass-watermark.svg',
   '/assets/branding/archipelago-watermark.svg',
+  '/assets/branding/cover/welcome-640.avif',
+  '/assets/branding/cover/welcome-960.avif',
+  '/assets/branding/cover/welcome-1280.avif',
+  '/assets/branding/cover/welcome-1920.avif',
+  '/assets/branding/cover/welcome-640.webp',
+  '/assets/branding/cover/welcome-960.webp',
+  '/assets/branding/cover/welcome-1280.webp',
+  '/assets/branding/cover/welcome-1920.webp',
 ]
 
 self.addEventListener('install', (event) => {

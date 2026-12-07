@@ -7,8 +7,9 @@
  * Replace that file with a new master, then run this script again.
  *
  * Square icons crop the Katipunero, flag, and sun (the part that still
- * reads at 32px). The full wide logo is used for the hero, Open Graph
- * image, and the Android splash plate.
+ * reads at 32px). The full wide logo is used for the menu hero and the
+ * Android splash plate. public/og-image.png is the welcome cover and
+ * is not rewritten here.
  */
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -214,7 +215,7 @@ async function buildPreview({ mark, maskable, foreground, og }) {
   await place(await sharp(fav32).resize(128, 128, { kernel: 'nearest' }).png().toBuffer(), 128, 128, 'favicon 32 ×4', 1, 0)
   await place(mark, 132, 132, 'square mark', 2, 0)
   await place(maskable, 132, 132, 'maskable', 3, 0)
-  await place(og, 168, 88, 'Open Graph', 4, 0)
+  await place(og, 168, 88, 'wide plate', 4, 0)
   await place(masterPath, 168, 112, 'wide master', 5, 0)
 
   await place(foreground, 132, 132, 'adaptive foreground', 0, 1)
@@ -263,9 +264,6 @@ async function main() {
   )
   await writePng(path.join(publicIcons, 'icon-maskable-192.png'), await fitOnCanvas(mark, 192, { padding: 0.11, background: BLACK }))
   await writePng(path.join(publicIcons, 'icon-maskable-512.png'), maskable512)
-
-  const og = await buildWidePlate(1200, 630, 960)
-  await writePng(path.join(root, 'public/og-image.png'), og)
 
   const icoImages = []
   for (const size of [16, 32, 48]) {
@@ -321,7 +319,7 @@ async function main() {
       mark,
       maskable: maskable512,
       foreground: foreground432,
-      og,
+      og: await buildWidePlate(1200, 630, 960),
     })
     await writePng(outPreview, sheet)
     console.log(`preview ${outPreview}`)
