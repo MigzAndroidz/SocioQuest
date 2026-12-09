@@ -15,10 +15,14 @@ export interface RoomParticipant {
 }
 
 export interface MoveIntent {
-  type?: 'SUBMIT_PICK' | 'NEXT_ROUND'
+  type?: 'SUBMIT_PICK' | 'NEXT_ROUND' | 'LOCK' | 'UNLOCK' | 'OPEN'
   playerId: string
   cardId: string
-  slotIndex: number
+  /** Present on SUBMIT_PICK, NEXT_ROUND, and OPEN. Absent on LOCK and UNLOCK. */
+  slotIndex?: number
+  roundNumber?: number
+  commitHash?: string
+  nonce?: string
   clientTimestamp: number
 }
 
